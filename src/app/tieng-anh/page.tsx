@@ -71,50 +71,104 @@ export default function TiengAnhPage() {
     return () => window.removeEventListener(PROGRESS_SYNC_EVENT, load);
   }, []);
 
-  const totalCards = SAMPLE_DECKS.reduce((s, d) => s + d.cards.length, 0);
   const allEng = SAMPLE_QUESTIONS.filter((q) => q.subject === "anh");
 
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-              Tiếng Anh · Tuyển sinh vào 10 TP.HCM
-            </span>
-            <h1 className="mt-2 text-2xl font-black sm:text-3xl">
-              Ôn tập Tiếng Anh toàn diện
-            </h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Gộp gọn <strong>Flashcard ({SAMPLE_DECKS.length} chủ đề)</strong> và{" "}
-              <strong>Ôn theo chuyên đề ({ENGLISH_SKILLS.length} chuyên đề · chia đề gọn nhẹ)</strong>.
-            </p>
-          </div>
+        <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+          Tiếng Anh · Tuyển sinh vào 10 TP.HCM
+        </span>
+        <h1 className="mt-2 text-2xl font-black sm:text-3xl">
+          Ôn tập Tiếng Anh toàn diện
+        </h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Chọn 1 trong 2 phần chính bên dưới để bắt đầu ôn luyện ngay.
+        </p>
 
-          <div className="flex rounded-full border border-[var(--line)] bg-[var(--pill-bg)] p-1">
-            <button
-              type="button"
-              onClick={() => setTab("flashcard")}
-              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition sm:text-sm ${
+        {/* 2 Prominent Feature Selector Cards */}
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setTab("flashcard")}
+            className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 p-5 text-left transition ${
+              tab === "flashcard"
+                ? "border-emerald-600 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-lg"
+                : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-emerald-400 hover:shadow-sm"
+            }`}
+          >
+            <div className="flex items-start gap-3.5">
+              <span
+                className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${
+                  tab === "flashcard"
+                    ? "bg-white/20 text-white"
+                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                }`}
+              >
+                <Layers className="h-6 w-6" />
+              </span>
+              <div>
+                <p className="text-lg font-black leading-snug">Ôn từ vựng</p>
+                <p
+                  className={`mt-0.5 text-xs leading-relaxed ${
+                    tab === "flashcard" ? "text-white/85" : "text-[var(--muted)]"
+                  }`}
+                >
+                  Flashcard lật 3D · Gõ nghĩa kiểm tra · Phát âm chuẩn
+                </p>
+              </div>
+            </div>
+            <span
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
                 tab === "flashcard"
-                  ? "bg-red-800 text-white shadow-sm"
-                  : "text-[var(--muted)] hover:text-[var(--ink)]"
+                  ? "bg-white/25 text-white"
+                  : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
               }`}
             >
-              Flashcard ({SAMPLE_DECKS.length} chủ đề)
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("chuyen-de")}
-              className={`cursor-pointer rounded-full px-4 py-2 text-xs font-bold transition sm:text-sm ${
+              {SAMPLE_DECKS.length} chủ đề
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab("chuyen-de")}
+            className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 p-5 text-left transition ${
+              tab === "chuyen-de"
+                ? "border-red-800 bg-gradient-to-br from-red-700 to-rose-800 text-white shadow-lg"
+                : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-red-400 hover:shadow-sm"
+            }`}
+          >
+            <div className="flex items-start gap-3.5">
+              <span
+                className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${
+                  tab === "chuyen-de"
+                    ? "bg-white/20 text-white"
+                    : "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
+                }`}
+              >
+                <ListChecks className="h-6 w-6" />
+              </span>
+              <div>
+                <p className="text-lg font-black leading-snug">Ôn theo chuyên đề</p>
+                <p
+                  className={`mt-0.5 text-xs leading-relaxed ${
+                    tab === "chuyen-de" ? "text-white/85" : "text-[var(--muted)]"
+                  }`}
+                >
+                  Trắc nghiệm (10 đề) · Phát âm (3 đề) · Trọng âm (3 đề)
+                </p>
+              </div>
+            </div>
+            <span
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
                 tab === "chuyen-de"
-                  ? "bg-red-800 text-white shadow-sm"
-                  : "text-[var(--muted)] hover:text-[var(--ink)]"
+                  ? "bg-white/25 text-white"
+                  : "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
               }`}
             >
-              Ôn theo chuyên đề ({ENGLISH_SKILLS.length})
-            </button>
-          </div>
+              {ENGLISH_SKILLS.length} phần
+            </span>
+          </button>
         </div>
       </div>
 
