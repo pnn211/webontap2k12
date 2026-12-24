@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BENCHMARK_SCORES_2026 } from "@/data/benchmarkScores2026";
+import { COMPETITION_RATIO_2026 } from "@/data/competitionRatio2026";
 
 function normalizeVi(text: string): string {
   return text
@@ -116,11 +117,21 @@ const TABS: {
   {
     id: "ti-le-choi",
     title: "Chỉ tiêu & tỉ lệ chọi",
-    desc: "So sánh chỉ tiêu tuyển sinh, số lượng đăng ký NV1 và tỉ lệ chọi giữa các trường công lập TP.HCM.",
-    badge: "Đang cập nhật dữ liệu…",
+    desc: `Tổng hợp chỉ tiêu, NV1 và tỉ lệ chọi năm 2026 của ${COMPETITION_RATIO_2026.length} trường công lập (không gồm trường chuyên, chỉ tham khảo).`,
+    badge: "Năm 2026 · Tham khảo",
     icon: Users,
     color: "from-emerald-600 to-teal-700",
   },
+];
+
+const RATIO_SORT_OPTIONS: {
+  value: "ratio-desc" | "ratio-asc" | "quota-desc" | "name";
+  label: string;
+}[] = [
+  { value: "ratio-desc", label: "Tỉ lệ chọi: Cao → Thấp" },
+  { value: "ratio-asc", label: "Tỉ lệ chọi: Thấp → Cao" },
+  { value: "quota-desc", label: "Chỉ tiêu: Cao → Thấp" },
+  { value: "name", label: "Tên trường: A → Z" },
 ];
 
 const SORT_OPTIONS: { value: "default" | "nv1-desc" | "nv1-asc" | "name"; label: string }[] = [
@@ -144,6 +155,12 @@ export default function TuyenSinhPage() {
   const [sortBy, setSortBy] = useState<"default" | "nv1-desc" | "nv1-asc" | "name">("default");
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
   const sortBoxRef = useRef<HTMLDivElement>(null);
+  const [ratioSearch, setRatioSearch] = useState("");
+  const [ratioSort, setRatioSort] = useState<"ratio-desc" | "ratio-asc" | "quota-desc" | "name">(
+    "ratio-desc"
+  );
+  const [ratioSortOpen, setRatioSortOpen] = useState(false);
+  const ratioSortRef = useRef<HTMLDivElement>(null);
   const [wishes, setWishes] = useState<Record<WishKey, string | null>>({
     nv1: null,
     nv2: null,
@@ -236,13 +253,16 @@ export default function TuyenSinhPage() {
   }, [selectedWishSchools]);
 
   useEffect(() => {
-    if (!wardDropdownOpen && !sortDropdownOpen) return;
+    if (!wardDropdownOpen && !sortDropdownOpen && !ratioSortOpen) return;
     const onClickOutside = (e: MouseEvent) => {
       if (wardDropdownOpen && wardBoxRef.current && !wardBoxRef.current.contains(e.target as Node)) {
         setWardDropdownOpen(false);
       }
       if (sortDropdownOpen && sortBoxRef.current && !sortBoxRef.current.contains(e.target as Node)) {
         setSortDropdownOpen(false);
+      }
+      if (ratioSortOpen && ratioSortRef.current && !ratioSortRef.current.contains(e.target as Node)) {
+        setRatioSortOpen(false);
       }
     };
     document.addEventListener("mousedown", onClickOutside);
@@ -253,7 +273,29 @@ export default function TuyenSinhPage() {
       document.removeEventListener("mousedown", onClickOutside);
       if (t !== undefined) window.clearTimeout(t);
     };
-  }, [wardDropdownOpen, sortDropdownOpen]);
+  }, [wardDropdownOpen, sortDropdownOpen, ratioSortOpen]);
+
+  const filteredRatios = useMemo(() => {
+    const q = normalizeVi(ratioSearch);
+    const list = COMPETITION_RATIO_2026.filter((r) =>
+      !q ? true : normalizeVi(r.name).includes(q)
+    );
+    if (ratioSort === "ratio-asc") return [...list].sort((a, b) => a.ratio - b.ratio || a.name.localeCompare(b.name, "vi"));
+    if (ratioSort === "quota-desc") return [...list].sort((a, b) => b.quota - a.quota || a.name.localeCompare(b.name, "vi"));
+    if (ratioSort === "name") return [...list].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    return [...list].sort((a, b) => b.ratio - a.ratio || a.rank - b.rank);
+  }, [ratioSearch, ratioSort]);
+
+  const totalQuotaFiltered = useMemo(
+    () => filteredRatios.reduce((sum, r) => sum + r.quota, 0),
+    [filteredRatios]
+  );
+  const maxRatio = filteredRatios.length
+    ? Math.max(...filteredRatios.map((r) => r.ratio))
+    : null;
+  const minRatio = filteredRatios.length
+    ? Math.min(...filteredRatios.map((r) => r.ratio))
+    : null;
 
   const wards = useMemo(() => {
     const set = new Set(BENCHMARK_SCORES_2026.map((s) => s.ward));
@@ -1029,15 +1071,193 @@ export default function TuyenSinhPage() {
         </section>
       )}
 
-      {/* Expanded Panel 3: Chỉ tiêu & tỉ lệ chọi */}
+      {/* Expanded Panel 3: Chỉ tiêu & tỉ lệ chọi năm 2026 (Tham khảo, đã bỏ trường chuyên) */}
       {activeTab === "ti-le-choi" && (
-        <div className="animate-card-rise rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)] p-10 text-center shadow-sm">
-          <Users className="mx-auto h-10 w-10 text-[var(--muted)]" />
-          <p className="mt-3 text-base font-bold">Chưa có dữ liệu chỉ tiêu &amp; tỉ lệ chọi</p>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Dữ liệu chính thức sẽ được cập nhật sớm ngay khi Sở GD&amp;ĐT TP.HCM công bố.
-          </p>
-        </div>
+        <section className="animate-card-rise space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
+          {/* Disclaimer Banner */}
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-600 dark:bg-amber-950/50 dark:text-amber-100"
+          >
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
+            <div className="space-y-0.5 leading-relaxed">
+              <p className="font-black uppercase tracking-wide text-amber-900 dark:text-amber-300">
+                Dữ liệu năm 2026 — chỉ mang tính chất tham khảo
+              </p>
+              <p className="text-xs sm:text-sm">
+                Chỉ tiêu và tỉ lệ chọi năm nay chưa được công bố chính thức. Bảng dưới đây là số liệu của năm 2026–2027 để học sinh tham khảo (<strong>đã loại bỏ các trường chuyên</strong>).
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <h2 className="text-lg font-black sm:text-xl">
+              Chỉ tiêu &amp; tỉ lệ chọi năm 2026 ({COMPETITION_RATIO_2026.length} trường công lập)
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
+              Đã loại bỏ 4 trường chuyên (Lê Hồng Phong, Trần Đại Nghĩa, Hùng Vương, Lê Quý Đôn).
+            </p>
+          </div>
+
+          {/* Search & Animated Sort Controls */}
+          <div className="grid gap-3 sm:grid-cols-12">
+            <div className="relative sm:col-span-8">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
+              <input
+                type="search"
+                value={ratioSearch}
+                onChange={(e) => setRatioSearch(e.target.value)}
+                placeholder="Tìm tên trường (hỗ trợ gõ không dấu)..."
+                aria-label="Tìm tên trường trong bảng tỉ lệ chọi"
+                className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-8 text-sm outline-none focus:border-emerald-500"
+              />
+              {ratioSearch && (
+                <button
+                  type="button"
+                  onClick={() => setRatioSearch("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]"
+                  aria-label="Xóa từ khóa tìm kiếm"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="relative sm:col-span-4" ref={ratioSortRef}>
+              <button
+                type="button"
+                onClick={() => setRatioSortOpen((o) => !o)}
+                aria-expanded={ratioSortOpen}
+                aria-label="Sắp xếp bảng tỉ lệ chọi"
+                className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-left text-sm font-medium outline-none transition hover:border-emerald-400 focus:border-emerald-500"
+              >
+                <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-700 dark:text-emerald-400" />
+                <span className="truncate">
+                  {RATIO_SORT_OPTIONS.find((o) => o.value === ratioSort)?.label}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-[var(--muted)] transition-transform ${
+                    ratioSortOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {ratioSortOpen && (
+                <div className="animate-chat-pop absolute left-0 right-0 top-12 z-30 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1 shadow-xl">
+                  {RATIO_SORT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setRatioSort(opt.value);
+                        setRatioSortOpen(false);
+                      }}
+                      className={`flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs transition sm:text-sm ${
+                        ratioSort === opt.value
+                          ? "bg-emerald-50 font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          : "hover:bg-[var(--pill-bg)]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Summary Chips */}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full bg-[var(--pill-bg)] px-3 py-1 font-bold text-[var(--ink)]">
+              Hiển thị: {filteredRatios.length}/{COMPETITION_RATIO_2026.length} trường
+            </span>
+            <span className="rounded-full bg-blue-50 px-3 py-1 font-bold text-blue-700 dark:bg-blue-950/50 dark:text-blue-300">
+              Tổng chỉ tiêu: {totalQuotaFiltered.toLocaleString("vi-VN")}
+            </span>
+            {maxRatio !== null && minRatio !== null && (
+              <>
+                <span className="rounded-full bg-rose-50 px-3 py-1 font-bold text-rose-700 dark:bg-rose-950/50 dark:text-rose-300">
+                  Cao nhất: 1/{maxRatio.toFixed(2).replace(".", ",")}
+                </span>
+                <span className="rounded-full bg-emerald-50 px-3 py-1 font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                  Thấp nhất: 1/{minRatio.toFixed(2).replace(".", ",")}
+                </span>
+              </>
+            )}
+          </div>
+
+          {/* Responsive Table */}
+          <div className="max-h-[540px] overflow-auto rounded-xl border border-[var(--line)]">
+            <table className="w-full min-w-[560px] border-collapse text-left text-xs sm:text-sm">
+              <thead className="sticky top-0 z-10 bg-[var(--pill-bg)] text-[var(--ink)] shadow-xs">
+                <tr>
+                  <th className="border-b border-r border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
+                    #
+                  </th>
+                  <th className="border-b border-r border-[var(--line)] px-3 py-2.5 font-extrabold">
+                    Tên trường
+                  </th>
+                  <th className="border-b border-r border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
+                    Tổng chỉ tiêu
+                  </th>
+                  <th className="border-b border-r border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
+                    Số NV1
+                  </th>
+                  <th className="border-b border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
+                    Tỉ lệ chọi
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRatios.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-10 text-center text-sm text-[var(--muted)]">
+                      Không tìm thấy trường phù hợp.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredRatios.map((r, idx) => {
+                    const badgeCls =
+                      r.ratio >= 2
+                        ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                        : r.ratio >= 1.5
+                        ? "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                        : r.ratio >= 1
+                        ? "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300"
+                        : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300";
+
+                    return (
+                      <tr
+                        key={r.rank}
+                        className="border-b border-[var(--line)] transition-colors last:border-b-0 hover:bg-[var(--bg)]"
+                      >
+                        <td className="border-r border-[var(--line)] px-3 py-2 text-center font-mono text-xs text-[var(--muted)] whitespace-nowrap">
+                          {idx + 1}
+                        </td>
+                        <td className="border-r border-[var(--line)] px-3 py-2 font-bold text-[var(--ink)]">
+                          {r.name}
+                        </td>
+                        <td className="border-r border-[var(--line)] px-3 py-2 text-center font-semibold tabular-nums whitespace-nowrap">
+                          {r.quota.toLocaleString("vi-VN")}
+                        </td>
+                        <td className="border-r border-[var(--line)] px-3 py-2 text-center font-semibold tabular-nums whitespace-nowrap">
+                          {r.nv1Applicants.toLocaleString("vi-VN")}
+                        </td>
+                        <td className="px-3 py-2 text-center whitespace-nowrap">
+                          <span
+                            className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-black tabular-nums ${badgeCls}`}
+                          >
+                            {r.ratio.toFixed(2).replace(".", ",")}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
     </div>
   );
