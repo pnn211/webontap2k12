@@ -116,7 +116,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role: prof?.role === "teacher" ? "teacher" : "student",
         mode: "supabase",
       });
-      await syncProgressFromCloud(data.user.id);
+      void syncProgressFromCloud(data.user.id);
     }
     return {};
   }

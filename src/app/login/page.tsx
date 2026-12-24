@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, GraduationCap, Lock, Mail, User } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { loginWithEmail, signUpWithEmail, requestPasswordReset, isSupabaseReady } = useAuth();
+  const { user, loading, loginWithEmail, signUpWithEmail, requestPasswordReset, isSupabaseReady } = useAuth();
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,6 +18,12 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace("/");
+    }
+  }, [loading, user, router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -53,7 +59,8 @@ export default function LoginPage() {
       setError(res.error);
       return;
     }
-    router.push("/");
+    router.replace("/");
+    router.refresh();
   }
 
   return (
