@@ -8,9 +8,14 @@ import {
   ExternalLink,
   FileText,
   Info,
+  MapPin,
   School,
+  Search,
   Users,
+  X,
 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { BENCHMARK_SCORES_2026 } from "@/data/benchmarkScores2026";
 
 const EXAM_SCHEDULE = [
   {
@@ -86,6 +91,39 @@ const PLACEHOLDER_SECTIONS = [
 ];
 
 export default function TuyenSinhPage() {
+  const [search, setSearch] = useState("");
+  const [selectedWard, setSelectedWard] = useState("ALL");
+  const [sortBy, setSortBy] = useState<"default" | "nv1-desc" | "nv1-asc" | "name">("default");
+
+  const wards = useMemo(() => {
+    const set = new Set(BENCHMARK_SCORES_2026.map((s) => s.ward));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, "vi"));
+  }, []);
+
+  const filteredSchools = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = BENCHMARK_SCORES_2026.filter((s) => {
+      if (selectedWard !== "ALL" && s.ward !== selectedWard) return false;
+      if (!q) return true;
+      return (
+        s.name.toLowerCase().includes(q) ||
+        s.code.toLowerCase().includes(q) ||
+        s.ward.toLowerCase().includes(q)
+      );
+    });
+    if (sortBy === "nv1-desc") return [...list].sort((a, b) => b.nv1 - a.nv1 || a.name.localeCompare(b.name, "vi"));
+    if (sortBy === "nv1-asc") return [...list].sort((a, b) => a.nv1 - b.nv1 || a.name.localeCompare(b.name, "vi"));
+    if (sortBy === "name") return [...list].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    return list;
+  }, [search, selectedWard, sortBy]);
+
+  const maxNv1 = filteredSchools.length
+    ? Math.max(...filteredSchools.map((s) => s.nv1))
+    : null;
+  const minNv1 = filteredSchools.length
+    ? Math.min(...filteredSchools.map((s) => s.nv1))
+    : null;
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -316,25 +354,198 @@ export default function TuyenSinhPage() {
         </div>
       </section>
 
-      {/* Upcoming sections: Điểm chuẩn & Tỉ lệ chọi */}
-      <div className="grid gap-5 md:grid-cols-2">
-        {PLACEHOLDER_SECTIONS.map(({ id, title, desc, icon: Icon, color }) => (
-          <div
-            key={id}
-            className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm"
-          >
-            <div className={`bg-gradient-to-br ${color} p-5 text-white`}>
-              <Icon className="h-6 w-6 opacity-90" />
-              <h2 className="mt-3 text-lg font-extrabold leading-snug">{title}</h2>
-            </div>
-            <div className="p-5">
-              <p className="text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
-              <span className="mt-4 inline-block rounded-full bg-[var(--pill-bg)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
-                Đang cập nhật dữ liệu…
-              </span>
-            </div>
+      {/* Official 2026-2027 Benchmark Scores Table */}
+      <section
+        id="diem-chuan"
+        className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6 space-y-4"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+              <BarChart3 className="h-3.5 w-3.5" /> Điểm chính thức · Năm học 2026–2027
+            </span>
+            <h2 className="mt-2 text-lg font-black sm:text-xl">
+              Bảng điểm chuẩn vào lớp 10 các trường THPT ({BENCHMARK_SCORES_2026.length} trường)
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
+              Theo công bố của Sở GD&amp;ĐT TP.HCM (ngày 30/06/2026). Chọn phường/xã hoặc tìm tên trường để tra cứu nhanh.
+            </p>
           </div>
-        ))}
+        </div>
+
+        {/* Search & Filter Controls */}
+        <div className="grid gap-3 sm:grid-cols-12">
+          <div className="relative sm:col-span-5">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm tên trường, mã trường..."
+              aria-label="Tìm tên trường hoặc mã trường"
+              className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-8 text-sm outline-none focus:border-red-400"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]"
+                aria-label="Xóa từ khóa"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          <div className="relative sm:col-span-4">
+            <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-red-800 dark:text-amber-300" />
+            <select
+              value={selectedWard}
+              onChange={(e) => setSelectedWard(e.target.value)}
+              aria-label="Lọc theo phường hoặc xã"
+              className="h-10 w-full cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-sm font-medium outline-none focus:border-red-400"
+            >
+              <option value="ALL">Tất cả phường/xã ({wards.length})</option>
+              {wards.map((ward) => (
+                <option key={ward} value={ward}>
+                  {ward}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="sm:col-span-3">
+            <select
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(e.target.value as "default" | "nv1-desc" | "nv1-asc" | "name")
+              }
+              aria-label="Sắp xếp danh sách"
+              className="h-10 w-full cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-sm font-medium outline-none focus:border-red-400"
+            >
+              <option value="default">Sắp xếp: Mã trường</option>
+              <option value="nv1-desc">NV1: Cao → Thấp</option>
+              <option value="nv1-asc">NV1: Thấp → Cao</option>
+              <option value="name">Tên trường: A → Z</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Summary Chips */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="rounded-full bg-[var(--pill-bg)] px-3 py-1 font-bold text-[var(--ink)]">
+            Hiển thị: {filteredSchools.length}/{BENCHMARK_SCORES_2026.length} trường
+          </span>
+          {maxNv1 !== null && minNv1 !== null && (
+            <>
+              <span className="rounded-full bg-emerald-50 px-3 py-1 font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                NV1 cao nhất: {maxNv1}
+              </span>
+              <span className="rounded-full bg-amber-50 px-3 py-1 font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                NV1 thấp nhất: {minNv1}
+              </span>
+            </>
+          )}
+          {(selectedWard !== "ALL" || search.trim() || sortBy !== "default") && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch("");
+                setSelectedWard("ALL");
+                setSortBy("default");
+              }}
+              className="cursor-pointer rounded-full border border-red-300 px-3 py-1 font-bold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/40"
+            >
+              Đặt lại bộ lọc
+            </button>
+          )}
+        </div>
+
+        {/* Responsive Table */}
+        <div className="max-h-[540px] overflow-auto rounded-xl border border-[var(--line)]">
+          <table className="w-full min-w-[620px] border-collapse text-left text-xs sm:text-sm">
+            <thead className="sticky top-0 z-10 bg-[var(--pill-bg)] text-[var(--ink)] shadow-xs">
+              <tr>
+                <th className="border-b border-r border-[var(--line)] px-3 py-2.5 font-extrabold whitespace-nowrap">
+                  Mã trường
+                </th>
+                <th className="border-b border-r border-[var(--line)] px-3 py-2.5 font-extrabold">
+                  Tên trường
+                </th>
+                <th className="border-b border-r border-[var(--line)] px-3 py-2.5 font-extrabold whitespace-nowrap">
+                  Phường / Xã
+                </th>
+                <th className="border-b border-r border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
+                  NV1
+                </th>
+                <th className="border-b border-r border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
+                  NV2
+                </th>
+                <th className="border-b border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
+                  NV3
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredSchools.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[var(--muted)]">
+                    Không tìm thấy trường phù hợp với bộ lọc hiện tại.
+                  </td>
+                </tr>
+              ) : (
+                filteredSchools.map((s) => (
+                  <tr
+                    key={s.code}
+                    className="border-b border-[var(--line)] transition-colors last:border-b-0 hover:bg-[var(--bg)]"
+                  >
+                    <td className="border-r border-[var(--line)] px-3 py-2 font-mono text-xs font-semibold text-[var(--muted)] whitespace-nowrap">
+                      {s.code}
+                    </td>
+                    <td className="border-r border-[var(--line)] px-3 py-2 font-bold text-[var(--ink)]">
+                      {s.name}
+                    </td>
+                    <td className="border-r border-[var(--line)] px-3 py-2 text-[var(--muted)] whitespace-nowrap">
+                      {s.ward}
+                    </td>
+                    <td className="border-r border-[var(--line)] px-3 py-2 text-center font-black tabular-nums text-red-800 dark:text-amber-300">
+                      {s.nv1}
+                    </td>
+                    <td className="border-r border-[var(--line)] px-3 py-2 text-center font-semibold tabular-nums">
+                      {s.nv2}
+                    </td>
+                    <td className="px-3 py-2 text-center font-semibold tabular-nums">
+                      {s.nv3}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Upcoming section: Tỉ lệ chọi */}
+      <div className="grid gap-5">
+        {PLACEHOLDER_SECTIONS.filter((s) => s.id === "ti-le-choi").map(
+          ({ id, title, desc, icon: Icon, color }) => (
+            <div
+              key={id}
+              className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm"
+            >
+              <div className={`bg-gradient-to-br ${color} p-5 text-white`}>
+                <Icon className="h-6 w-6 opacity-90" />
+                <h2 className="mt-3 text-lg font-extrabold leading-snug">{title}</h2>
+              </div>
+              <div className="p-5">
+                <p className="text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
+                <span className="mt-4 inline-block rounded-full bg-[var(--pill-bg)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
+                  Đang cập nhật dữ liệu…
+                </span>
+              </div>
+            </div>
+          )
+        )}
       </div>
     </div>
   );
