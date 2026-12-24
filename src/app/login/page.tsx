@@ -1,0 +1,216 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { ArrowLeft, GraduationCap, Lock, Mail, User } from "lucide-react";
+import { useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { loginWithEmail, signUpWithEmail, requestPasswordReset, isSupabaseReady } = useAuth();
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    setBusy(true);
+
+    if (mode === "forgot") {
+      const res = await requestPasswordReset(email);
+      setBusy(false);
+      if (res.error) {
+        setError(res.error);
+        return;
+      }
+      setSuccess(
+        "Đã gửi email đặt lại mật khẩu! Vui lòng mở hộp thư (kiểm tra cả mục Spam/Rác) và bấm vào đường link trong email để tạo mật khẩu mới."
+      );
+      return;
+    }
+
+    const res =
+      mode === "login"
+        ? await loginWithEmail(email, password)
+        : await signUpWithEmail(email, password, fullName);
+    setBusy(false);
+    if (res.error) {
+      setError(res.error);
+      return;
+    }
+    router.push("/tien-do");
+  }
+
+  return (
+    <div className="mx-auto max-w-md py-10">
+      <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-7 shadow-sm">
+        <div className="mb-6 text-center">
+          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-red-800 text-amber-300">
+            <GraduationCap className="h-6 w-6" />
+          </span>
+          <h1 className="text-xl font-black">
+            {mode === "login"
+              ? "Đăng nhập tài khoản"
+              : mode === "signup"
+              ? "Tạo tài khoản học sinh"
+              : "Quên mật khẩu"}
+          </h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            {mode === "forgot"
+              ? "Nhập Email đã đăng ký để nhận link đặt lại mật khẩu."
+              : "Lưu trữ hồ sơ cá nhân, tiến độ Flashcard và lịch sử điểm thi."}
+          </p>
+        </div>
+
+        {!isSupabaseReady && (
+          <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
+            <strong>Chế độ xem thử:</strong> chưa gắn key Supabase nên tài khoản và điểm sẽ lưu tạm
+            trên trình duyệt này. Khi thêm <code>NEXT_PUBLIC_SUPABASE_URL</code> &{" "}
+            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> sẽ tự đồng bộ đám mây!
+          </div>
+        )}
+
+        {mode !== "forgot" ? (
+          <div className="mb-5 grid grid-cols-2 rounded-full bg-[var(--pill-bg)] p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setError("");
+                setSuccess("");
+              }}
+              className={`cursor-pointer rounded-full py-2 text-sm font-bold transition ${
+                mode === "login"
+                  ? "bg-[var(--surface)] text-red-800 shadow-sm dark:text-amber-300"
+                  : "text-[var(--muted)]"
+              }`}
+            >
+              Đăng nhập
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signup");
+                setError("");
+                setSuccess("");
+              }}
+              className={`cursor-pointer rounded-full py-2 text-sm font-bold transition ${
+                mode === "signup"
+                  ? "bg-[var(--surface)] text-red-800 shadow-sm dark:text-amber-300"
+                  : "text-[var(--muted)]"
+              }`}
+            >
+              Đăng ký
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setMode("login");
+              setError("");
+              setSuccess("");
+            }}
+            className="mb-5 inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" /> Quay lại đăng nhập
+          </button>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {mode === "signup" && (
+            <div>
+              <label className="mb-1 block text-xs font-bold text-[var(--muted)]">Họ và tên</label>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--muted)]" />
+                <input
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="VD: Nguyễn Minh Hải"
+                  className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-sm outline-none focus:border-red-500"
+                />
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-[var(--muted)]">Email</label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--muted)]" />
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="hocsinh@gmail.com"
+                className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-sm outline-none focus:border-red-500"
+              />
+            </div>
+          </div>
+
+          {mode !== "forgot" && (
+            <div>
+              <div className="mb-1 flex items-center justify-between">
+                <label className="block text-xs font-bold text-[var(--muted)]">Mật khẩu</label>
+                {mode === "login" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("forgot");
+                      setError("");
+                      setSuccess("");
+                    }}
+                    className="cursor-pointer text-xs font-semibold text-red-800 hover:underline dark:text-amber-300"
+                  >
+                    Quên mật khẩu?
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--muted)]" />
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Tối thiểu 6 ký tự"
+                  className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-sm outline-none focus:border-red-500"
+                />
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:bg-red-950/50 dark:text-red-300">
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold leading-relaxed text-emerald-800 dark:border-emerald-800/50 dark:bg-emerald-950/40 dark:text-emerald-300">
+              {success}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="h-11 w-full cursor-pointer rounded-xl bg-red-800 text-sm font-bold text-white transition hover:bg-red-900 disabled:opacity-60"
+          >
+            {busy
+              ? "Đang xử lý…"
+              : mode === "login"
+              ? "Đăng nhập"
+              : mode === "signup"
+              ? "Tạo tài khoản"
+              : "Gửi link đặt lại mật khẩu"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

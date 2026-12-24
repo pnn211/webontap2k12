@@ -1,0 +1,280 @@
+"use client";
+
+import type {
+  CommunityPost,
+  ExamAttempt,
+  UserProfile,
+} from "@/types";
+import { SAMPLE_POSTS } from "@/data/sampleData";
+import { getSupabase } from "./supabase";
+
+const KEYS = {
+  user: "v10_user",
+  mastered: "v10_flashcard_mastered",
+  attempts: "v10_exam_attempts",
+  bookmarks: "v10_bookmarks",
+  posts: "v10_community_posts",
+  engProgress: "v10_eng_quiz_progress",
+};
+
+export const PROGRESS_SYNC_EVENT = "v10-progress-synced";
+
+function notifySynced() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(PROGRESS_SYNC_EVENT));
+  }
+}
+
+function readJSON<T>(key: string, fallback: T): T {
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJSON<T>(key: string, value: T) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
+export function clearLocalProgress() {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(KEYS.mastered);
+    window.localStorage.removeItem(KEYS.attempts);
+    window.localStorage.removeItem(KEYS.bookmarks);
+    window.localStorage.removeItem(KEYS.engProgress);
+  } catch {}
+  notifySynced();
+}
+
+export function getSavedUser(): UserProfile | null {
+  return readJSON<UserProfile | null>(KEYS.user, null);
+}
+
+export function saveUser(user: UserProfile | null) {
+  if (!user) {
+    if (typeof window !== "undefined") window.localStorage.removeItem(KEYS.user);
+    return;
+  }
+  writeJSON(KEYS.user, user);
+}
+
+/**
+ * Pulls all progress (flashcards, exam attempts, bookmarks, English quiz progress)
+ * from Supabase and merges with localStorage so switching browsers keeps everything.
+ */
+export async function syncProgressFromCloud(userId: string): Promise<void> {
+  const sb = getSupabase();
+  if (!sb || !userId) return;
+
+  try {
+    // 1. Flashcard mastered progress
+    const { data: fcRows } = await sb
+      .from("flashcard_progress")
+      .select("card_id, status")
+      .eq("user_id", userId);
+
+    if (Array.isArray(fcRows)) {
+      const cloudMastered = new Set(
+        fcRows.filter((r) => r.status === "mastered").map((r) => String(r.card_id))
+      );
+      const localMastered = getMasteredCards();
+      const cloudOnlySet = new Set(cloudMastered);
+      // Merge: keep cloud mastered cards; if local has extra mastered cards, push them up
+      const toPush = localMastered.filter((id) => !cloudOnlySet.has(id));
+      if (toPush.length > 0) {
+        await sb.from("flashcard_progress").upsert(
+          toPush.map((card_id) => ({
+            user_id: userId,
+            card_id,
+            status: "mastered",
+            updated_at: new Date().toISOString(),
+          })),
+          { onConflict: "user_id,card_id" }
+        );
+        toPush.forEach((id) => cloudMastered.add(id));
+      }
+      writeJSON(KEYS.mastered, Array.from(cloudMastered));
+    }
+
+    // 2. Exam attempts
+    const { data: attemptRows } = await sb
+      .from("exam_attempts")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+
+    if (Array.isArray(attemptRows)) {
+      const mapped: ExamAttempt[] = attemptRows.map((r) => ({
+        id: String(r.id),
+        examId: String(r.exam_id),
+        examTitle: String(r.exam_title),
+        subject: r.subject === "toan" ? "toan" : "anh",
+        score: Number(r.score),
+        correctCount: Number(r.correct_count),
+        totalCount: Number(r.total_count),
+        wrongQuestionIds: Array.isArray(r.wrong_question_ids)
+          ? r.wrong_question_ids.map(String)
+          : [],
+        durationSeconds: Number(r.duration_seconds || 0),
+        createdAt: String(r.created_at),
+      }));
+      writeJSON(KEYS.attempts, mapped);
+    }
+
+    // 3. Bookmarks & English quiz progress (stored in user_metadata — no extra SQL table needed)
+    const { data: userRes } = await sb.auth.getUser();
+    const meta = (userRes.user?.user_metadata || {}) as {
+      bookmarks?: string[];
+      eng_progress?: Record<string, number>;
+    };
+
+    const mergedBookmarks = Array.from(
+      new Set([...(Array.isArray(meta.bookmarks) ? meta.bookmarks : []), ...getBookmarks()])
+    );
+    writeJSON(KEYS.bookmarks, mergedBookmarks);
+
+    const mergedEng: Record<string, number> = {
+      ...(meta.eng_progress && typeof meta.eng_progress === "object" ? meta.eng_progress : {}),
+      ...getEnglishProgress(),
+    };
+    writeJSON(KEYS.engProgress, mergedEng);
+
+    notifySynced();
+  } catch {
+    // Keep local cache silently if offline
+  }
+}
+
+async function syncMetadataToCloud(patch: {
+  bookmarks?: string[];
+  eng_progress?: Record<string, number>;
+}) {
+  const sb = getSupabase();
+  if (!sb) return;
+  try {
+    const { data } = await sb.auth.getSession();
+    if (!data.session?.user) return;
+    await sb.auth.updateUser({ data: patch });
+  } catch {}
+}
+
+export function getMasteredCards(): string[] {
+  return readJSON<string[]>(KEYS.mastered, []);
+}
+
+export function toggleMasteredCard(cardId: string, force?: boolean): string[] {
+  const set = new Set(getMasteredCards());
+  const shouldHave = force !== undefined ? force : !set.has(cardId);
+  if (shouldHave) set.add(cardId);
+  else set.delete(cardId);
+  const next = Array.from(set);
+  writeJSON(KEYS.mastered, next);
+
+  // Sync to Supabase in background
+  const sb = getSupabase();
+  if (sb) {
+    sb.auth.getSession().then(({ data }) => {
+      const uid = data.session?.user?.id;
+      if (!uid) return;
+      sb.from("flashcard_progress")
+        .upsert(
+          {
+            user_id: uid,
+            card_id: cardId,
+            status: shouldHave ? "mastered" : "learning",
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id,card_id" }
+        )
+        .then(() => {});
+    });
+  }
+
+  return next;
+}
+
+export function getAttempts(): ExamAttempt[] {
+  return readJSON<ExamAttempt[]>(KEYS.attempts, []);
+}
+
+export function saveAttempt(attempt: ExamAttempt): ExamAttempt[] {
+  const next = [attempt, ...getAttempts()];
+  writeJSON(KEYS.attempts, next);
+
+  // Sync to Supabase in background
+  const sb = getSupabase();
+  if (sb) {
+    sb.auth.getSession().then(({ data }) => {
+      const uid = data.session?.user?.id;
+      if (!uid) return;
+      sb.from("exam_attempts")
+        .insert({
+          user_id: uid,
+          exam_id: attempt.examId,
+          exam_title: attempt.examTitle,
+          subject: attempt.subject,
+          score: attempt.score,
+          correct_count: attempt.correctCount,
+          total_count: attempt.totalCount,
+          wrong_question_ids: attempt.wrongQuestionIds,
+          duration_seconds: attempt.durationSeconds,
+        })
+        .then(() => {});
+    });
+  }
+
+  return next;
+}
+
+export function getBookmarks(): string[] {
+  return readJSON<string[]>(KEYS.bookmarks, []);
+}
+
+export function toggleBookmark(questionId: string): string[] {
+  const set = new Set(getBookmarks());
+  if (set.has(questionId)) set.delete(questionId);
+  else set.add(questionId);
+  const next = Array.from(set);
+  writeJSON(KEYS.bookmarks, next);
+  syncMetadataToCloud({ bookmarks: next });
+  return next;
+}
+
+export function getCommunityPosts(): CommunityPost[] {
+  const saved = readJSON<CommunityPost[] | null>(KEYS.posts, null);
+  if (saved && saved.length) return saved;
+  return SAMPLE_POSTS;
+}
+
+export function saveCommunityPosts(posts: CommunityPost[]) {
+  writeJSON(KEYS.posts, posts);
+}
+
+export function getEnglishProgress(): Record<string, number> {
+  return readJSON<Record<string, number>>(KEYS.engProgress, {});
+}
+
+export function saveEnglishAnswer(
+  questionId: string,
+  optionIdx: number
+): Record<string, number> {
+  const next = { ...getEnglishProgress(), [questionId]: optionIdx };
+  writeJSON(KEYS.engProgress, next);
+  syncMetadataToCloud({ eng_progress: next });
+  return next;
+}
+
+export function clearEnglishSkillProgress(questionIds: string[]): Record<string, number> {
+  const cur = { ...getEnglishProgress() };
+  questionIds.forEach((id) => delete cur[id]);
+  writeJSON(KEYS.engProgress, cur);
+  syncMetadataToCloud({ eng_progress: cur });
+  return cur;
+}

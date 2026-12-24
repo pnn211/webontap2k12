@@ -1,0 +1,719 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  RotateCcw,
+  Sparkles,
+  Timer,
+  XCircle,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { SAMPLE_QUESTIONS } from "@/data/sampleData";
+import { PRONUNCIATION_TESTS, type SkillTestSet } from "@/data/engPronunciation";
+import { STRESS_TESTS } from "@/data/engStress";
+import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt } from "@/types";
+import { MathText } from "@/components/MathText";
+import {
+  PROGRESS_SYNC_EVENT,
+  clearEnglishSkillProgress,
+  getAttempts,
+  getEnglishProgress,
+  saveAttempt,
+  saveEnglishAnswer,
+} from "@/lib/storage";
+
+function renderUnderlined(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((p, i) =>
+    p.startsWith("**") && p.endsWith("**") ? (
+      <u
+        key={i}
+        className="font-extrabold decoration-2 underline-offset-2 text-red-800 dark:text-amber-300"
+      >
+        {p.slice(2, -2)}
+      </u>
+    ) : (
+      <span key={i}>{p}</span>
+    )
+  );
+}
+
+function formatClock(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+export default function KiemTraAnhSkillPage() {
+  const params = useParams<{ skill: string }>();
+  const skillId = params.skill as EnglishCategory;
+  const skillInfo = ENGLISH_SKILLS.find((s) => s.id === skillId) || ENGLISH_SKILLS[0];
+
+  const skillTests: SkillTestSet[] = useMemo(() => {
+    if (skillInfo.id === "pronunciation") return PRONUNCIATION_TESTS;
+    if (skillInfo.id === "stress") return STRESS_TESTS;
+    return [];
+  }, [skillInfo.id]);
+
+  const isTestSkill = skillTests.length > 0;
+
+  // Shared progress + attempts
+  const [practiceAnswers, setPracticeAnswers] = useState<Record<string, number>>({});
+  const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
+
+  // Active test & mode (only used for pronunciation / stress)
+  const [activeTest, setActiveTest] = useState<SkillTestSet | null>(null);
+  const [mode, setMode] = useState<"practice" | "exam">("practice");
+
+  // Timed exam state
+  const [examAnswers, setExamAnswers] = useState<Record<string, number>>({});
+  const [remainingSec, setRemainingSec] = useState(30 * 60);
+  const [submitted, setSubmitted] = useState(false);
+  const [examResult, setExamResult] = useState<ExamAttempt | null>(null);
+
+  useEffect(() => {
+    const load = () => {
+      setPracticeAnswers(getEnglishProgress());
+      setAttempts(getAttempts());
+    };
+    load();
+    window.addEventListener(PROGRESS_SYNC_EVENT, load);
+    return () => window.removeEventListener(PROGRESS_SYNC_EVENT, load);
+  }, []);
+
+  const submitExam = useCallback(() => {
+    if (!activeTest || submitted) return;
+    const qs = activeTest.questions;
+    const correct = qs.filter((q) => examAnswers[q.id] === q.correctIndex).length;
+    const wrongIds = qs
+      .filter((q) => examAnswers[q.id] !== q.correctIndex)
+      .map((q) => q.id);
+    const score = Number(((correct / qs.length) * 10).toFixed(2));
+    const usedSec = Math.max(1, activeTest.durationMinutes * 60 - remainingSec);
+
+    const record: ExamAttempt = {
+      id: `${activeTest.id}-${Date.now()}`,
+      examId: activeTest.id,
+      examTitle: `${activeTest.title} (Thực chiến 30p)`,
+      subject: "anh",
+      score,
+      correctCount: correct,
+      totalCount: qs.length,
+      wrongQuestionIds: wrongIds,
+      durationSeconds: usedSec,
+      createdAt: new Date().toISOString(),
+    };
+
+    const nextAttempts = saveAttempt(record);
+    setAttempts(nextAttempts);
+    setExamResult(record);
+    setSubmitted(true);
+  }, [activeTest, submitted, examAnswers, remainingSec]);
+
+  // Countdown timer ONLY in exam mode
+  useEffect(() => {
+    if (!activeTest || mode !== "exam" || submitted) return;
+    const timer = window.setInterval(() => {
+      setRemainingSec((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [activeTest, mode, submitted]);
+
+  // Hide FloatingChat completely while in timed Thực chiến mode
+  useEffect(() => {
+    const locked = Boolean(activeTest && mode === "exam" && !submitted);
+    window.dispatchEvent(new CustomEvent("v10-exam-lock", { detail: { locked } }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("v10-exam-lock", { detail: { locked: false } }));
+    };
+  }, [activeTest, mode, submitted]);
+
+  // Auto-submit when timer hits 0
+  useEffect(() => {
+    if (activeTest && mode === "exam" && !submitted && remainingSec === 0) {
+      submitExam();
+    }
+  }, [activeTest, mode, submitted, remainingSec, submitExam]);
+
+  function startTest(test: SkillTestSet, chosenMode: "practice" | "exam") {
+    setActiveTest(test);
+    setMode(chosenMode);
+    setExamAnswers({});
+    setRemainingSec(test.durationMinutes * 60);
+    setSubmitted(false);
+    setExamResult(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function pickPractice(qId: string, optionIdx: number) {
+    if (practiceAnswers[qId] !== undefined) return;
+    const next = saveEnglishAnswer(qId, optionIdx);
+    setPracticeAnswers(next);
+  }
+
+  function resetPractice(qIds: string[]) {
+    const next = clearEnglishSkillProgress(qIds);
+    setPracticeAnswers(next);
+  }
+
+  // Fallback for Vocabulary / Grammar (existing simple quiz)
+  const fallbackQuestions = useMemo(
+    () =>
+      SAMPLE_QUESTIONS.filter(
+        (q) => q.subject === "anh" && q.category === skillInfo.id
+      ),
+    [skillInfo.id]
+  );
+
+  /* ===================== TEST PICKER (Pronunciation / Stress) ===================== */
+  if (isTestSkill && !activeTest) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-6">
+        <Link
+          href="/kiem-tra-anh"
+          className="inline-flex items-center gap-1 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+        >
+          <ArrowLeft className="h-4 w-4" /> Danh sách chuyên đề
+        </Link>
+
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
+          <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+            60 câu · Chia làm 3 Test (mỗi Test 20 câu)
+          </span>
+          <h1 className="mt-2 text-2xl font-black sm:text-3xl">
+            Chuyên đề: {skillInfo.label}
+          </h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Chọn 1 trong 2 chế độ: <strong>Luyện tập</strong> (không tính giờ, được hỏi AI, lưu riêng kết quả luyện tập) hoặc{" "}
+            <strong>Thực chiến 30p</strong> (không hỏi AI, tự động lưu điểm vào mục <strong>Tiến độ &amp; Điểm số</strong>).
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {skillTests.map((t) => {
+            const pAnswered = t.questions.filter(
+              (q) => practiceAnswers[q.id] !== undefined
+            ).length;
+            const pCorrect = t.questions.filter(
+              (q) => practiceAnswers[q.id] === q.correctIndex
+            ).length;
+            const pPct = Math.round((pCorrect / t.questions.length) * 100);
+
+            const testAttempts = attempts.filter((a) => a.examId === t.id);
+            const bestScore = testAttempts.length
+              ? Math.max(...testAttempts.map((a) => a.score))
+              : null;
+
+            return (
+              <div
+                key={t.id}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-red-800 px-3 py-0.5 text-xs font-extrabold text-white">
+                      {t.label}
+                    </span>
+                    <span className="text-xs font-bold text-[var(--muted)]">
+                      {t.questions.length} câu
+                    </span>
+                  </div>
+                  <h2 className="mt-3 text-base font-extrabold">{t.title}</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
+                    {t.description}
+                  </p>
+
+                  {/* Practice stats */}
+                  <div className="mt-4 rounded-xl bg-[var(--bg)] p-3 text-xs">
+                    <div className="flex items-center justify-between font-bold">
+                      <span>Luyện tập</span>
+                      <span className="text-emerald-600 dark:text-emerald-400">
+                        {pCorrect}/{t.questions.length} đúng ({pPct}%)
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--pill-bg)]">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all"
+                        style={{ width: `${pPct}%` }}
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-[var(--muted)]">
+                      Đã làm: {pAnswered}/{t.questions.length} câu
+                    </p>
+                  </div>
+
+                  {/* Mock exam stats */}
+                  <div className="mt-2 flex items-center justify-between rounded-xl bg-blue-50/70 px-3 py-2 text-xs font-bold text-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+                    <span>Thực chiến (30p)</span>
+                    <span>{bestScore !== null ? `Cao nhất: ${bestScore}đ` : "Chưa thi"}</span>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => startTest(t, "practice")}
+                    className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-50 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300"
+                  >
+                    <BookOpen className="h-4 w-4" /> Luyện tập (Có AI)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startTest(t, "exam")}
+                    className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-800 text-xs font-bold text-white transition hover:bg-red-900"
+                  >
+                    <Timer className="h-4 w-4" /> Thực chiến (30 phút)
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  /* ===================== ACTIVE TEST (Practice OR Timed Exam) ===================== */
+  if (isTestSkill && activeTest) {
+    const qs = activeTest.questions;
+
+    if (mode === "practice") {
+      const answeredCount = qs.filter((q) => practiceAnswers[q.id] !== undefined).length;
+      const correctCount = qs.filter((q) => practiceAnswers[q.id] === q.correctIndex).length;
+      const wrongCount = answeredCount - correctCount;
+
+      return (
+        <div className="mx-auto max-w-4xl space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTest(null)}
+              className="inline-flex cursor-pointer items-center gap-1 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+            >
+              <ArrowLeft className="h-4 w-4" /> Chọn Test khác
+            </button>
+
+            <button
+              type="button"
+              onClick={() => resetPractice(qs.map((q) => q.id))}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-bold hover:border-red-400"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Làm lại phần luyện tập
+            </button>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  <BookOpen className="h-3.5 w-3.5" /> Chế độ Luyện tập · Không tính giờ · Được hỏi AI
+                </span>
+                <h1 className="mt-2 text-xl font-black sm:text-2xl">{activeTest.title}</h1>
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
+                  Kết quả luyện tập được lưu riêng để ôn tập (không cộng vào bảng Điểm số thực chiến).
+                </p>
+              </div>
+              <div className="flex items-center gap-3 text-sm font-bold">
+                <span className="text-[var(--muted)]">Đã làm: {answeredCount}/{qs.length}</span>
+                <span className="text-emerald-600">Đúng: {correctCount}</span>
+                <span className="text-rose-600">Sai: {wrongCount}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {qs.map((q, idx) => {
+              const picked = practiceAnswers[q.id];
+              const answered = picked !== undefined;
+              const isCorrect = answered && picked === q.correctIndex;
+
+              return (
+                <article
+                  key={q.id}
+                  className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
+                >
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-full bg-[var(--pill-bg)] px-3 py-0.5 text-xs font-bold text-[var(--muted)]">
+                      Câu {idx + 1} · {skillInfo.label}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {answered && (
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            isCorrect
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                          }`}
+                        >
+                          {isCorrect ? (
+                            <>
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Chính xác!
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="h-3.5 w-3.5" /> Chưa đúng
+                            </>
+                          )}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          window.dispatchEvent(
+                            new CustomEvent("ask-ai", {
+                              detail: {
+                                prompt: `Giải thích chi tiết câu Tiếng Anh (${skillInfo.label}) sau:\n${q.prompt}\nA. ${q.options?.[0]?.replace(/\*\*/g, "")}\nB. ${q.options?.[1]?.replace(/\*\*/g, "")}\nC. ${q.options?.[2]?.replace(/\*\*/g, "")}\nD. ${q.options?.[3]?.replace(/\*\*/g, "")}`,
+                              },
+                            })
+                          )
+                        }
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--pill-bg)] px-3 py-1 text-xs font-bold hover:border-red-400"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Hỏi AI
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="text-sm font-bold leading-relaxed sm:text-[15px]">
+                    {q.prompt}
+                  </p>
+
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {q.options?.map((opt, oi) => {
+                      const letter = String.fromCharCode(65 + oi);
+                      const chosen = picked === oi;
+                      const correctOpt = q.correctIndex === oi;
+
+                      let cls =
+                        "border-[var(--line)] bg-[var(--bg)] hover:border-blue-400";
+                      let anim = "";
+                      if (answered) {
+                        if (correctOpt) {
+                          cls =
+                            "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200";
+                          if (chosen) anim = "animate-answer-pop";
+                        } else if (chosen) {
+                          cls =
+                            "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200";
+                          anim = "animate-answer-shake";
+                        } else {
+                          cls = "border-[var(--line)] bg-[var(--bg)] opacity-60";
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={oi}
+                          type="button"
+                          disabled={answered}
+                          onClick={() => pickPractice(q.id, oi)}
+                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition disabled:cursor-default ${cls} ${anim}`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <span className="font-extrabold">{letter}.</span>
+                            <span>{renderUnderlined(opt)}</span>
+                          </span>
+                          {answered && correctOpt && (
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                          )}
+                          {answered && chosen && !correctOpt && (
+                            <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {answered && (
+                    <div
+                      className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                        isCorrect
+                          ? "border-emerald-200 bg-emerald-50/70 text-emerald-900 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-200"
+                          : "border-rose-200 bg-rose-50/70 text-rose-900 dark:border-rose-800/50 dark:bg-rose-950/30 dark:text-rose-200"
+                      }`}
+                    >
+                      <strong>Giải thích: </strong>
+                      <MathText content={q.solution} className="inline" />
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    /* ---------- TIMED EXAM MODE (30 mins, NO AI, saves to Progress & Scores) ---------- */
+    const answeredCount = qs.filter((q) => examAnswers[q.id] !== undefined).length;
+    const isLowTime = remainingSec <= 300;
+
+    return (
+      <div className="mx-auto max-w-4xl space-y-5">
+        <div className="sticky top-[68px] z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 px-5 py-3 shadow-sm backdrop-blur-sm">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveTest(null)}
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+            >
+              <ArrowLeft className="h-4 w-4" /> Thoát
+            </button>
+            <div className="h-5 w-px bg-[var(--line)]" />
+            <div>
+              <p className="text-sm font-black">{activeTest.title}</p>
+              <p className="text-[11px] font-semibold text-[var(--muted)]">
+                Chế độ Thực chiến · Đã chọn {answeredCount}/{qs.length} câu · Không hỏi AI
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-extrabold tabular-nums ${
+                isLowTime
+                  ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                  : "bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-200"
+              }`}
+            >
+              <Clock className="h-4 w-4" /> {formatClock(remainingSec)}
+            </span>
+
+            {!submitted && (
+              <button
+                type="button"
+                onClick={submitExam}
+                className="h-9 cursor-pointer rounded-full bg-red-800 px-5 text-xs font-bold text-white transition hover:bg-red-900"
+              >
+                Nộp bài
+              </button>
+            )}
+          </div>
+        </div>
+
+        {submitted && examResult && (
+          <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-6 text-center dark:bg-emerald-950/40">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              Đã lưu vào Tiến độ &amp; Điểm số!
+            </p>
+            <p className="mt-2 text-4xl font-black text-emerald-800 dark:text-emerald-200">
+              {examResult.score} / 10 điểm
+            </p>
+            <p className="mt-1 text-sm font-semibold text-emerald-900/80 dark:text-emerald-200/80">
+              Đúng {examResult.correctCount}/{examResult.totalCount} câu · Thời gian:{" "}
+              {formatClock(examResult.durationSeconds)}
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => startTest(activeTest, "exam")}
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-emerald-600 bg-white px-5 text-xs font-bold text-emerald-800 dark:bg-transparent dark:text-emerald-200"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Thi lại đề này
+              </button>
+              <Link
+                href="/tien-do"
+                className="inline-flex h-10 items-center rounded-full bg-red-800 px-5 text-xs font-bold text-white hover:bg-red-900"
+              >
+                Xem bảng Điểm số →
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-4">
+          {qs.map((q, idx) => {
+            const picked = examAnswers[q.id];
+            return (
+              <article
+                key={q.id}
+                className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
+              >
+                <p className="mb-2 text-xs font-bold text-[var(--muted)]">
+                  Câu {idx + 1} · {skillInfo.label}
+                </p>
+                <p className="text-sm font-bold leading-relaxed sm:text-[15px]">
+                  {q.prompt}
+                </p>
+
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {q.options?.map((opt, oi) => {
+                    const letter = String.fromCharCode(65 + oi);
+                    const chosen = picked === oi;
+                    const correctOpt = q.correctIndex === oi;
+
+                    let cls =
+                      "border-[var(--line)] bg-[var(--bg)] hover:border-blue-400";
+                    if (!submitted && chosen) {
+                      cls =
+                        "border-blue-600 bg-blue-50 text-blue-900 dark:border-blue-400 dark:bg-blue-950/50 dark:text-blue-200";
+                    } else if (submitted) {
+                      if (correctOpt) {
+                        cls =
+                          "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200";
+                      } else if (chosen) {
+                        cls =
+                          "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200";
+                      } else {
+                        cls = "border-[var(--line)] bg-[var(--bg)] opacity-60";
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={oi}
+                        type="button"
+                        disabled={submitted}
+                        onClick={() =>
+                          setExamAnswers((prev) => ({ ...prev, [q.id]: oi }))
+                        }
+                        className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition disabled:cursor-default ${cls}`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="font-extrabold">{letter}.</span>
+                          <span>{renderUnderlined(opt)}</span>
+                        </span>
+                        {submitted && correctOpt && (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                        )}
+                        {submitted && chosen && !correctOpt && (
+                          <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {submitted && (
+                  <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs leading-relaxed">
+                    <strong>Giải thích: </strong>
+                    <MathText content={q.solution} className="inline" />
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+
+        {!submitted && (
+          <div className="flex justify-center pt-2">
+            <button
+              type="button"
+              onClick={submitExam}
+              className="h-12 cursor-pointer rounded-full bg-red-800 px-10 text-sm font-bold text-white shadow-sm transition hover:bg-red-900"
+            >
+              Nộp bài &amp; Chấm điểm ({answeredCount}/{qs.length} câu)
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* ===================== FALLBACK: Vocabulary / Grammar ===================== */
+  const answeredCount = fallbackQuestions.filter(
+    (q) => practiceAnswers[q.id] !== undefined
+  ).length;
+  const correctCount = fallbackQuestions.filter(
+    (q) => practiceAnswers[q.id] === q.correctIndex
+  ).length;
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link
+          href="/kiem-tra-anh"
+          className="inline-flex items-center gap-1 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+        >
+          <ArrowLeft className="h-4 w-4" /> Danh sách chuyên đề
+        </Link>
+        <button
+          type="button"
+          onClick={() => resetPractice(fallbackQuestions.map((q) => q.id))}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-bold hover:border-red-400"
+        >
+          <RotateCcw className="h-3.5 w-3.5" /> Làm lại phần này
+        </button>
+      </div>
+
+      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
+        <h1 className="text-2xl font-black">{skillInfo.label}</h1>
+        <p className="mt-1 text-xs text-[var(--muted)]">
+          Đã làm: {answeredCount}/{fallbackQuestions.length} · Đúng: {correctCount}
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        {fallbackQuestions.map((q, idx) => {
+          const picked = practiceAnswers[q.id];
+          const answered = picked !== undefined;
+          const isCorrect = answered && picked === q.correctIndex;
+
+          return (
+            <article
+              key={q.id}
+              className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
+            >
+              <p className="mb-2 text-xs font-bold text-[var(--muted)]">
+                Câu {idx + 1} · {skillInfo.label}
+              </p>
+              <MathText content={q.prompt} className="text-sm font-bold" />
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {q.options?.map((opt, oi) => {
+                  const letter = String.fromCharCode(65 + oi);
+                  const chosen = picked === oi;
+                  const correctOpt = q.correctIndex === oi;
+                  let cls = "border-[var(--line)] bg-[var(--bg)] hover:border-blue-400";
+                  if (answered) {
+                    if (correctOpt) cls = "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200";
+                    else if (chosen) cls = "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200";
+                    else cls = "border-[var(--line)] bg-[var(--bg)] opacity-60";
+                  }
+                  return (
+                    <button
+                      key={oi}
+                      type="button"
+                      disabled={answered}
+                      onClick={() => pickPractice(q.id, oi)}
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition disabled:cursor-default ${cls}`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className="font-extrabold">{letter}.</span>
+                        <MathText content={opt} className="inline" />
+                      </span>
+                      {answered && correctOpt && <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
+                      {answered && chosen && !correctOpt && <XCircle className="h-4 w-4 text-rose-600" />}
+                    </button>
+                  );
+                })}
+              </div>
+              {answered && (
+                <div
+                  className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs ${
+                    isCorrect
+                      ? "border-emerald-200 bg-emerald-50/70 text-emerald-900 dark:border-emerald-800/50 dark:bg-emerald-950/30 dark:text-emerald-200"
+                      : "border-rose-200 bg-rose-50/70 text-rose-900 dark:border-rose-800/50 dark:bg-rose-950/30 dark:text-rose-200"
+                  }`}
+                >
+                  <strong>Giải thích: </strong>
+                  <MathText content={q.solution} className="inline" />
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

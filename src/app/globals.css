@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --brand: #991b1b;
+  --brand-dark: #7f1d1d;
+  --brand-gold: #f5c542;
+  --surface: #ffffff;
+  --bg: #f8fafc;
+  --pill-bg: #f1f5f9;
+  --line: #e2e8f0;
+  --ink: #0f172a;
+  --muted: #64748b;
+}
+
+.dark {
+  --brand: #ef4444;
+  --brand-dark: #991b1b;
+  --brand-gold: #fbbf24;
+  --surface: #111827;
+  --bg: #0b1120;
+  --pill-bg: #1e293b;
+  --line: #1f2937;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* 3D Flashcard Flip */
+.perspective {
+  perspective: 1200px;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flip-inner.flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+/* Clean Markdown / KaTeX spacing inside question & solution cards */
+.math-prose p {
+  margin-bottom: 0.55rem;
+}
+.math-prose p:last-child {
+  margin-bottom: 0;
+}
+.math-prose table {
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.92rem;
+}
+.math-prose th,
+.math-prose td {
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.75rem;
+  text-align: center;
+}
+.math-prose th {
+  background: var(--pill-bg);
+}
+
+/* Instant quiz feedback animations */
+@keyframes answer-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@keyframes answer-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+.animate-answer-pop {
+  animation: answer-pop 0.34s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.animate-answer-shake {
+  animation: answer-shake 0.36s ease-in-out;
+}
+

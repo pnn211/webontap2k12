@@ -1,0 +1,232 @@
+"use client";
+
+import { createContext, useContext, useEffect, useState } from "react";
+import type { UserProfile } from "@/types";
+import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import {
+  clearLocalProgress,
+  getSavedUser,
+  saveUser,
+  syncProgressFromCloud,
+} from "@/lib/storage";
+
+interface AuthCtxValue {
+  user: UserProfile | null;
+  loading: boolean;
+  loginWithEmail: (email: string, password: string, fullName?: string) => Promise<{ error?: string }>;
+  signUpWithEmail: (email: string, password: string, fullName: string) => Promise<{ error?: string }>;
+  requestPasswordReset: (email: string) => Promise<{ error?: string }>;
+  updatePassword: (newPassword: string) => Promise<{ error?: string }>;
+  logout: () => Promise<void>;
+  isSupabaseReady: boolean;
+}
+
+const AuthCtx = createContext<AuthCtxValue | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const sb = getSupabase();
+    if (!sb) {
+      setUser(getSavedUser());
+      setLoading(false);
+      return;
+    }
+
+    sb.auth.getSession().then(async ({ data }) => {
+      const u = data.session?.user;
+      if (u) {
+        const { data: prof } = await sb
+          .from("profiles")
+          .select("full_name, class_name, role")
+          .eq("id", u.id)
+          .maybeSingle();
+        setUser({
+          id: u.id,
+          email: u.email || "",
+          fullName: prof?.full_name || u.email?.split("@")[0] || "Học sinh",
+          className: prof?.class_name || "10C09",
+          role: prof?.role === "teacher" ? "teacher" : "student",
+          mode: "supabase",
+        });
+        await syncProgressFromCloud(u.id);
+      }
+      setLoading(false);
+    });
+    const { data: listener } = sb.auth.onAuthStateChange(async (_event, session) => {
+      const u = session?.user;
+      if (!u) return;
+      const { data: prof } = await sb
+        .from("profiles")
+        .select("full_name, class_name, role")
+        .eq("id", u.id)
+        .maybeSingle();
+      setUser({
+        id: u.id,
+        email: u.email || "",
+        fullName: prof?.full_name || u.email?.split("@")[0] || "Học sinh",
+        className: prof?.class_name || "10C09",
+        role: prof?.role === "teacher" ? "teacher" : "student",
+        mode: "supabase",
+      });
+    });
+
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function loginWithEmail(email: string, password: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) return { error: "Vui lòng nhập đầy đủ Email và mật khẩu." };
+
+    const sb = getSupabase();
+    if (!sb) {
+      const localUser: UserProfile = {
+        id: `local-${cleanEmail}`,
+        email: cleanEmail,
+        fullName: cleanEmail.split("@")[0],
+        className: "2K12",
+        role: cleanEmail.startsWith("admin") || cleanEmail.startsWith("gv") ? "teacher" : "student",
+        mode: "local",
+      };
+      saveUser(localUser);
+      setUser(localUser);
+      return {};
+    }
+
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: cleanEmail,
+      password,
+    });
+    if (error) return { error: error.message };
+    if (data.user) {
+      const { data: prof } = await sb
+        .from("profiles")
+        .select("full_name, class_name, role")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      setUser({
+        id: data.user.id,
+        email: data.user.email || cleanEmail,
+        fullName: prof?.full_name || cleanEmail.split("@")[0],
+        className: prof?.class_name || "10C09",
+        role: prof?.role === "teacher" ? "teacher" : "student",
+        mode: "supabase",
+      });
+      await syncProgressFromCloud(data.user.id);
+    }
+    return {};
+  }
+
+  async function signUpWithEmail(email: string, password: string, fullName: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = fullName.trim();
+    if (!cleanEmail || !password || !cleanName) {
+      return { error: "Vui lòng nhập Họ tên, Email và mật khẩu." };
+    }
+    if (password.length < 6) {
+      return { error: "Mật khẩu cần tối thiểu 6 ký tự." };
+    }
+
+    const sb = getSupabase();
+    if (!sb) {
+      const localUser: UserProfile = {
+        id: `local-${cleanEmail}`,
+        email: cleanEmail,
+        fullName: cleanName,
+        className: "2K12",
+        role: "student",
+        mode: "local",
+      };
+      saveUser(localUser);
+      setUser(localUser);
+      return {};
+    }
+
+    const { data, error } = await sb.auth.signUp({ email: cleanEmail, password });
+    if (error) return { error: error.message };
+    if (data.user) {
+      await sb.from("profiles").upsert({
+        id: data.user.id,
+        email: cleanEmail,
+        full_name: cleanName,
+        class_name: "2K12",
+        role: "student",
+      });
+      setUser({
+        id: data.user.id,
+        email: cleanEmail,
+        fullName: cleanName,
+        className: "2K12",
+        role: "student",
+        mode: "supabase",
+      });
+    }
+    return {};
+  }
+
+  async function requestPasswordReset(email: string) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return { error: "Vui lòng nhập Email tài khoản của bạn." };
+
+    const sb = getSupabase();
+    if (!sb) {
+      return { error: "Chế độ xem thử chưa kết nối Supabase nên không gửi được email." };
+    }
+
+    const redirectTo =
+      typeof window !== "undefined" ? `${window.location.origin}/doi-mat-khau` : undefined;
+    const { error } = await sb.auth.resetPasswordForEmail(cleanEmail, { redirectTo });
+    if (error) return { error: error.message };
+    return {};
+  }
+
+  async function updatePassword(newPassword: string) {
+    if (!newPassword || newPassword.length < 6) {
+      return { error: "Mật khẩu mới cần tối thiểu 6 ký tự." };
+    }
+
+    const sb = getSupabase();
+    if (!sb) {
+      return { error: "Chế độ xem thử chưa kết nối Supabase nên không đổi được mật khẩu." };
+    }
+
+    const { error } = await sb.auth.updateUser({ password: newPassword });
+    if (error) return { error: error.message };
+    return {};
+  }
+
+  async function logout() {
+    const sb = getSupabase();
+    if (sb) await sb.auth.signOut();
+    saveUser(null);
+    clearLocalProgress();
+    setUser(null);
+  }
+
+  return (
+    <AuthCtx.Provider
+      value={{
+        user,
+        loading,
+        loginWithEmail,
+        signUpWithEmail,
+        requestPasswordReset,
+        updatePassword,
+        logout,
+        isSupabaseReady: isSupabaseConfigured,
+      }}
+    >
+      {children}
+    </AuthCtx.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthCtx);
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+  return ctx;
+}
