@@ -83,82 +83,12 @@ export default function KiemTraAnhSkillPage() {
   const [submitted, setSubmitted] = useState(false);
   const [examResult, setExamResult] = useState<ExamAttempt | null>(null);
 
-  // Resume / Restart prompt modal state
+  // Resume / Restart prompt modal state (practice mode only)
   const [resumePrompt, setResumePrompt] = useState<{
     test: SkillTestSet;
-    mode: "practice" | "exam";
     answeredCount: number;
-    correctCount?: number;
-    remainingSec?: number;
+    correctCount: number;
   } | null>(null);
-
-  // Saved in-progress timed exam drafts map: testId -> { answers, remainingSec }
-  const [examDrafts, setExamDrafts] = useState<
-    Record<string, { answers: Record<string, number>; remainingSec: number; updatedAt: string }>
-  >({});
-
-  const getExamDraftKey = (testId: string) => `v10_draft_eng_${testId}`;
-
-  const loadDrafts = useCallback(() => {
-    if (typeof window === "undefined") return;
-    const found: Record<
-      string,
-      { answers: Record<string, number>; remainingSec: number; updatedAt: string }
-    > = {};
-    for (const t of skillTests) {
-      try {
-        const raw = window.localStorage.getItem(getExamDraftKey(t.id));
-        if (!raw) continue;
-        const parsed = JSON.parse(raw) as {
-          answers?: Record<string, number>;
-          remainingSec?: number;
-          updatedAt?: string;
-        };
-        const count = Object.keys(parsed.answers || {}).length;
-        if (count > 0 && typeof parsed.remainingSec === "number" && parsed.remainingSec > 0) {
-          found[t.id] = {
-            answers: parsed.answers || {},
-            remainingSec: parsed.remainingSec,
-            updatedAt: parsed.updatedAt || "",
-          };
-        }
-      } catch {}
-    }
-    setExamDrafts(found);
-  }, [skillTests]);
-
-  const clearExamDraft = useCallback((testId: string) => {
-    if (typeof window === "undefined") return;
-    try {
-      window.localStorage.removeItem(getExamDraftKey(testId));
-    } catch {}
-    setExamDrafts((prev) => {
-      if (!(testId in prev)) return prev;
-      const next = { ...prev };
-      delete next[testId];
-      return next;
-    });
-  }, []);
-
-  useEffect(() => {
-    loadDrafts();
-  }, [loadDrafts]);
-
-  // Persist timed exam draft while in progress
-  useEffect(() => {
-    if (!activeTest || mode !== "exam" || submitted) return;
-    const answeredCount = Object.keys(examAnswers).length;
-    if (answeredCount === 0 || remainingSec <= 0) return;
-    try {
-      const payload = {
-        answers: examAnswers,
-        remainingSec,
-        updatedAt: new Date().toISOString(),
-      };
-      window.localStorage.setItem(getExamDraftKey(activeTest.id), JSON.stringify(payload));
-      setExamDrafts((prev) => ({ ...prev, [activeTest.id]: payload }));
-    } catch {}
-  }, [activeTest, mode, submitted, examAnswers, remainingSec]);
 
   useEffect(() => {
     const load = () => {
@@ -194,11 +124,10 @@ export default function KiemTraAnhSkillPage() {
     };
 
     const nextAttempts = saveAttempt(record);
-    clearExamDraft(activeTest.id);
     setAttempts(nextAttempts);
     setExamResult(record);
     setSubmitted(true);
-  }, [activeTest, submitted, examAnswers, remainingSec, clearExamDraft]);
+  }, [activeTest, submitted, examAnswers, remainingSec]);
 
   // Countdown timer ONLY in exam mode
   useEffect(() => {
@@ -236,32 +165,16 @@ export default function KiemTraAnhSkillPage() {
     chosenMode: "practice" | "exam",
     options?: { resume?: boolean; restart?: boolean }
   ) {
-    if (!options?.resume && !options?.restart) {
-      if (chosenMode === "practice") {
-        const answeredCount = test.questions.filter(
-          (q) => practiceAnswers[q.id] !== undefined
-        ).length;
-        const correctCount = test.questions.filter(
-          (q) => practiceAnswers[q.id] === q.correctIndex
-        ).length;
-        if (answeredCount > 0) {
-          setResumePrompt({ test, mode: "practice", answeredCount, correctCount });
-          return;
-        }
-      } else {
-        const draft = examDrafts[test.id];
-        if (draft) {
-          const answeredCount = Object.keys(draft.answers).length;
-          if (answeredCount > 0) {
-            setResumePrompt({
-              test,
-              mode: "exam",
-              answeredCount,
-              remainingSec: draft.remainingSec,
-            });
-            return;
-          }
-        }
+    if (chosenMode === "practice" && !options?.resume && !options?.restart) {
+      const answeredCount = test.questions.filter(
+        (q) => practiceAnswers[q.id] !== undefined
+      ).length;
+      const correctCount = test.questions.filter(
+        (q) => practiceAnswers[q.id] === q.correctIndex
+      ).length;
+      if (answeredCount > 0) {
+        setResumePrompt({ test, answeredCount, correctCount });
+        return;
       }
     }
 
@@ -270,24 +183,11 @@ export default function KiemTraAnhSkillPage() {
       setPracticeAnswers(next);
     }
 
-    if (chosenMode === "exam") {
-      if (options?.resume && examDrafts[test.id]) {
-        const draft = examDrafts[test.id];
-        setExamAnswers(draft.answers);
-        setRemainingSec(draft.remainingSec);
-      } else {
-        if (options?.restart) clearExamDraft(test.id);
-        setExamAnswers({});
-        setRemainingSec(test.durationMinutes * 60);
-      }
-    } else {
-      setExamAnswers({});
-      setRemainingSec(test.durationMinutes * 60);
-    }
-
     setResumePrompt(null);
     setActiveTest(test);
     setMode(chosenMode);
+    setExamAnswers({});
+    setRemainingSec(test.durationMinutes * 60);
     setSubmitted(false);
     setExamResult(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -351,8 +251,6 @@ export default function KiemTraAnhSkillPage() {
             const bestScore = testAttempts.length
               ? Math.max(...testAttempts.map((a) => a.score))
               : null;
-            const draft = examDrafts[t.id];
-            const draftCount = draft ? Object.keys(draft.answers).length : 0;
 
             return (
               <div
@@ -395,13 +293,7 @@ export default function KiemTraAnhSkillPage() {
                   {/* Mock exam stats */}
                   <div className="mt-2 flex items-center justify-between rounded-xl bg-blue-50/70 px-3 py-2 text-xs font-bold text-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
                     <span>Thực chiến ({t.durationMinutes}p)</span>
-                    <span>
-                      {draftCount > 0
-                        ? `Đang dở: ${draftCount}/${t.questions.length}`
-                        : bestScore !== null
-                        ? `Cao nhất: ${bestScore}đ`
-                        : "Chưa thi"}
-                    </span>
+                    <span>{bestScore !== null ? `Cao nhất: ${bestScore}đ` : "Chưa thi"}</span>
                   </div>
                 </div>
 
@@ -453,37 +345,27 @@ export default function KiemTraAnhSkillPage() {
               </span>
 
               <h2 id="resume-modal-title" className="mt-3 text-lg font-black text-[var(--ink)]">
-                Bạn đang làm dở bài này
+                Bạn đang luyện tập dở bài này
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
-                <strong>{resumePrompt.test.title}</strong> ({resumePrompt.mode === "practice" ? "Luyện tập" : "Thực chiến"}) đã làm{" "}
+                <strong>{resumePrompt.test.title}</strong> đã làm{" "}
                 <strong className="text-red-800 dark:text-amber-300">
                   {resumePrompt.answeredCount}/{resumePrompt.test.questions.length} câu
-                </strong>
-                {resumePrompt.mode === "practice" && typeof resumePrompt.correctCount === "number"
-                  ? ` (đúng ${resumePrompt.correctCount} câu)`
-                  : ""}
-                {resumePrompt.mode === "exam" && typeof resumePrompt.remainingSec === "number"
-                  ? ` · còn lại ${formatClock(resumePrompt.remainingSec)}`
-                  : ""}
-                . Bạn muốn tiếp tục hay làm lại từ đầu?
+                </strong>{" "}
+                (đúng {resumePrompt.correctCount} câu). Bạn muốn tiếp tục tiến trình hay làm lại từ đầu?
               </p>
 
               <div className="mt-5 grid gap-2.5">
                 <button
                   type="button"
-                  onClick={() =>
-                    startTest(resumePrompt.test, resumePrompt.mode, { resume: true })
-                  }
+                  onClick={() => startTest(resumePrompt.test, "practice", { resume: true })}
                   className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-800 text-sm font-bold text-white transition hover:bg-red-900 active:scale-[0.98]"
                 >
                   <Play className="h-4 w-4" /> Tiếp tục tiến trình làm bài
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    startTest(resumePrompt.test, resumePrompt.mode, { restart: true })
-                  }
+                  onClick={() => startTest(resumePrompt.test, "practice", { restart: true })}
                   className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--pill-bg)] text-sm font-bold text-[var(--ink)] transition hover:border-red-400 active:scale-[0.98]"
                 >
                   <RotateCcw className="h-4 w-4" /> Làm lại từ đầu
