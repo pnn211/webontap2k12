@@ -15,8 +15,18 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BENCHMARK_SCORES_2026 } from "@/data/benchmarkScores2026";
+
+function normalizeVi(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
 
 type TabId = "thong-tin" | "diem-chuan" | "ti-le-choi";
 
@@ -114,22 +124,47 @@ export default function TuyenSinhPage() {
   const [activeTab, setActiveTab] = useState<TabId | null>(null);
   const [search, setSearch] = useState("");
   const [selectedWard, setSelectedWard] = useState("ALL");
+  const [wardDropdownOpen, setWardDropdownOpen] = useState(false);
+  const [wardQuery, setWardQuery] = useState("");
+  const wardBoxRef = useRef<HTMLDivElement>(null);
+  const wardInputRef = useRef<HTMLInputElement>(null);
   const [sortBy, setSortBy] = useState<"default" | "nv1-desc" | "nv1-asc" | "name">("default");
+
+  useEffect(() => {
+    if (!wardDropdownOpen) return;
+    const onClickOutside = (e: MouseEvent) => {
+      if (wardBoxRef.current && !wardBoxRef.current.contains(e.target as Node)) {
+        setWardDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    const t = window.setTimeout(() => wardInputRef.current?.focus(), 20);
+    return () => {
+      document.removeEventListener("mousedown", onClickOutside);
+      window.clearTimeout(t);
+    };
+  }, [wardDropdownOpen]);
 
   const wards = useMemo(() => {
     const set = new Set(BENCHMARK_SCORES_2026.map((s) => s.ward));
     return Array.from(set).sort((a, b) => a.localeCompare(b, "vi"));
   }, []);
 
+  const filteredWards = useMemo(() => {
+    const q = normalizeVi(wardQuery);
+    if (!q) return wards;
+    return wards.filter((w) => normalizeVi(w).includes(q));
+  }, [wards, wardQuery]);
+
   const filteredSchools = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = normalizeVi(search);
     const list = BENCHMARK_SCORES_2026.filter((s) => {
       if (selectedWard !== "ALL" && s.ward !== selectedWard) return false;
       if (!q) return true;
       return (
-        s.name.toLowerCase().includes(q) ||
-        s.code.toLowerCase().includes(q) ||
-        s.ward.toLowerCase().includes(q)
+        normalizeVi(s.name).includes(q) ||
+        normalizeVi(s.code).includes(q) ||
+        normalizeVi(s.ward).includes(q)
       );
     });
     if (sortBy === "nv1-desc")
@@ -470,21 +505,99 @@ export default function TuyenSinhPage() {
               )}
             </div>
 
-            <div className="relative sm:col-span-4">
-              <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-red-800 dark:text-amber-300" />
-              <select
-                value={selectedWard}
-                onChange={(e) => setSelectedWard(e.target.value)}
+            <div className="relative sm:col-span-4" ref={wardBoxRef}>
+              <button
+                type="button"
+                onClick={() => setWardDropdownOpen((o) => !o)}
+                aria-expanded={wardDropdownOpen}
                 aria-label="Lọc theo phường hoặc xã"
-                className="h-10 w-full cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-sm font-medium outline-none focus:border-red-400"
+                className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-left text-sm font-medium outline-none transition hover:border-red-300 focus:border-red-400"
               >
-                <option value="ALL">Tất cả phường/xã ({wards.length})</option>
-                {wards.map((ward) => (
-                  <option key={ward} value={ward}>
-                    {ward}
-                  </option>
-                ))}
-              </select>
+                <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-red-800 dark:text-amber-300" />
+                <span className="truncate">
+                  {selectedWard === "ALL"
+                    ? `Tất cả phường/xã (${wards.length})`
+                    : selectedWard}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-[var(--muted)] transition-transform ${
+                    wardDropdownOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {wardDropdownOpen && (
+                <div className="animate-chat-pop absolute left-0 right-0 top-12 z-30 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-xl">
+                  <div className="relative border-b border-[var(--line)] p-2">
+                    <Search className="pointer-events-none absolute left-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" />
+                    <input
+                      ref={wardInputRef}
+                      type="text"
+                      value={wardQuery}
+                      onChange={(e) => setWardQuery(e.target.value)}
+                      placeholder="Gõ tên phường/xã (VD: ben thanh)..."
+                      aria-label="Tìm tên phường hoặc xã"
+                      className="h-9 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-8 pr-7 text-xs outline-none focus:border-red-400"
+                    />
+                    {wardQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setWardQuery("")}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]"
+                        aria-label="Xóa từ khóa phường/xã"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <ul className="max-h-60 overflow-y-auto p-1 text-xs sm:text-sm">
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedWard("ALL");
+                          setWardQuery("");
+                          setWardDropdownOpen(false);
+                        }}
+                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left font-bold transition ${
+                          selectedWard === "ALL"
+                            ? "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300"
+                            : "hover:bg-[var(--pill-bg)]"
+                        }`}
+                      >
+                        <span>Tất cả phường/xã</span>
+                        <span className="text-[11px] font-semibold opacity-70">{wards.length}</span>
+                      </button>
+                    </li>
+                    {filteredWards.length === 0 ? (
+                      <li className="px-3 py-4 text-center text-xs text-[var(--muted)]">
+                        Không tìm thấy phường/xã phù hợp.
+                      </li>
+                    ) : (
+                      filteredWards.map((ward) => (
+                        <li key={ward}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedWard(ward);
+                              setWardQuery("");
+                              setWardDropdownOpen(false);
+                            }}
+                            className={`flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left transition ${
+                              selectedWard === ward
+                                ? "bg-red-50 font-bold text-red-800 dark:bg-red-950/60 dark:text-amber-300"
+                                : "hover:bg-[var(--pill-bg)]"
+                            }`}
+                          >
+                            <span className="truncate">{ward}</span>
+                          </button>
+                        </li>
+                      ))
+                    )}
+                  </ul>
+                </div>
+              )}
             </div>
 
             <div className="sm:col-span-3">
