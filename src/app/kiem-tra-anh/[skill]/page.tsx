@@ -24,6 +24,7 @@ import { READING_TESTS } from "@/data/engReading";
 import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt } from "@/types";
 import { MathText } from "@/components/MathText";
 import { SignCard } from "@/components/SignCard";
+import { HighlightablePassage } from "@/components/HighlightablePassage";
 import {
   PROGRESS_SYNC_EVENT,
   clearEnglishSkillProgress,
@@ -390,7 +391,7 @@ export default function KiemTraAnhSkillPage() {
       const wrongCount = answeredCount - correctCount;
 
       return (
-        <div className="mx-auto max-w-4xl space-y-5">
+        <div className={`mx-auto space-y-5 ${activeTest.passage ? "max-w-[1440px]" : "max-w-4xl"}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
@@ -428,23 +429,30 @@ export default function KiemTraAnhSkillPage() {
             </div>
           </div>
 
-          {activeTest.passage && (
-            <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
-              <span className="inline-block rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                Bài đọc · Reading Passage
-              </span>
-              {activeTest.passageTitle && (
-                <h2 className="mt-2 text-lg font-black text-[var(--ink)] sm:text-xl">
-                  {activeTest.passageTitle}
-                </h2>
-              )}
-              <div className="mt-3 space-y-3 whitespace-pre-line text-sm leading-7 text-[var(--ink)]/95 sm:text-[15px]">
-                {activeTest.passage}
+          <div
+            className={
+              activeTest.passage
+                ? "grid gap-5 lg:grid-cols-2 lg:items-start"
+                : ""
+            }
+          >
+            {activeTest.passage && (
+              <div className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:pr-1">
+                <HighlightablePassage
+                  storageKey={`practice-${activeTest.id}`}
+                  title={activeTest.passageTitle}
+                  passage={activeTest.passage}
+                />
               </div>
-            </section>
-          )}
+            )}
 
-          <div className="space-y-4">
+            <div
+              className={`space-y-4 ${
+                activeTest.passage
+                  ? "lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:pr-1"
+                  : ""
+              }`}
+            >
             {qs.map((q, idx) => {
               const picked = practiceAnswers[q.id];
               const answered = picked !== undefined;
@@ -580,6 +588,7 @@ export default function KiemTraAnhSkillPage() {
                 </article>
               );
             })}
+            </div>
           </div>
         </div>
       );
@@ -590,7 +599,7 @@ export default function KiemTraAnhSkillPage() {
     const isLowTime = remainingSec <= 300;
 
     return (
-      <div className="mx-auto max-w-4xl space-y-5">
+      <div className={`mx-auto space-y-5 ${activeTest.passage ? "max-w-[1440px]" : "max-w-4xl"}`}>
         <div className="sticky top-3 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 px-5 py-3 shadow-sm backdrop-blur-sm md:top-4">
           <div className="flex items-center gap-3">
             <button
@@ -662,23 +671,30 @@ export default function KiemTraAnhSkillPage() {
           </div>
         )}
 
-        {activeTest.passage && (
-          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
-            <span className="inline-block rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-              Bài đọc · Reading Passage
-            </span>
-            {activeTest.passageTitle && (
-              <h2 className="mt-2 text-lg font-black text-[var(--ink)] sm:text-xl">
-                {activeTest.passageTitle}
-              </h2>
-            )}
-            <div className="mt-3 space-y-3 whitespace-pre-line text-sm leading-7 text-[var(--ink)]/95 sm:text-[15px]">
-              {activeTest.passage}
+        <div
+          className={
+            activeTest.passage
+              ? "grid gap-5 lg:grid-cols-2 lg:items-start"
+              : ""
+          }
+        >
+          {activeTest.passage && (
+            <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1">
+              <HighlightablePassage
+                storageKey={`exam-${activeTest.id}`}
+                title={activeTest.passageTitle}
+                passage={activeTest.passage}
+              />
             </div>
-          </section>
-        )}
+          )}
 
-        <div className="space-y-4">
+          <div
+            className={`space-y-4 ${
+              activeTest.passage
+                ? "lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1"
+                : ""
+            }`}
+          >
           {qs.map((q, idx) => {
             const picked = examAnswers[q.id];
             return (
@@ -751,6 +767,7 @@ export default function KiemTraAnhSkillPage() {
               </article>
             );
           })}
+          </div>
         </div>
 
         {!submitted && (

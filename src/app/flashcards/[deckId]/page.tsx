@@ -8,9 +8,14 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Flame,
+  Layers,
+  ListChecks,
+  RotateCcw,
   Shuffle,
   Volume2,
   X,
+  XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SAMPLE_DECKS } from "@/data/sampleData";
@@ -89,6 +94,7 @@ export default function FlashcardDeckPage() {
 
   const [mastered, setMastered] = useState<string[]>([]);
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
+  const [studyMode, setStudyMode] = useState<"flashcard" | "quiz">("flashcard");
   const [order, setOrder] = useState<string[]>(deck.cards.map((c) => c.id));
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -96,6 +102,19 @@ export default function FlashcardDeckPage() {
   const [checkResult, setCheckResult] = useState<"idle" | "correct" | "wrong">("idle");
   const [matchedPart, setMatchedPart] = useState<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Quiz mode state (luyentu.com-style 4-option vocab quiz)
+  const [quizDir, setQuizDir] = useState<"en-vi" | "vi-en">("en-vi");
+  const [quizQueue, setQuizQueue] = useState<string[]>(deck.cards.map((c) => c.id));
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [quizPicked, setQuizPicked] = useState<string | null>(null);
+  const [quizCorrect, setQuizCorrect] = useState(0);
+  const [quizWrongIds, setQuizWrongIds] = useState<string[]>([]);
+  const [quizStreak, setQuizStreak] = useState(0);
+  const [quizFinished, setQuizFinished] = useState(false);
+  const [quizOptions, setQuizOptions] = useState<
+    { id: string; label: string; isCorrect: boolean }[]
+  >([]);
 
   useEffect(() => {
     setMastered(getMasteredCards());
@@ -177,8 +196,94 @@ export default function FlashcardDeckPage() {
     [current, guess]
   );
 
+  const startQuiz = useCallback(
+    (cardIds?: string[]) => {
+      const source = cardIds && cardIds.length > 0 ? [...cardIds] : deck.cards.map((c) => c.id);
+      for (let i = source.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [source[i], source[j]] = [source[j], source[i]];
+      }
+      setQuizQueue(source);
+      setQuizIdx(0);
+      setQuizPicked(null);
+      setQuizCorrect(0);
+      setQuizWrongIds([]);
+      setQuizStreak(0);
+      setQuizFinished(false);
+    },
+    [deck.cards]
+  );
+
+  const quizCurrentCard = useMemo(() => {
+    const id = quizQueue[quizIdx];
+    return deck.cards.find((c) => c.id === id) || null;
+  }, [deck.cards, quizQueue, quizIdx]);
+
+  useEffect(() => {
+    if (studyMode !== "quiz" || !quizCurrentCard) {
+      setQuizOptions([]);
+      return;
+    }
+    const others = deck.cards.filter((c) => c.id !== quizCurrentCard.id);
+    const shuffledOthers = [...others];
+    for (let i = shuffledOthers.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledOthers[i], shuffledOthers[j]] = [shuffledOthers[j], shuffledOthers[i]];
+    }
+    const distractors = shuffledOthers.slice(0, 3);
+    const opts = [quizCurrentCard, ...distractors].map((c) => ({
+      id: c.id,
+      label: quizDir === "en-vi" ? c.meaning : c.term,
+      isCorrect: c.id === quizCurrentCard.id,
+    }));
+    for (let i = opts.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+    setQuizOptions(opts);
+  }, [studyMode, quizCurrentCard, quizDir, deck.cards]);
+
+  const handleQuizPick = useCallback(
+    (optionId: string, isCorrect: boolean) => {
+      if (quizPicked !== null || !quizCurrentCard) return;
+      setQuizPicked(optionId);
+      if (isCorrect) {
+        setQuizCorrect((n) => n + 1);
+        setQuizStreak((s) => s + 1);
+        setMastered(toggleMasteredCard(quizCurrentCard.id, true));
+      } else {
+        setQuizStreak(0);
+        setQuizWrongIds((prev) =>
+          prev.includes(quizCurrentCard.id) ? prev : [...prev, quizCurrentCard.id]
+        );
+      }
+    },
+    [quizPicked, quizCurrentCard]
+  );
+
+  const handleQuizNext = useCallback(() => {
+    if (quizIdx + 1 >= quizQueue.length) {
+      setQuizFinished(true);
+    } else {
+      setQuizIdx((i) => i + 1);
+      setQuizPicked(null);
+    }
+  }, [quizIdx, quizQueue.length]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (studyMode === "quiz") {
+        if (quizFinished || !quizCurrentCard) return;
+        if (["1", "2", "3", "4"].includes(e.key) && quizPicked === null) {
+          const opt = quizOptions[Number(e.key) - 1];
+          if (opt) handleQuizPick(opt.id, opt.isCorrect);
+        } else if ((e.key === "Enter" || e.key === " ") && quizPicked !== null) {
+          e.preventDefault();
+          handleQuizNext();
+        }
+        return;
+      }
+
       const target = e.target as HTMLElement | null;
       const typing =
         target?.tagName === "INPUT" ||
@@ -224,7 +329,20 @@ export default function FlashcardDeckPage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, current, speak, markForgot, markMastered]);
+  }, [
+    studyMode,
+    quizFinished,
+    quizCurrentCard,
+    quizPicked,
+    quizOptions,
+    handleQuizPick,
+    handleQuizNext,
+    go,
+    current,
+    speak,
+    markForgot,
+    markMastered,
+  ]);
 
   function shuffleDeck() {
     const arr = [...order];
@@ -297,7 +415,220 @@ export default function FlashcardDeckPage() {
         </div>
       </div>
 
-      {!current ? (
+      {/* Mode switcher: Flashcard 3D vs Vocab Quiz */}
+      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-sm">
+        <button
+          type="button"
+          onClick={() => setStudyMode("flashcard")}
+          className={`flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-extrabold transition-all duration-200 sm:text-sm ${
+            studyMode === "flashcard"
+              ? "bg-red-800 text-white shadow-sm"
+              : "text-[var(--muted)] hover:bg-[var(--pill-bg)] hover:text-[var(--ink)]"
+          }`}
+        >
+          <Layers className="h-4 w-4" /> Thẻ lật 3D
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setStudyMode("quiz");
+            if (quizQueue.length === 0 || quizFinished) {
+              startQuiz(onlyUnmastered ? deck.cards.filter((c) => !mastered.includes(c.id)).map((c) => c.id) : undefined);
+            }
+          }}
+          className={`flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-extrabold transition-all duration-200 sm:text-sm ${
+            studyMode === "quiz"
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "text-[var(--muted)] hover:bg-[var(--pill-bg)] hover:text-[var(--ink)]"
+          }`}
+        >
+          <ListChecks className="h-4 w-4" /> Trắc nghiệm từ vựng
+        </button>
+      </div>
+
+      {studyMode === "quiz" ? (
+        <div key="vocab-quiz" className="animate-panel-switch space-y-4">
+          {quizFinished ? (
+            <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center shadow-sm">
+              <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
+              <h2 className="mt-3 text-2xl font-black">Hoàn thành vòng trắc nghiệm!</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">
+                Đúng{" "}
+                <strong className="text-emerald-600">
+                  {quizCorrect}/{quizQueue.length}
+                </strong>{" "}
+                từ ({quizQueue.length ? Math.round((quizCorrect / quizQueue.length) * 100) : 0}%)
+              </p>
+
+              <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+                {quizWrongIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => startQuiz(quizWrongIds)}
+                    className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-amber-500 px-6 text-sm font-bold text-red-950 transition hover:bg-amber-400 active:scale-95"
+                  >
+                    <RotateCcw className="h-4 w-4" /> Ôn lại {quizWrongIds.length} từ sai
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => startQuiz()}
+                  className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-emerald-600 px-6 text-sm font-bold text-white transition hover:bg-emerald-700 active:scale-95"
+                >
+                  <Shuffle className="h-4 w-4" /> Chơi lại từ đầu
+                </button>
+              </div>
+            </div>
+          ) : quizCurrentCard ? (
+            <>
+              {/* Quiz status bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-xs font-bold shadow-xs">
+                <div className="flex items-center gap-3">
+                  <span className="text-[var(--ink)]">
+                    Câu {quizIdx + 1}/{quizQueue.length}
+                  </span>
+                  <span className="text-emerald-600">Đúng: {quizCorrect}</span>
+                  <span className="text-rose-600">Sai: {quizWrongIds.length}</span>
+                  {quizStreak >= 2 && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                      <Flame className="h-3.5 w-3.5" /> {quizStreak}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuizDir((d) => (d === "en-vi" ? "vi-en" : "en-vi"));
+                      setQuizPicked(null);
+                    }}
+                    className="cursor-pointer rounded-full border border-[var(--line)] bg-[var(--pill-bg)] px-3 py-1 text-[11px] font-bold hover:border-emerald-500"
+                  >
+                    {quizDir === "en-vi" ? "Anh → Việt" : "Việt → Anh"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => startQuiz()}
+                    className="cursor-pointer rounded-full border border-[var(--line)] bg-[var(--surface)] p-1.5 hover:border-emerald-500"
+                    title="Trộn đề lại"
+                    aria-label="Trộn đề trắc nghiệm lại"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Quiz Question Card */}
+              <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm sm:p-7">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className="inline-block rounded-full bg-emerald-50 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      {quizDir === "en-vi" ? "Chọn nghĩa đúng" : "Chọn từ tiếng Anh đúng"}
+                    </span>
+                    <p className="mt-3 text-2xl font-black leading-snug text-[var(--ink)] sm:text-3xl">
+                      {quizDir === "en-vi" ? quizCurrentCard.term : quizCurrentCard.meaning}
+                    </p>
+                    {quizDir === "en-vi" && (
+                      <p className="mt-1 text-sm text-[var(--muted)]">
+                        <span className="font-bold uppercase">{formatPos(quizCurrentCard.partOfSpeech)}</span>
+                        {quizCurrentCard.phonetic ? ` · ${quizCurrentCard.phonetic}` : ""}
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => speak(quizCurrentCard.term)}
+                    aria-label="Nghe phát âm"
+                    className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-700 active:scale-90"
+                  >
+                    <Volume2 className="h-5 w-5" />
+                  </button>
+                </div>
+
+                {/* 4 Options */}
+                <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+                  {quizOptions.map((opt, i) => {
+                    const answered = quizPicked !== null;
+                    const chosen = quizPicked === opt.id;
+                    let cls =
+                      "border-[var(--line)] bg-[var(--bg)] hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20";
+                    let anim = "";
+                    if (answered) {
+                      if (opt.isCorrect) {
+                        cls =
+                          "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200";
+                        if (chosen) anim = "animate-answer-pop";
+                      } else if (chosen) {
+                        cls =
+                          "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200";
+                        anim = "animate-answer-shake";
+                      } else {
+                        cls = "border-[var(--line)] bg-[var(--bg)] opacity-55";
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        disabled={answered}
+                        onClick={() => handleQuizPick(opt.id, opt.isCorrect)}
+                        className={`flex cursor-pointer items-center justify-between gap-2 rounded-2xl border px-4 py-3.5 text-left text-sm font-semibold transition active:scale-[0.985] disabled:cursor-default ${cls} ${anim}`}
+                      >
+                        <span className="flex items-start gap-2.5">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[var(--surface)] text-xs font-extrabold shadow-xs">
+                            {i + 1}
+                          </span>
+                          <span className="leading-snug">{opt.label}</span>
+                        </span>
+                        {answered && opt.isCorrect && (
+                          <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                        )}
+                        {answered && chosen && !opt.isCorrect && (
+                          <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Feedback + Example + Next */}
+                {quizPicked !== null && (
+                  <div className="animate-card-rise mt-5 space-y-3 border-t border-[var(--line)] pt-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-bold text-[var(--ink)]">
+                        {quizCurrentCard.term}{" "}
+                        <span className="font-normal text-[var(--muted)]">
+                          {quizCurrentCard.phonetic}
+                        </span>{" "}
+                        — <span className="text-emerald-700 dark:text-emerald-300">{quizCurrentCard.meaning}</span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleQuizNext}
+                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-red-800 px-5 text-xs font-bold text-white transition hover:bg-red-900 active:scale-95"
+                      >
+                        {quizIdx + 1 >= quizQueue.length ? "Xem kết quả" : "Câu tiếp theo"}
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                    {quizCurrentCard.example && (
+                      <p className="rounded-xl bg-[var(--bg)] px-3.5 py-2 text-xs italic text-[var(--muted)]">
+                        “{quizCurrentCard.example}”
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <p className="text-center text-[11px] text-[var(--muted)]">
+                Mẹo phím tắt: nhấn <strong>1–4</strong> để chọn đáp án · nhấn <strong>Enter / Space</strong> để sang câu tiếp.
+              </p>
+            </>
+          ) : null}
+        </div>
+      ) : !current ? (
         <div className="rounded-3xl border border-dashed border-[var(--line)] bg-[var(--surface)] p-12 text-center">
           <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
           <p className="mt-3 text-lg font-bold">Bạn đã thuộc hết từ trong chủ đề này!</p>
