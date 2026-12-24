@@ -37,6 +37,20 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* Desktop collapsible left sidebar */
+@media (min-width: 768px) {
+  .app-shell-main {
+    padding-left: 232px;
+    transition: padding-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html.sidebar-collapsed .app-shell-main {
+    padding-left: 0;
+  }
+  html.sidebar-collapsed .app-sidebar-desktop {
+    transform: translateX(-100%);
+  }
+}
+
 /* 3D Flashcard Flip */
 .perspective {
   perspective: 1200px;

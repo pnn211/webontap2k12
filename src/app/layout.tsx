@@ -45,7 +45,7 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             <Navbar />
-            <div className="flex min-h-screen flex-col md:pl-[232px]">
+            <div className="app-shell-main flex min-h-screen flex-col">
               <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-20 pt-5 sm:px-6">
                 {children}
               </main>

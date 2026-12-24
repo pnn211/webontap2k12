@@ -46,9 +46,17 @@ export function Navbar() {
   const { user, logout } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.documentElement.classList.toggle("sidebar-collapsed", collapsed);
+  }, [collapsed]);
 
   const isActive = (match: string[]) =>
     match.some((p) => (p === "/" ? pathname === "/" : pathname.startsWith(p)));
@@ -75,7 +83,7 @@ export function Navbar() {
             </span>
           </Link>
 
-          {onNavigate && (
+          {onNavigate ? (
             <button
               type="button"
               onClick={onNavigate}
@@ -83,6 +91,16 @@ export function Navbar() {
               aria-label="Đóng menu"
             >
               <X className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setCollapsed(true)}
+              className="hidden h-8 w-8 cursor-pointer place-items-center rounded-lg text-[var(--muted)] transition hover:bg-[var(--pill-bg)] hover:text-[var(--ink)] md:grid"
+              title="Thu gọn thanh menu"
+              aria-label="Thu gọn thanh menu"
+            >
+              <Menu className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -218,10 +236,23 @@ export function Navbar() {
 
   return (
     <>
-      {/* Fixed Left Vertical Sidebar (Always visible on tablet, laptop & desktop) */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] border-r border-[var(--line)] bg-[var(--surface)] md:flex md:flex-col">
+      {/* Fixed Left Vertical Sidebar (Always visible by default on desktop, collapsible via ☰) */}
+      <aside className="app-sidebar-desktop fixed inset-y-0 left-0 z-40 hidden w-[232px] border-r border-[var(--line)] bg-[var(--surface)] transition-transform duration-200 ease-out md:flex md:flex-col">
         {sidebarContent()}
       </aside>
+
+      {/* Reopen button when desktop sidebar is collapsed */}
+      {collapsed && (
+        <button
+          type="button"
+          onClick={() => setCollapsed(false)}
+          className="fixed left-3.5 top-3.5 z-40 hidden h-10 w-10 cursor-pointer place-items-center rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-md transition hover:border-red-400 md:grid"
+          title="Mở thanh menu"
+          aria-label="Mở thanh menu"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+      )}
 
       {/* Mobile Top Bar (< 768px) */}
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[var(--line)] bg-[var(--surface)]/95 px-3 backdrop-blur-sm md:hidden">
