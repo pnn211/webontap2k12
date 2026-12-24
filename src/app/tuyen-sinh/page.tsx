@@ -108,8 +108,8 @@ const TABS: {
   {
     id: "diem-chuan",
     title: "Điểm chuẩn các trường THPT",
-    desc: `Bảng tra cứu điểm trúng tuyển chính thức năm học 2026–2027 của ${BENCHMARK_SCORES_2026.length} trường, lọc theo phường/xã.`,
-    badge: `Chính thức · ${BENCHMARK_SCORES_2026.length} trường`,
+    desc: `Bảng điểm chuẩn năm 2026 của ${BENCHMARK_SCORES_2026.length} trường (chỉ mang tính chất tham khảo), lọc theo phường/xã.`,
+    badge: `Năm 2026 · Tham khảo`,
     icon: BarChart3,
     color: "from-blue-600 to-indigo-700",
   },
@@ -579,14 +579,14 @@ export default function TuyenSinhPage() {
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                <BarChart3 className="h-3.5 w-3.5" /> Điểm chính thức · Năm học 2026–2027
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                <BarChart3 className="h-3.5 w-3.5" /> Điểm chuẩn năm 2026 · Chỉ mang tính chất tham khảo
               </span>
               <h2 className="mt-2 text-lg font-black sm:text-xl">
-                Bảng điểm chuẩn vào lớp 10 các trường THPT ({BENCHMARK_SCORES_2026.length} trường)
+                Bảng điểm chuẩn năm 2026 ({BENCHMARK_SCORES_2026.length} trường THPT)
               </h2>
               <p className="mt-0.5 text-xs text-[var(--muted)]">
-                Theo công bố của Sở GD&amp;ĐT TP.HCM (ngày 30/06/2026). Chọn phường/xã hoặc tìm tên trường để tra cứu nhanh.
+                Số liệu điểm chuẩn năm 2026 <strong>chỉ mang tính chất tham khảo</strong> cho kỳ thi năm tới. Chọn phường/xã hoặc tìm tên trường để tra cứu nhanh.
               </p>
             </div>
           </div>
