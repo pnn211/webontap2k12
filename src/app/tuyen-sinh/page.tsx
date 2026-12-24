@@ -5,6 +5,7 @@ import {
   BarChart3,
   BookOpen,
   CalendarDays,
+  ExternalLink,
   FileText,
   Info,
   School,
@@ -293,12 +294,26 @@ export default function TuyenSinhPage() {
           </table>
         </div>
 
-        <p className="flex items-start gap-2 rounded-xl bg-[var(--bg)] p-3 text-xs leading-relaxed text-[var(--muted)]">
+        <div className="flex items-start gap-2 rounded-xl bg-[var(--bg)] p-3.5 text-xs leading-relaxed text-[var(--muted)]">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
-          <span>
-            Sau khi báo cáo UBND TP.HCM về phương án tổ chức kỳ thi, Sở GD&amp;ĐT TP.HCM sẽ thông tin chi tiết về số môn thi, lịch thi và định hướng đề thi đến các địa phương, trường học. Kế hoạch tiếp nhận học sinh đầu cấp lớp 1, lớp 6 năm học 2027–2028 dự kiến tham mưu UBND TP.HCM trước ngày <strong>31/3/2027</strong>.
-          </span>
-        </p>
+          <div className="space-y-1.5">
+            <p>
+              Sau khi báo cáo UBND TP.HCM về phương án tổ chức kỳ thi, Sở GD&amp;ĐT TP.HCM sẽ thông tin chi tiết về số môn thi, lịch thi và định hướng đề thi đến các địa phương, trường học. Kế hoạch tiếp nhận học sinh đầu cấp lớp 1, lớp 6 năm học 2027–2028 dự kiến tham mưu UBND TP.HCM trước ngày <strong>31/3/2027</strong>.
+            </p>
+            <p className="font-semibold text-[var(--ink)]">
+              Nguồn tham khảo:{" "}
+              <a
+                href="https://thanhnien.vn/tuyen-sinh-lop-10-nam-2027-tai-tphcm-du-kien-ngay-thi-va-mon-thi-thu-3-185261223201730083.htm"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-red-800 underline underline-offset-2 hover:text-red-900 dark:text-amber-300"
+              >
+                Báo Thanh Niên — Tuyển sinh lớp 10 năm 2027 tại TP.HCM: Dự kiến ngày thi và môn thi thứ 3
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+              </a>
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Upcoming sections: Điểm chuẩn & Tỉ lệ chọi */}
