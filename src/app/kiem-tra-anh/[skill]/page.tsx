@@ -371,15 +371,23 @@ export default function KiemTraAnhSkillPage() {
                       )}
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          const hasUnderline = Boolean(
+                            q.options?.some((opt) => /\*\*[^*]+\*\*/.test(opt))
+                          );
+                          const fmt = (opt?: string) =>
+                            (opt || "").replace(/\*\*([^*]+)\*\*/g, "[$1]");
+                          const note = hasUnderline
+                            ? "\n(Lưu ý: chữ nằm trong ngoặc [ ] là phần gạch chân cần xét phát âm.)"
+                            : "";
                           window.dispatchEvent(
                             new CustomEvent("ask-ai", {
                               detail: {
-                                prompt: `Giải thích chi tiết câu Tiếng Anh (${skillInfo.label}) sau:\n${q.prompt}\nA. ${q.options?.[0]?.replace(/\*\*/g, "")}\nB. ${q.options?.[1]?.replace(/\*\*/g, "")}\nC. ${q.options?.[2]?.replace(/\*\*/g, "")}\nD. ${q.options?.[3]?.replace(/\*\*/g, "")}`,
+                                prompt: `Giải thích chi tiết câu Tiếng Anh (${skillInfo.label}) sau:\n${q.prompt}${note}\nA. ${fmt(q.options?.[0])}\nB. ${fmt(q.options?.[1])}\nC. ${fmt(q.options?.[2])}\nD. ${fmt(q.options?.[3])}`,
                               },
                             })
-                          )
-                        }
+                          );
+                        }}
                         className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--pill-bg)] px-3 py-1 text-xs font-bold hover:border-red-400"
                       >
                         <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Hỏi AI
