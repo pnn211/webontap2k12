@@ -404,7 +404,7 @@ export default function KiemTraAnhSkillPage() {
                   <p className="whitespace-pre-line text-sm font-bold leading-relaxed sm:text-[15px]">
                     {q.prompt}
                   </p>
-                  {q.signText && <SignCard text={q.signText} kind={q.signKind} />}
+                  {(q.signImage || q.signText) && <SignCard image={q.signImage} text={q.signText} kind={q.signKind} />}
 
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {q.options?.map((opt, oi) => {
@@ -563,7 +563,7 @@ export default function KiemTraAnhSkillPage() {
                 <p className="whitespace-pre-line text-sm font-bold leading-relaxed sm:text-[15px]">
                   {q.prompt}
                 </p>
-                {q.signText && <SignCard text={q.signText} kind={q.signKind} />}
+                {(q.signImage || q.signText) && <SignCard image={q.signImage} text={q.signText} kind={q.signKind} />}
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {q.options?.map((opt, oi) => {

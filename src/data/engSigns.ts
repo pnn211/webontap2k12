@@ -17,6 +17,7 @@ const mk = (
   qtype: "mcq",
   prompt,
   signText,
+  signImage: `/signs/sgn-${n}.png`,
   signKind,
   options,
   correctIndex,

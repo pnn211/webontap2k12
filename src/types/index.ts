@@ -35,6 +35,7 @@ export interface QuestionItem {
   hint?: string;
   sourceLabel?: string;
   signText?: string;
+  signImage?: string;
   signKind?: "notice" | "email" | "prohibit" | "warning" | "info" | "eco" | "label";
 }
 

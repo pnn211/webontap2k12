@@ -10,11 +10,24 @@ import {
 } from "lucide-react";
 
 interface SignCardProps {
-  text: string;
+  text?: string;
+  image?: string;
   kind?: "notice" | "email" | "prohibit" | "warning" | "info" | "eco" | "label";
 }
 
-export function SignCard({ text, kind = "notice" }: SignCardProps) {
+export function SignCard({ text = "", image, kind = "notice" }: SignCardProps) {
+  if (image) {
+    return (
+      <div className="my-3 inline-block max-w-full overflow-hidden rounded-xl border border-[var(--line)] bg-white p-2 shadow-sm">
+        <img
+          src={image}
+          alt={text || "Hình biển báo / thông báo"}
+          loading="lazy"
+          className="max-h-56 w-auto object-contain"
+        />
+      </div>
+    );
+  }
   if (kind === "email") {
     return (
       <div className="my-3 max-w-md overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-900 shadow-sm dark:border-slate-600">
