@@ -478,7 +478,7 @@ export default function KiemTraAnhSkillPage() {
 
     return (
       <div className="mx-auto max-w-4xl space-y-5">
-        <div className="sticky top-[68px] z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 px-5 py-3 shadow-sm backdrop-blur-sm">
+        <div className="sticky top-3 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 px-5 py-3 shadow-sm backdrop-blur-sm md:top-4">
           <div className="flex items-center gap-3">
             <button
               type="button"

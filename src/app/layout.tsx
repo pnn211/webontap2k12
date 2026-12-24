@@ -45,33 +45,35 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             <Navbar />
-            <main className="mx-auto w-full max-w-[1380px] px-4 pb-20 pt-5">
-              {children}
-            </main>
-            <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-6 text-center text-xs text-[var(--muted)]">
-              <div className="mx-auto flex max-w-[1380px] flex-col items-center gap-3 sm:flex-row sm:justify-between">
-                <p>
-                  {SITE_CONFIG.title} · Toán &amp; Tiếng Anh (không đính kèm PDF gốc).
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-semibold">
-                  <Link href="/gioi-thieu" className="hover:text-[var(--ink)] hover:underline">
-                    Giới thiệu
-                  </Link>
-                  <Link href="/quyen-rieng-tu" className="hover:text-[var(--ink)] hover:underline">
-                    Quyền riêng tư
-                  </Link>
-                  <Link href="/dieu-khoan" className="hover:text-[var(--ink)] hover:underline">
-                    Điều khoản
-                  </Link>
-                  <a
-                    href={`mailto:${SITE_CONFIG.contactEmail}`}
-                    className="hover:text-[var(--ink)] hover:underline"
-                  >
-                    Liên hệ
-                  </a>
+            <div className="flex min-h-screen flex-col md:pl-[232px]">
+              <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-20 pt-5 sm:px-6">
+                {children}
+              </main>
+              <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-6 text-center text-xs text-[var(--muted)] sm:px-6">
+                <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-3 sm:flex-row sm:justify-between">
+                  <p>
+                    {SITE_CONFIG.title} · Toán &amp; Tiếng Anh (không đính kèm PDF gốc).
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-semibold">
+                    <Link href="/gioi-thieu" className="hover:text-[var(--ink)] hover:underline">
+                      Giới thiệu
+                    </Link>
+                    <Link href="/quyen-rieng-tu" className="hover:text-[var(--ink)] hover:underline">
+                      Quyền riêng tư
+                    </Link>
+                    <Link href="/dieu-khoan" className="hover:text-[var(--ink)] hover:underline">
+                      Điều khoản
+                    </Link>
+                    <a
+                      href={`mailto:${SITE_CONFIG.contactEmail}`}
+                      className="hover:text-[var(--ink)] hover:underline"
+                    >
+                      Liên hệ
+                    </a>
+                  </div>
                 </div>
-              </div>
-            </footer>
+              </footer>
+            </div>
             <FloatingChat />
           </AuthProvider>
         </ThemeProvider>
