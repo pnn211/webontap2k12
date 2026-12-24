@@ -17,8 +17,10 @@ import { SAMPLE_QUESTIONS } from "@/data/sampleData";
 import { PRONUNCIATION_TESTS, type SkillTestSet } from "@/data/engPronunciation";
 import { STRESS_TESTS } from "@/data/engStress";
 import { MCQ_TESTS } from "@/data/engMcq";
+import { SIGN_TESTS } from "@/data/engSigns";
 import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt } from "@/types";
 import { MathText } from "@/components/MathText";
+import { SignCard } from "@/components/SignCard";
 import {
   PROGRESS_SYNC_EVENT,
   clearEnglishSkillProgress,
@@ -59,6 +61,7 @@ export default function KiemTraAnhSkillPage() {
     if (skillInfo.id === "multiple_choice") return MCQ_TESTS;
     if (skillInfo.id === "pronunciation") return PRONUNCIATION_TESTS;
     if (skillInfo.id === "stress") return STRESS_TESTS;
+    if (skillInfo.id === "signs") return SIGN_TESTS;
     return [];
   }, [skillInfo.id]);
 
@@ -380,10 +383,13 @@ export default function KiemTraAnhSkillPage() {
                           const note = hasUnderline
                             ? "\n(Lưu ý: chữ nằm trong ngoặc [ ] là phần gạch chân cần xét phát âm.)"
                             : "";
+                          const signPart = q.signText
+                            ? `\n[Nội dung biển báo / thông báo]:\n${q.signText}`
+                            : "";
                           window.dispatchEvent(
                             new CustomEvent("ask-ai", {
                               detail: {
-                                prompt: `Giải thích chi tiết câu Tiếng Anh (${skillInfo.label}) sau:\n${q.prompt}${note}\nA. ${fmt(q.options?.[0])}\nB. ${fmt(q.options?.[1])}\nC. ${fmt(q.options?.[2])}\nD. ${fmt(q.options?.[3])}`,
+                                prompt: `Giải thích chi tiết câu Tiếng Anh (${skillInfo.label}) sau:\n${q.prompt}${signPart}${note}\nA. ${fmt(q.options?.[0])}\nB. ${fmt(q.options?.[1])}\nC. ${fmt(q.options?.[2])}\nD. ${fmt(q.options?.[3])}`,
                               },
                             })
                           );
@@ -398,6 +404,7 @@ export default function KiemTraAnhSkillPage() {
                   <p className="whitespace-pre-line text-sm font-bold leading-relaxed sm:text-[15px]">
                     {q.prompt}
                   </p>
+                  {q.signText && <SignCard text={q.signText} kind={q.signKind} />}
 
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {q.options?.map((opt, oi) => {
@@ -556,6 +563,7 @@ export default function KiemTraAnhSkillPage() {
                 <p className="whitespace-pre-line text-sm font-bold leading-relaxed sm:text-[15px]">
                   {q.prompt}
                 </p>
+                {q.signText && <SignCard text={q.signText} kind={q.signKind} />}
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {q.options?.map((opt, oi) => {

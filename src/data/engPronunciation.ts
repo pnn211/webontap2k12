@@ -2,7 +2,7 @@ import type { QuestionItem } from "@/types";
 
 export interface SkillTestSet {
   id: string;
-  skill: "pronunciation" | "stress" | "multiple_choice";
+  skill: "pronunciation" | "stress" | "multiple_choice" | "signs";
   label: string;
   title: string;
   description: string;

@@ -42,10 +42,20 @@ export async function POST(req: Request) {
       ])
     );
 
-    const contents = messages.map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: String(m.text || "").slice(0, 2000) }],
-    }));
+    const normalized = messages
+      .filter((m) => typeof m?.text === "string" && m.text.trim().length > 0)
+      .map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: String(m.text).slice(0, 2000) }],
+      }));
+    // Gemini REST API requires the conversation to begin with a user turn
+    while (normalized.length > 0 && normalized[0].role !== "user") {
+      normalized.shift();
+    }
+    const contents =
+      normalized.length > 0
+        ? normalized
+        : [{ role: "user", parts: [{ text: lastUser.slice(0, 2000) }] }];
 
     let lastStatus = 502;
     for (const model of candidates) {

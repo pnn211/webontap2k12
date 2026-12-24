@@ -7,6 +7,7 @@ import {
   Headphones,
   Layers,
   ListChecks,
+  Signpost,
   SpellCheck2,
   Type,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { SAMPLE_DECKS, SAMPLE_QUESTIONS } from "@/data/sampleData";
 import { PRONUNCIATION_TESTS } from "@/data/engPronunciation";
 import { STRESS_TESTS } from "@/data/engStress";
 import { MCQ_TESTS } from "@/data/engMcq";
+import { SIGN_TESTS } from "@/data/engSigns";
 import { ENGLISH_SKILLS, type EnglishCategory } from "@/types";
 import {
   PROGRESS_SYNC_EVENT,
@@ -41,6 +43,11 @@ const SKILL_META: Record<
     color: "from-violet-600 to-purple-700",
     badge: "STRESS",
     icon: Type,
+  },
+  signs: {
+    color: "from-teal-600 to-cyan-700",
+    badge: "SIGNS & NOTICES",
+    icon: Signpost,
   },
   vocabulary: {
     color: "from-emerald-600 to-teal-700",
@@ -155,7 +162,7 @@ export default function TiengAnhPage() {
                     tab === "chuyen-de" ? "text-white/85" : "text-[var(--muted)]"
                   }`}
                 >
-                  Trắc nghiệm (10 đề) · Phát âm (3 đề) · Trọng âm (3 đề)
+                  Trắc nghiệm (10 đề) · Phát âm (3 đề) · Trọng âm (3 đề) · Biển báo (3 đề)
                 </p>
               </div>
             </div>
@@ -219,7 +226,7 @@ export default function TiengAnhPage() {
           })}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
           {ENGLISH_SKILLS.map((sk) => {
             const tests =
               sk.id === "multiple_choice"
@@ -228,6 +235,8 @@ export default function TiengAnhPage() {
                 ? PRONUNCIATION_TESTS
                 : sk.id === "stress"
                 ? STRESS_TESTS
+                : sk.id === "signs"
+                ? SIGN_TESTS
                 : [];
             const isTestSkill = tests.length > 0;
             const perTest = isTestSkill ? tests[0].questions.length : 0;
