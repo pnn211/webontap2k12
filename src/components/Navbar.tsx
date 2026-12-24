@@ -6,16 +6,16 @@ import { useTheme } from "next-themes";
 import {
   Bell,
   BookOpen,
+  BookOpenCheck,
   Calculator,
-  CheckSquare,
   GraduationCap,
   Home,
   KeyRound,
-  Layers,
   LogOut,
   Menu,
   MessageSquare,
   Moon,
+  School,
   Sun,
   Timer,
   TrendingUp,
@@ -25,13 +25,18 @@ import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
 
 const TABS = [
-  { href: "/", label: "Trang chủ", icon: Home },
-  { href: "/toan", label: "Toán", icon: Calculator },
-  { href: "/flashcards", label: "Flashcard", icon: Layers },
-  { href: "/kiem-tra-anh", label: "Kiểm tra Anh", icon: CheckSquare },
-  { href: "/de-thuc-chien", label: "Đề thực chiến", icon: Timer },
-  { href: "/cong-dong", label: "Cộng đồng", icon: MessageSquare },
-  { href: "/tien-do", label: "Tiến độ", icon: TrendingUp },
+  { href: "/", label: "Trang chủ", icon: Home, match: ["/"] },
+  { href: "/toan", label: "Toán", icon: Calculator, match: ["/toan"] },
+  {
+    href: "/tieng-anh",
+    label: "Tiếng Anh",
+    icon: BookOpenCheck,
+    match: ["/tieng-anh", "/flashcards", "/kiem-tra-anh"],
+  },
+  { href: "/de-thuc-chien", label: "Đề thực chiến", icon: Timer, match: ["/de-thuc-chien"] },
+  { href: "/cong-dong", label: "Cộng đồng", icon: MessageSquare, match: ["/cong-dong"] },
+  { href: "/tuyen-sinh", label: "Tuyển sinh", icon: School, match: ["/tuyen-sinh"] },
+  { href: "/tien-do", label: "Tiến độ", icon: TrendingUp, match: ["/tien-do"] },
 ];
 
 export function Navbar() {
@@ -44,8 +49,8 @@ export function Navbar() {
 
   useEffect(() => setMounted(true), []);
 
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const isActive = (match: string[]) =>
+    match.some((p) => (p === "/" ? pathname === "/" : pathname.startsWith(p)));
 
   const initials = user?.fullName
     ? user.fullName.trim().split(/\s+/).slice(-1)[0][0].toUpperCase()
@@ -72,8 +77,8 @@ export function Navbar() {
           aria-label="Điều hướng chính"
           className="hidden items-center gap-0.5 rounded-full border border-[var(--line)] bg-[var(--pill-bg)] p-1 md:flex"
         >
-          {TABS.map(({ href, label, icon: Icon }) => {
-            const active = isActive(href);
+          {TABS.map(({ href, label, icon: Icon, match }) => {
+            const active = isActive(match);
             return (
               <Link
                 key={href}
@@ -194,8 +199,8 @@ export function Navbar() {
       {/* Responsive mobile nav drawer */}
       {mobileOpen && (
         <nav className="grid grid-cols-2 gap-1.5 border-t border-[var(--line)] bg-[var(--surface)] p-3 md:hidden sm:grid-cols-4">
-          {TABS.map(({ href, label, icon: Icon }) => {
-            const active = isActive(href);
+          {TABS.map(({ href, label, icon: Icon, match }) => {
+            const active = isActive(match);
             return (
               <Link
                 key={href}
