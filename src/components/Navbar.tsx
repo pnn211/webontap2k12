@@ -254,68 +254,89 @@ export function Navbar() {
         </button>
       )}
 
-      {/* Mobile Top Bar (< 768px) */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[var(--line)] bg-[var(--surface)]/95 px-3 backdrop-blur-sm md:hidden">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border border-[var(--line)] bg-[var(--pill-bg)]"
-            aria-label="Mở menu"
-          >
-            <Menu className="h-4 w-4" />
-          </button>
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-black tracking-tight text-red-800 dark:text-red-400"
-          >
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-red-800 text-amber-300">
-              <GraduationCap className="h-4 w-4" />
-            </span>
-            <span className="text-[15px]">{SITE_CONFIG.shortName}</span>
-          </Link>
-        </div>
+      {/* Mobile Top Bar (< 768px) — clean logo left + circular theme toggle right */}
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[var(--line)] bg-[var(--surface)]/95 px-4 backdrop-blur-md md:hidden">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 font-black tracking-tight text-red-800 transition active:scale-95 dark:text-red-400"
+        >
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-red-800 text-amber-300 shadow-sm dark:bg-red-700">
+            <GraduationCap className="h-5 w-5" />
+          </span>
+          <span className="text-[16px] leading-none">{SITE_CONFIG.shortName}</span>
+        </Link>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border border-[var(--line)] bg-[var(--pill-bg)]"
-            aria-label="Chuyển giao diện Sáng / Tối"
-          >
-            {mounted && theme === "dark" ? (
-              <Sun className="h-4 w-4 text-amber-400" />
-            ) : (
-              <Moon className="h-4 w-4 text-slate-600" />
-            )}
-          </button>
-          {user ? (
-            <Link
-              href="/tien-do"
-              className="grid h-9 w-9 place-items-center rounded-full bg-red-800 text-xs font-bold text-white"
-              aria-label="Tài khoản"
-            >
-              {initials}
-            </Link>
+        <button
+          type="button"
+          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] shadow-xs transition active:scale-90"
+          aria-label="Chuyển giao diện Sáng / Tối"
+        >
+          {mounted && theme === "dark" ? (
+            <Sun className="h-4 w-4 text-amber-400" />
           ) : (
-            <Link
-              href="/login"
-              className="rounded-full bg-red-800 px-3 py-1.5 text-xs font-bold text-white"
-            >
-              Đăng nhập
-            </Link>
+            <Moon className="h-4 w-4 text-slate-700" />
           )}
-        </div>
+        </button>
       </header>
 
-      {/* Mobile Slide-Over Sidebar Drawer */}
+      {/* Mobile Fixed Bottom Navigation Bar (< 768px) */}
+      <nav
+        aria-label="Điều hướng dưới cùng"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-[var(--line)] bg-[var(--surface)]/95 px-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md md:hidden"
+      >
+        {[
+          { href: "/", label: "Trang chủ", icon: Home, match: ["/"] },
+          { href: "/toan", label: "Toán", icon: Calculator, match: ["/toan"] },
+          {
+            href: "/tieng-anh",
+            label: "Tiếng Anh",
+            icon: BookOpenCheck,
+            match: ["/tieng-anh", "/flashcards", "/kiem-tra-anh"],
+          },
+          { href: "/de-thuc-chien", label: "Đề thi", icon: Timer, match: ["/de-thuc-chien"] },
+        ].map(({ href, label, icon: Icon, match }) => {
+          const active = isActive(match);
+          return (
+            <Link
+              key={href}
+              href={href}
+              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
+                active
+                  ? "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300"
+                  : "text-[var(--muted)] hover:text-[var(--ink)]"
+              }`}
+            >
+              <Icon className={`h-5 w-5 transition-transform duration-200 ${active ? "scale-105" : ""}`} />
+              <span className="truncate">{label}</span>
+            </Link>
+          );
+        })}
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className={`flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
+            mobileOpen || isActive(["/cong-dong", "/tuyen-sinh", "/tien-do", "/login", "/gioi-thieu"])
+              ? "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300"
+              : "text-[var(--muted)] hover:text-[var(--ink)]"
+          }`}
+          aria-label="Mở tất cả mục"
+        >
+          <Menu className="h-5 w-5" />
+          <span className="truncate">Tất cả</span>
+        </button>
+      </nav>
+
+      {/* Mobile Slide-Up Bottom Sheet ("Tất cả mục") */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="absolute inset-0 bg-black/40"
+            className="animate-backdrop-fade absolute inset-0 bg-black/40 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 w-[250px] border-r border-[var(--line)] bg-[var(--surface)] shadow-2xl">
+          <aside className="animate-sheet-up absolute inset-x-0 bottom-0 max-h-[82vh] overflow-y-auto rounded-t-[28px] border-t border-[var(--line)] bg-[var(--surface)] shadow-2xl">
+            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[var(--line)]" />
             {sidebarContent(() => setMobileOpen(false))}
           </aside>
         </div>

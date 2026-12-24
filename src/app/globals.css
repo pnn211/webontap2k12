@@ -117,3 +117,120 @@ body {
   animation: answer-shake 0.36s ease-in-out;
 }
 
+/* Mobile welcome hero subtle graph-paper grid */
+.mobile-hero-surface {
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(245, 197, 66, 0.28), transparent 46%),
+    radial-gradient(circle at 92% 88%, rgba(153, 27, 27, 0.14), transparent 50%),
+    linear-gradient(rgba(153, 27, 27, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(153, 27, 27, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+}
+
+.dark .mobile-hero-surface {
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(251, 191, 36, 0.16), transparent 46%),
+    radial-gradient(circle at 92% 88%, rgba(239, 68, 68, 0.16), transparent 52%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+}
+
+/* Smooth app-like page & interactive transitions */
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes card-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes backdrop-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes chat-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.page-transition-enter {
+  animation: page-enter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-card-rise {
+  animation: card-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-backdrop-fade {
+  animation: backdrop-fade 0.22s ease-out both;
+}
+
+.animate-sheet-up {
+  animation: sheet-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-drawer-in {
+  animation: drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-chat-pop {
+  animation: chat-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-enter,
+  .animate-card-rise,
+  .animate-backdrop-fade,
+  .animate-sheet-up,
+  .animate-drawer-in,
+  .animate-chat-pop {
+    animation: none !important;
+  }
+}
+
+

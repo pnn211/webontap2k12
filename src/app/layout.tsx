@@ -49,7 +49,7 @@ export default function RootLayout({
               <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-20 pt-5 sm:px-6">
                 {children}
               </main>
-              <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-4 pb-24 pt-6 text-center text-xs text-[var(--muted)] sm:py-6 sm:pl-6 sm:pr-52">
+              <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-4 pb-36 pt-6 text-center text-xs text-[var(--muted)] md:py-6 md:pl-6 md:pr-52">
                 <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-3 sm:flex-row sm:justify-between">
                   <p>
                     {SITE_CONFIG.title} · Toán &amp; Tiếng Anh (không đính kèm PDF gốc).

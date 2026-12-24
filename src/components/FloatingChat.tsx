@@ -109,15 +109,23 @@ export function FloatingChat() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-5 right-5 z-50 flex cursor-pointer items-center gap-2 rounded-full bg-red-800 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:scale-105 hover:bg-red-900"
+        className="fixed bottom-20 right-4 z-40 flex cursor-pointer items-center gap-2 rounded-full bg-red-800 px-4 py-2.5 text-sm font-bold text-white shadow-xl transition hover:scale-105 hover:bg-red-900 active:scale-95 md:bottom-5 md:right-5 md:z-50 md:py-3"
         aria-label="Mở Gia sư AI"
       >
-        {open ? <X className="h-5 w-5" /> : <Sparkles className="h-5 w-5 text-amber-300" />}
-        <span className="hidden sm:inline">{open ? "Đóng AI" : "Hỏi AI giải bài"}</span>
+        {open ? (
+          <X className="h-4 w-4 md:h-5 md:w-5" />
+        ) : (
+          <>
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.9)] md:hidden" />
+            <Sparkles className="hidden h-5 w-5 text-amber-300 md:block" />
+          </>
+        )}
+        <span className="md:hidden">{open ? "Đóng" : "Hỏi AI"}</span>
+        <span className="hidden md:inline">{open ? "Đóng AI" : "Hỏi AI giải bài"}</span>
       </button>
 
       {open && (
-        <div className="fixed bottom-20 right-4 z-50 flex h-[500px] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-2xl">
+        <div className="animate-chat-pop fixed bottom-32 right-4 z-50 flex h-[min(500px,calc(100dvh-10rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-2xl md:bottom-20 md:h-[500px]">
           <div className="flex items-center justify-between bg-gradient-to-r from-red-900 to-red-800 px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-amber-300" />
