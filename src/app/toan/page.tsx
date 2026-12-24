@@ -1,16 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Calculator } from "lucide-react";
-import { MATH_SETS } from "@/data/sampleData";
-
-const CARD_COLORS = [
-  "from-red-700 to-rose-800",
-  "from-blue-600 to-indigo-700",
-  "from-emerald-600 to-teal-700",
-  "from-amber-600 to-orange-700",
-  "from-violet-600 to-purple-700",
-];
+import { BookOpenCheck, Calculator, Clock, Sparkles } from "lucide-react";
 
 export default function ToanIndexPage() {
   return (
@@ -23,45 +14,49 @@ export default function ToanIndexPage() {
           Luyện tập Toán theo Đề
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Chọn từng đề bên dưới (<strong>Đề 1, Đề 2, Đề 3...</strong>) để xem bài tập kèm gợi ý, lời giải chi tiết và hỏi Gia sư AI (không đăng file PDF gốc).
+          Bài tập Toán theo cấu trúc đề tuyển sinh TP.HCM (Bài 1 → Bài 7) kèm gợi ý và lời giải chi tiết từng bước.
         </p>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {MATH_SETS.map((set, index) => {
-          const color = CARD_COLORS[index % CARD_COLORS.length];
+      <div className="rounded-3xl border border-dashed border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center shadow-sm">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300">
+          <Clock className="h-7 w-7" />
+        </span>
+        <h2 className="mt-4 text-xl font-black text-[var(--ink)]">
+          Admin chưa cập nhật tài liệu
+        </h2>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--muted)]">
+          Các bộ đề và bài tập Toán đang được tổng hợp và kiểm duyệt trước khi đăng lên. Trong lúc chờ đợi, bạn có thể ôn trước môn{" "}
+          <strong>Tiếng Anh</strong> hoặc hỏi bài trực tiếp với <strong>Gia sư AI</strong>.
+        </p>
 
-          return (
-            <Link
-              key={set.id}
-              href={`/toan/${set.id}`}
-              className="group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <div className={`bg-gradient-to-br ${color} p-5 text-white`}>
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">
-                    {set.label}
-                  </span>
-                  <Calculator className="h-5 w-5 opacity-80" />
-                </div>
-                <h2 className="mt-4 text-lg font-extrabold leading-snug">
-                  {set.title}
-                </h2>
-              </div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/tieng-anh"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-red-800 px-5 text-sm font-bold text-white transition hover:bg-red-900 active:scale-95"
+          >
+            <BookOpenCheck className="h-4 w-4" /> Ôn Tiếng Anh ngay
+          </Link>
+          <button
+            type="button"
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("ask-ai", {
+                  detail: {
+                    prompt: "Bạn có thể giúp mình giải một bài Toán ôn thi vào 10 TP.HCM được không?",
+                  },
+                })
+              )
+            }
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--pill-bg)] px-5 text-sm font-bold transition hover:border-red-400 active:scale-95"
+          >
+            <Sparkles className="h-4 w-4 text-amber-500" /> Hỏi Gia sư AI
+          </button>
+        </div>
 
-              <div className="p-5">
-                <p className="text-sm text-[var(--muted)]">{set.description}</p>
-
-                <div className="mt-4 flex items-center justify-between text-xs font-bold text-[var(--muted)]">
-                  <span>{set.questionIds.length} bài tập</span>
-                  <span className="inline-flex items-center gap-1 text-sm text-red-800 group-hover:underline dark:text-amber-300">
-                    Mở đề <ArrowRight className="h-4 w-4" />
-                  </span>
-                </div>
-              </div>
-            </Link>
-          );
-        })}
+        <p className="mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--muted)]">
+          <Calculator className="h-3.5 w-3.5" /> Tài liệu sẽ được cập nhật sớm nhất có thể.
+        </p>
       </div>
     </div>
   );

@@ -88,8 +88,8 @@ export default function HomePage() {
     {
       href: "/toan",
       title: "Toán",
-      meta: `${MATH_SETS.length} bộ đề · ${toanCount} câu`,
-      desc: "Bài 1 → Bài 7 kèm lời giải",
+      meta: "Đang cập nhật",
+      desc: "Admin chưa cập nhật tài liệu",
       icon: Calculator,
       surface: "bg-red-50/70 border-red-100 dark:bg-red-950/30 dark:border-red-900/50",
       iconBg: "bg-red-100/90 text-red-800 dark:bg-red-900/60 dark:text-red-200",
@@ -145,8 +145,8 @@ export default function HomePage() {
     {
       href: "/toan",
       title: "Toán (Đề 1, Đề 2…)",
-      desc: "Chia đúng cấu trúc đề tuyển sinh TP.HCM (Bài 1 → Bài 7) kèm lời giải từng bước.",
-      meta: `${MATH_SETS.length} bộ đề · ${toanCount} câu`,
+      desc: "Admin chưa cập nhật tài liệu. Các bộ đề Toán theo cấu trúc tuyển sinh TP.HCM sẽ được đăng tải sớm.",
+      meta: "Đang cập nhật",
       icon: Calculator,
       accent: "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-red-300",
     },
