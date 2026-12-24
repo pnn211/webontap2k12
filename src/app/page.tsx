@@ -180,19 +180,46 @@ export default function HomePage() {
     <div className="space-y-8">
       {/* ==================== MOBILE APP HOME (< 768px) ==================== */}
       <div className="space-y-4 md:hidden">
-        {/* Welcome Hero Card */}
-        <section className="mobile-hero-surface animate-card-rise rounded-[28px] border border-red-100/80 bg-[var(--surface)] p-5 shadow-sm dark:border-red-900/40">
+        {/* Compact Brand Thumbnail Banner on Mobile */}
+        <section className="animate-card-rise relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#6b0f1a] via-[#991b1b] to-[#4c0519] px-5 py-6 text-center text-white shadow-lg">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-amber-300/20 blur-2xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-14 -left-10 h-36 w-36 rounded-full bg-rose-400/20 blur-2xl"
+          />
+          <div className="relative space-y-2.5">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-black/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">
+              <Sparkles className="h-3 w-3" />
+              Cổng ôn tập Toán &amp; Tiếng Anh
+            </div>
+            <h1 className="text-[22px] font-black leading-tight tracking-tight text-amber-300 drop-shadow">
+              {SITE_CONFIG.title.toUpperCase()}
+            </h1>
+            <div className="mx-auto inline-block rounded-lg bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-red-950 shadow-sm">
+              {SITE_CONFIG.tagline}
+            </div>
+          </div>
+        </section>
+
+        {/* Welcome & Progress Card */}
+        <section
+          className="mobile-hero-surface animate-card-rise rounded-[26px] border border-red-100/80 bg-[var(--surface)] p-5 shadow-sm dark:border-red-900/40"
+          style={{ animationDelay: "40ms" }}
+        >
           <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-red-800 dark:text-amber-300">
             ÔN THI VÀO 10 · {SITE_CONFIG.cohort} TP.HCM
           </p>
 
-          <h1 className="mt-2.5 text-[28px] font-black leading-[1.18] tracking-tight text-[var(--ink)]">
+          <h2 className="mt-1.5 text-[24px] font-black leading-[1.2] tracking-tight text-[var(--ink)]">
             Xin chào,{" "}
             <span className="text-red-800 dark:text-amber-300">{displayName}</span>{" "}
             <span aria-hidden="true">👋</span>
-          </h1>
+          </h2>
 
-          <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--muted)]">
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--muted)]">
             Chọn một mục bên dưới để bắt đầu ôn tập. Hiện có Toán, Tiếng Anh và {totalCards} từ vựng.
           </p>
 
