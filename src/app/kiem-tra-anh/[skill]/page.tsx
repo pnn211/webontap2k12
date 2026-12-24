@@ -97,6 +97,7 @@ export default function KiemTraAnhSkillPage() {
     correctCount: number;
   } | null>(null);
   const [practiceExitOpen, setPracticeExitOpen] = useState(false);
+  const [mobileReadingPane, setMobileReadingPane] = useState<"passage" | "questions">("passage");
 
   const activePracticeAnswered = useMemo(() => {
     if (!activeTest || mode !== "practice" || practiceSubmitted) return 0;
@@ -214,6 +215,7 @@ export default function KiemTraAnhSkillPage() {
     setRemainingSec(test.durationMinutes * 60);
     setSubmitted(false);
     setPracticeSubmitted(false);
+    setMobileReadingPane("passage");
     setExamResult(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -534,6 +536,39 @@ export default function KiemTraAnhSkillPage() {
             );
           })()}
 
+          {activeTest.passage && (
+            <div className="sticky top-14 z-20 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1.5 shadow-sm backdrop-blur-md lg:hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileReadingPane("passage");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 active:scale-95 ${
+                  mobileReadingPane === "passage"
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-[var(--muted)] hover:bg-[var(--pill-bg)]"
+                }`}
+              >
+                Bài đọc
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileReadingPane("questions");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className={`flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 active:scale-95 ${
+                  mobileReadingPane === "questions"
+                    ? "bg-red-800 text-white shadow-sm"
+                    : "text-[var(--muted)] hover:bg-[var(--pill-bg)]"
+                }`}
+              >
+                Câu hỏi ({answeredCount}/{qs.length})
+              </button>
+            </div>
+          )}
+
           <div
             className={
               activeTest.passage
@@ -542,19 +577,35 @@ export default function KiemTraAnhSkillPage() {
             }
           >
             {activeTest.passage && (
-              <div className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:pr-1">
+              <div
+                className={`lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:pr-1 ${
+                  mobileReadingPane === "passage" ? "animate-panel-switch block space-y-3" : "hidden"
+                }`}
+              >
                 <HighlightablePassage
                   storageKey={`practice-${activeTest.id}`}
                   title={activeTest.passageTitle}
                   passage={activeTest.passage}
                 />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileReadingPane("questions");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-red-800 text-sm font-extrabold text-white shadow-md transition active:scale-[0.98] lg:hidden"
+                >
+                  Chuyển sang trả lời câu hỏi ({answeredCount}/{qs.length}) →
+                </button>
               </div>
             )}
 
             <div
               className={`space-y-4 ${
                 activeTest.passage
-                  ? "lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:pr-1"
+                  ? `pb-16 lg:block lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto lg:pb-0 lg:pr-1 ${
+                      mobileReadingPane === "questions" ? "animate-panel-switch block" : "hidden"
+                    }`
                   : ""
               }`}
             >
@@ -901,6 +952,39 @@ export default function KiemTraAnhSkillPage() {
           );
         })()}
 
+        {activeTest.passage && (
+          <div className="sticky top-[74px] z-20 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1.5 shadow-sm backdrop-blur-md lg:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileReadingPane("passage");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className={`flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 active:scale-95 ${
+                mobileReadingPane === "passage"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "text-[var(--muted)] hover:bg-[var(--pill-bg)]"
+              }`}
+            >
+              Bài đọc
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileReadingPane("questions");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className={`flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold transition-all duration-200 active:scale-95 ${
+                mobileReadingPane === "questions"
+                  ? "bg-red-800 text-white shadow-sm"
+                  : "text-[var(--muted)] hover:bg-[var(--pill-bg)]"
+              }`}
+            >
+              Câu hỏi ({answeredCount}/{qs.length})
+            </button>
+          </div>
+        )}
+
         <div
           className={
             activeTest.passage
@@ -909,19 +993,35 @@ export default function KiemTraAnhSkillPage() {
           }
         >
           {activeTest.passage && (
-            <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1">
+            <div
+              className={`lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1 ${
+                mobileReadingPane === "passage" ? "animate-panel-switch block space-y-3" : "hidden"
+              }`}
+            >
               <HighlightablePassage
                 storageKey={`exam-${activeTest.id}`}
                 title={activeTest.passageTitle}
                 passage={activeTest.passage}
               />
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileReadingPane("questions");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-red-800 text-sm font-extrabold text-white shadow-md transition active:scale-[0.98] lg:hidden"
+              >
+                Chuyển sang trả lời câu hỏi ({answeredCount}/{qs.length}) →
+              </button>
             </div>
           )}
 
           <div
             className={`space-y-4 ${
               activeTest.passage
-                ? "lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pr-1"
+                ? `pb-16 lg:block lg:max-h-[calc(100vh-140px)] lg:overflow-y-auto lg:pb-0 lg:pr-1 ${
+                    mobileReadingPane === "questions" ? "animate-panel-switch block" : "hidden"
+                  }`
                 : ""
             }`}
           >
