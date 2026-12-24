@@ -2,14 +2,17 @@
 
 import {
   AlertTriangle,
+  ArrowUpDown,
   BarChart3,
   BookOpen,
   CalendarDays,
+  CheckCircle2,
   ChevronDown,
   ExternalLink,
   FileText,
   Info,
   MapPin,
+  Scale,
   School,
   Search,
   Users,
@@ -120,6 +123,16 @@ const TABS: {
   },
 ];
 
+const SORT_OPTIONS: { value: "default" | "nv1-desc" | "nv1-asc" | "name"; label: string }[] = [
+  { value: "default", label: "Sắp xếp: Mã trường" },
+  { value: "nv1-desc", label: "NV1: Cao → Thấp" },
+  { value: "nv1-asc", label: "NV1: Thấp → Cao" },
+  { value: "name", label: "Tên trường: A → Z" },
+];
+
+type WishKey = "nv1" | "nv2" | "nv3";
+const WISH_STORAGE_KEY = "v10_tuyen_sinh_wishes";
+
 export default function TuyenSinhPage() {
   const [activeTab, setActiveTab] = useState<TabId | null>(null);
   const [search, setSearch] = useState("");
@@ -129,21 +142,103 @@ export default function TuyenSinhPage() {
   const wardBoxRef = useRef<HTMLDivElement>(null);
   const wardInputRef = useRef<HTMLInputElement>(null);
   const [sortBy, setSortBy] = useState<"default" | "nv1-desc" | "nv1-asc" | "name">("default");
+  const [sortDropdownOpen, setSortDropdownOpen] = useState(false);
+  const sortBoxRef = useRef<HTMLDivElement>(null);
+  const [wishes, setWishes] = useState<Record<WishKey, string | null>>({
+    nv1: null,
+    nv2: null,
+    nv3: null,
+  });
 
   useEffect(() => {
-    if (!wardDropdownOpen) return;
+    try {
+      const raw = window.localStorage.getItem(WISH_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<Record<WishKey, string | null>>;
+        setWishes({
+          nv1: parsed.nv1 || null,
+          nv2: parsed.nv2 || null,
+          nv3: parsed.nv3 || null,
+        });
+      }
+    } catch {}
+  }, []);
+
+  const updateWishes = (next: Record<WishKey, string | null>) => {
+    setWishes(next);
+    try {
+      window.localStorage.setItem(WISH_STORAGE_KEY, JSON.stringify(next));
+    } catch {}
+  };
+
+  const assignWish = (slot: WishKey, code: string) => {
+    const next: Record<WishKey, string | null> = { ...wishes };
+    if (next[slot] === code) {
+      next[slot] = null;
+    } else {
+      // Remove from other slots so a school isn't duplicated across wishes
+      (["nv1", "nv2", "nv3"] as WishKey[]).forEach((k) => {
+        if (next[k] === code) next[k] = null;
+      });
+      next[slot] = code;
+    }
+    updateWishes(next);
+  };
+
+  const selectedWishSchools = useMemo(() => {
+    const find = (code: string | null) =>
+      code ? BENCHMARK_SCORES_2026.find((s) => s.code === code) || null : null;
+    return {
+      nv1: find(wishes.nv1),
+      nv2: find(wishes.nv2),
+      nv3: find(wishes.nv3),
+    };
+  }, [wishes]);
+
+  const hasAnyWish = Boolean(
+    selectedWishSchools.nv1 || selectedWishSchools.nv2 || selectedWishSchools.nv3
+  );
+
+  const wishWarnings = useMemo(() => {
+    const msgs: string[] = [];
+    const { nv1, nv2, nv3 } = selectedWishSchools;
+    if (nv1 && nv2 && nv2.nv2 >= nv1.nv1) {
+      msgs.push(
+        `NV2 (${nv2.name}: ${nv2.nv2}đ) đang cao hơn hoặc bằng NV1 (${nv1.name}: ${nv1.nv1}đ).`
+      );
+    }
+    if (nv2 && nv3 && nv3.nv3 >= nv2.nv2) {
+      msgs.push(
+        `NV3 (${nv3.name}: ${nv3.nv3}đ) đang cao hơn hoặc bằng NV2 (${nv2.name}: ${nv2.nv2}đ).`
+      );
+    }
+    if (nv1 && !nv2 && nv3 && nv3.nv3 >= nv1.nv1) {
+      msgs.push(
+        `NV3 (${nv3.name}: ${nv3.nv3}đ) đang cao hơn hoặc bằng NV1 (${nv1.name}: ${nv1.nv1}đ).`
+      );
+    }
+    return msgs;
+  }, [selectedWishSchools]);
+
+  useEffect(() => {
+    if (!wardDropdownOpen && !sortDropdownOpen) return;
     const onClickOutside = (e: MouseEvent) => {
-      if (wardBoxRef.current && !wardBoxRef.current.contains(e.target as Node)) {
+      if (wardDropdownOpen && wardBoxRef.current && !wardBoxRef.current.contains(e.target as Node)) {
         setWardDropdownOpen(false);
+      }
+      if (sortDropdownOpen && sortBoxRef.current && !sortBoxRef.current.contains(e.target as Node)) {
+        setSortDropdownOpen(false);
       }
     };
     document.addEventListener("mousedown", onClickOutside);
-    const t = window.setTimeout(() => wardInputRef.current?.focus(), 20);
+    const t = wardDropdownOpen
+      ? window.setTimeout(() => wardInputRef.current?.focus(), 20)
+      : undefined;
     return () => {
       document.removeEventListener("mousedown", onClickOutside);
-      window.clearTimeout(t);
+      if (t !== undefined) window.clearTimeout(t);
     };
-  }, [wardDropdownOpen]);
+  }, [wardDropdownOpen, sortDropdownOpen]);
 
   const wards = useMemo(() => {
     const set = new Set(BENCHMARK_SCORES_2026.map((s) => s.ward));
@@ -481,6 +576,150 @@ export default function TuyenSinhPage() {
             </div>
           </div>
 
+          {/* 3-Wish Comparison Panel */}
+          <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="grid h-8 w-8 place-items-center rounded-xl bg-red-800 text-amber-300">
+                  <Scale className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-black text-[var(--ink)]">
+                    So sánh 3 nguyện vọng của bạn
+                  </h3>
+                  <p className="text-[11px] text-[var(--muted)]">
+                    Bấm nút <strong>1 / 2 / 3</strong> ở bảng dưới để chọn trường cho NV1, NV2, NV3 (tự lưu trên máy).
+                  </p>
+                </div>
+              </div>
+              {hasAnyWish && (
+                <button
+                  type="button"
+                  onClick={() => updateWishes({ nv1: null, nv2: null, nv3: null })}
+                  className="cursor-pointer rounded-full border border-red-300 px-3 py-1 text-[11px] font-bold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/40"
+                >
+                  Xóa hết
+                </button>
+              )}
+            </div>
+
+            <div className="grid gap-2.5 md:grid-cols-3">
+              {(["nv1", "nv2", "nv3"] as WishKey[]).map((slot, idx) => {
+                const school = selectedWishSchools[slot];
+                const slotLabel = `NV${idx + 1}`;
+                const targetScore = school ? school[slot] : null;
+                return (
+                  <div
+                    key={slot}
+                    className={`rounded-xl border p-3 transition ${
+                      school
+                        ? "border-red-200 bg-[var(--surface)] shadow-xs dark:border-red-900/60"
+                        : "border-dashed border-[var(--line)] bg-[var(--surface)]/60"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                          idx === 0
+                            ? "bg-red-800 text-white"
+                            : idx === 1
+                            ? "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300"
+                            : "bg-blue-100 text-blue-900 dark:bg-blue-950/60 dark:text-blue-300"
+                        }`}
+                      >
+                        {slotLabel}
+                      </span>
+                      {school && (
+                        <button
+                          type="button"
+                          onClick={() => assignWish(slot, school.code)}
+                          className="cursor-pointer rounded-full p-1 text-[var(--muted)] hover:bg-[var(--pill-bg)] hover:text-red-700"
+                          aria-label={`Bỏ chọn ${slotLabel}`}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {school ? (
+                      <div className="mt-2 space-y-1.5">
+                        <p className="line-clamp-1 text-sm font-extrabold text-[var(--ink)]">
+                          {school.name}
+                        </p>
+                        <p className="text-[11px] text-[var(--muted)]">
+                          {school.ward} · {school.code}
+                        </p>
+                        <div className="flex items-baseline justify-between border-t border-[var(--line)] pt-2">
+                          <span className="text-[11px] font-semibold text-[var(--muted)]">
+                            Điểm {slotLabel} (2026)
+                          </span>
+                          <span className="text-lg font-black tabular-nums text-red-800 dark:text-amber-300">
+                            {targetScore}đ
+                          </span>
+                        </div>
+                        <div className="flex gap-2 text-[11px] text-[var(--muted)] tabular-nums">
+                          <span className={slot === "nv1" ? "font-bold text-[var(--ink)]" : ""}>
+                            NV1: {school.nv1}
+                          </span>
+                          <span className={slot === "nv2" ? "font-bold text-[var(--ink)]" : ""}>
+                            NV2: {school.nv2}
+                          </span>
+                          <span className={slot === "nv3" ? "font-bold text-[var(--ink)]" : ""}>
+                            NV3: {school.nv3}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-xs text-[var(--muted)]">
+                        Chưa chọn trường cho {slotLabel}.
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Smart safety comparison */}
+            {hasAnyWish && (
+              wishWarnings.length > 0 ? (
+                <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+                  <div className="space-y-0.5">
+                    <p className="font-bold">Lưu ý thứ tự nguyện vọng:</p>
+                    {wishWarnings.map((m) => (
+                      <p key={m}>{m}</p>
+                    ))}
+                    <p className="opacity-85">
+                      Thông thường nên sắp xếp điểm chuẩn giảm dần (NV1 ≥ NV2 ≥ NV3) để nguyện vọng sau làm phương án dự phòng an toàn hơn.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                selectedWishSchools.nv1 &&
+                selectedWishSchools.nv2 && (
+                  <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>
+                      Thứ tự hợp lý! Chênh lệch an toàn: NV1→NV2 giảm{" "}
+                      <strong>
+                        {(selectedWishSchools.nv1.nv1 - selectedWishSchools.nv2.nv2).toFixed(2).replace(/\.00$/, "")}đ
+                      </strong>
+                      {selectedWishSchools.nv3 && (
+                        <>
+                          {" "}· NV2→NV3 giảm{" "}
+                          <strong>
+                            {(selectedWishSchools.nv2.nv2 - selectedWishSchools.nv3.nv3).toFixed(2).replace(/\.00$/, "")}đ
+                          </strong>
+                        </>
+                      )}
+                      .
+                    </span>
+                  </div>
+                )
+              )
+            )}
+          </div>
+
           {/* Search & Filter Controls */}
           <div className="grid gap-3 sm:grid-cols-12">
             <div className="relative sm:col-span-5">
@@ -600,20 +839,46 @@ export default function TuyenSinhPage() {
               )}
             </div>
 
-            <div className="sm:col-span-3">
-              <select
-                value={sortBy}
-                onChange={(e) =>
-                  setSortBy(e.target.value as "default" | "nv1-desc" | "nv1-asc" | "name")
-                }
+            <div className="relative sm:col-span-3" ref={sortBoxRef}>
+              <button
+                type="button"
+                onClick={() => setSortDropdownOpen((o) => !o)}
+                aria-expanded={sortDropdownOpen}
                 aria-label="Sắp xếp danh sách"
-                className="h-10 w-full cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-sm font-medium outline-none focus:border-red-400"
+                className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-left text-sm font-medium outline-none transition hover:border-red-300 focus:border-red-400"
               >
-                <option value="default">Sắp xếp: Mã trường</option>
-                <option value="nv1-desc">NV1: Cao → Thấp</option>
-                <option value="nv1-asc">NV1: Thấp → Cao</option>
-                <option value="name">Tên trường: A → Z</option>
-              </select>
+                <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-red-800 dark:text-amber-300" />
+                <span className="truncate">
+                  {SORT_OPTIONS.find((o) => o.value === sortBy)?.label}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-[var(--muted)] transition-transform ${
+                    sortDropdownOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {sortDropdownOpen && (
+                <div className="animate-chat-pop absolute left-0 right-0 top-12 z-30 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1 shadow-xl">
+                  {SORT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setSortBy(opt.value);
+                        setSortDropdownOpen(false);
+                      }}
+                      className={`flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs transition sm:text-sm ${
+                        sortBy === opt.value
+                          ? "bg-red-50 font-bold text-red-800 dark:bg-red-950/60 dark:text-amber-300"
+                          : "hover:bg-[var(--pill-bg)]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -667,15 +932,18 @@ export default function TuyenSinhPage() {
                   <th className="border-b border-r border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
                     NV2
                   </th>
-                  <th className="border-b border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
+                  <th className="border-b border-r border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
                     NV3
+                  </th>
+                  <th className="border-b border-[var(--line)] px-3 py-2.5 text-center font-extrabold whitespace-nowrap">
+                    Chọn NV
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {filteredSchools.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-10 text-center text-sm text-[var(--muted)]">
+                    <td colSpan={7} className="px-4 py-10 text-center text-sm text-[var(--muted)]">
                       Không tìm thấy trường phù hợp với bộ lọc hiện tại.
                     </td>
                   </tr>
@@ -700,8 +968,35 @@ export default function TuyenSinhPage() {
                       <td className="border-r border-[var(--line)] px-3 py-2 text-center font-semibold tabular-nums">
                         {s.nv2}
                       </td>
-                      <td className="px-3 py-2 text-center font-semibold tabular-nums">
+                      <td className="border-r border-[var(--line)] px-3 py-2 text-center font-semibold tabular-nums">
                         {s.nv3}
+                      </td>
+                      <td className="px-2 py-1.5 text-center whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          {(["nv1", "nv2", "nv3"] as WishKey[]).map((slot, idx) => {
+                            const selected = wishes[slot] === s.code;
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                onClick={() => assignWish(slot, s.code)}
+                                title={`Chọn làm Nguyện vọng ${idx + 1}`}
+                                aria-label={`Chọn ${s.name} làm nguyện vọng ${idx + 1}`}
+                                className={`grid h-7 w-7 cursor-pointer place-items-center rounded-lg border text-[11px] font-extrabold transition active:scale-90 ${
+                                  selected
+                                    ? idx === 0
+                                      ? "border-red-800 bg-red-800 text-white"
+                                      : idx === 1
+                                      ? "border-amber-500 bg-amber-400 text-red-950"
+                                      : "border-blue-600 bg-blue-600 text-white"
+                                    : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:border-red-400 hover:text-[var(--ink)]"
+                                }`}
+                              >
+                                {idx + 1}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </td>
                     </tr>
                   ))
