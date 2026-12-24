@@ -204,44 +204,33 @@ export default function TuyenSinhPage() {
     const { nv1, nv2, nv3 } = selectedWishSchools;
     const fmt = (n: number) => Number(n.toFixed(2)).toString();
 
-    if (nv1 && nv2) {
-      const diff = Number((nv1.nv1 - nv2.nv2).toFixed(2));
-      if (diff <= 0) {
+    const comparePair = (
+      higherLabel: string,
+      higherName: string,
+      higherScore: number,
+      lowerLabel: string,
+      lowerName: string,
+      lowerScore: number
+    ) => {
+      const diff = Number((higherScore - lowerScore).toFixed(2));
+      if (diff < 0) {
         msgs.push(
-          `NV2 (${nv2.name}: ${nv2.nv2}đ) đang cao hơn hoặc bằng NV1 (${nv1.name}: ${nv1.nv1}đ).`
+          `${lowerLabel} (${lowerName}: ${lowerScore}đ) đang cao hơn ${fmt(-diff)} điểm so với ${higherLabel} (${higherName}: ${higherScore}đ).`
+        );
+      } else if (diff === 0) {
+        msgs.push(
+          `${lowerLabel} (${lowerName}: ${lowerScore}đ) đang bằng điểm ${higherLabel} (${higherName}: ${higherScore}đ).`
         );
       } else if (diff <= 0.75) {
         msgs.push(
-          `NV2 (${nv2.name}: ${nv2.nv2}đ) chỉ cách NV1 (${nv1.name}: ${nv1.nv1}đ) ${fmt(diff)} điểm (≤ 0,75đ).`
+          `${lowerLabel} (${lowerName}: ${lowerScore}đ) chỉ thấp hơn ${fmt(diff)} điểm so với ${higherLabel} (${higherName}: ${higherScore}đ) (≤ 0,75đ).`
         );
       }
-    }
+    };
 
-    if (nv2 && nv3) {
-      const diff = Number((nv2.nv2 - nv3.nv3).toFixed(2));
-      if (diff <= 0) {
-        msgs.push(
-          `NV3 (${nv3.name}: ${nv3.nv3}đ) đang cao hơn hoặc bằng NV2 (${nv2.name}: ${nv2.nv2}đ).`
-        );
-      } else if (diff <= 0.75) {
-        msgs.push(
-          `NV3 (${nv3.name}: ${nv3.nv3}đ) chỉ cách NV2 (${nv2.name}: ${nv2.nv2}đ) ${fmt(diff)} điểm (≤ 0,75đ).`
-        );
-      }
-    }
-
-    if (nv1 && !nv2 && nv3) {
-      const diff = Number((nv1.nv1 - nv3.nv3).toFixed(2));
-      if (diff <= 0) {
-        msgs.push(
-          `NV3 (${nv3.name}: ${nv3.nv3}đ) đang cao hơn hoặc bằng NV1 (${nv1.name}: ${nv1.nv1}đ).`
-        );
-      } else if (diff <= 0.75) {
-        msgs.push(
-          `NV3 (${nv3.name}: ${nv3.nv3}đ) chỉ cách NV1 (${nv1.name}: ${nv1.nv1}đ) ${fmt(diff)} điểm (≤ 0,75đ).`
-        );
-      }
-    }
+    if (nv1 && nv2) comparePair("NV1", nv1.name, nv1.nv1, "NV2", nv2.name, nv2.nv2);
+    if (nv2 && nv3) comparePair("NV2", nv2.name, nv2.nv2, "NV3", nv3.name, nv3.nv3);
+    if (nv1 && !nv2 && nv3) comparePair("NV1", nv1.name, nv1.nv1, "NV3", nv3.name, nv3.nv3);
 
     return msgs;
   }, [selectedWishSchools]);
