@@ -21,7 +21,7 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { SITE_CONFIG } from "@/lib/siteConfig";
 
@@ -48,10 +48,23 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [mobileAccountOpen, setMobileAccountOpen] = useState(false);
+  const mobileAccountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mobileAccountOpen) return;
+    const onClickOutside = (e: MouseEvent) => {
+      if (mobileAccountRef.current && !mobileAccountRef.current.contains(e.target as Node)) {
+        setMobileAccountOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [mobileAccountOpen]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -266,18 +279,81 @@ export function Navbar() {
           <span className="text-[16px] leading-none">{SITE_CONFIG.shortName}</span>
         </Link>
 
-        <button
-          type="button"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] shadow-xs transition active:scale-90"
-          aria-label="Chuyển giao diện Sáng / Tối"
-        >
-          {mounted && theme === "dark" ? (
-            <Sun className="h-4 w-4 text-amber-400" />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--surface)] shadow-xs transition active:scale-90"
+            aria-label="Chuyển giao diện Sáng / Tối"
+          >
+            {mounted && theme === "dark" ? (
+              <Sun className="h-4 w-4 text-amber-400" />
+            ) : (
+              <Moon className="h-4 w-4 text-slate-700" />
+            )}
+          </button>
+
+          {user ? (
+            <div className="relative" ref={mobileAccountRef}>
+              <button
+                type="button"
+                onClick={() => setMobileAccountOpen((o) => !o)}
+                className="grid h-9 w-9 cursor-pointer place-items-center rounded-full bg-red-800 text-xs font-extrabold text-white shadow-sm ring-2 ring-amber-300/60 transition active:scale-90"
+                aria-label="Tài khoản cá nhân"
+                aria-expanded={mobileAccountOpen}
+              >
+                {initials}
+              </button>
+
+              {mobileAccountOpen && (
+                <div className="animate-chat-pop absolute right-0 top-12 z-50 w-56 origin-top-right rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
+                  <div className="mb-1.5 border-b border-[var(--line)] px-3 py-2">
+                    <p className="truncate text-xs font-extrabold text-[var(--ink)]">{user.fullName}</p>
+                    <p className="truncate text-[11px] text-[var(--muted)]">{user.email}</p>
+                  </div>
+                  <Link
+                    href="/tien-do"
+                    onClick={() => setMobileAccountOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold hover:bg-[var(--pill-bg)]"
+                  >
+                    <TrendingUp className="h-3.5 w-3.5 text-red-800 dark:text-amber-300" /> Tiến độ &amp; điểm số
+                  </Link>
+                  <Link
+                    href="/de-thuc-chien"
+                    onClick={() => setMobileAccountOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold hover:bg-[var(--pill-bg)]"
+                  >
+                    <BookOpen className="h-3.5 w-3.5 text-red-800 dark:text-amber-300" /> Đề thực chiến 60p
+                  </Link>
+                  <Link
+                    href="/doi-mat-khau"
+                    onClick={() => setMobileAccountOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold hover:bg-[var(--pill-bg)]"
+                  >
+                    <KeyRound className="h-3.5 w-3.5 text-red-800 dark:text-amber-300" /> Đổi mật khẩu
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setMobileAccountOpen(false);
+                      await logout();
+                    }}
+                    className="mt-1 flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-t border-[var(--line)] px-3 py-2.5 text-left text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
+                  >
+                    <LogOut className="h-3.5 w-3.5" /> Đăng xuất
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
-            <Moon className="h-4 w-4 text-slate-700" />
+            <Link
+              href="/login"
+              className="rounded-full bg-red-800 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition active:scale-95"
+            >
+              Đăng nhập
+            </Link>
           )}
-        </button>
+        </div>
       </header>
 
       {/* Mobile Fixed Bottom Navigation Bar (< 768px) */}
