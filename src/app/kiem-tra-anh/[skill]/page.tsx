@@ -9,6 +9,7 @@ import {
   Clock,
   Play,
   RotateCcw,
+  Save,
   Sparkles,
   Timer,
   X,
@@ -95,6 +96,23 @@ export default function KiemTraAnhSkillPage() {
     answeredCount: number;
     correctCount: number;
   } | null>(null);
+  const [practiceExitOpen, setPracticeExitOpen] = useState(false);
+
+  const activePracticeAnswered = useMemo(() => {
+    if (!activeTest || mode !== "practice" || practiceSubmitted) return 0;
+    return activeTest.questions.filter((q) => practiceAnswers[q.id] !== undefined).length;
+  }, [activeTest, mode, practiceSubmitted, practiceAnswers]);
+
+  // Warn before closing/reloading browser tab while practice test is in progress
+  useEffect(() => {
+    if (activePracticeAnswered === 0) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [activePracticeAnswered]);
 
   useEffect(() => {
     const load = () => {
@@ -399,7 +417,13 @@ export default function KiemTraAnhSkillPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => setActiveTest(null)}
+              onClick={() => {
+                if (!practiceSubmitted && answeredCount > 0) {
+                  setPracticeExitOpen(true);
+                } else {
+                  setActiveTest(null);
+                }
+              }}
               className="inline-flex cursor-pointer items-center gap-1 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
             >
               <ArrowLeft className="h-4 w-4" /> Chọn Test khác
@@ -686,6 +710,77 @@ export default function KiemTraAnhSkillPage() {
             )}
             </div>
           </div>
+
+          {/* Save Progress Exit Confirmation Modal (Practice mode) */}
+          {practiceExitOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+              <div
+                className="animate-backdrop-fade absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+                onClick={() => setPracticeExitOpen(false)}
+              />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="practice-exit-title"
+                className="animate-chat-pop relative w-full max-w-sm rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xl"
+              >
+                <button
+                  type="button"
+                  onClick={() => setPracticeExitOpen(false)}
+                  className="absolute right-4 top-4 grid h-8 w-8 cursor-pointer place-items-center rounded-full text-[var(--muted)] hover:bg-[var(--pill-bg)]"
+                  aria-label="Đóng"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300">
+                  <Save className="h-5 w-5" />
+                </span>
+
+                <h2 id="practice-exit-title" className="mt-3 text-lg font-black text-[var(--ink)]">
+                  Bạn có muốn lưu tiến trình?
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+                  Bạn đang làm dở{" "}
+                  <strong className="text-red-800 dark:text-amber-300">
+                    {answeredCount}/{qs.length} câu
+                  </strong>{" "}
+                  của <strong>{activeTest.title}</strong>. Chọn <strong>Lưu &amp; Thoát</strong> để lần sau tiếp tục, hoặc <strong>Không lưu &amp; Thoát</strong> để xóa các câu đã chọn.
+                </p>
+
+                <div className="mt-5 grid gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPracticeExitOpen(false);
+                      setActiveTest(null);
+                    }}
+                    className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-bold text-white transition hover:bg-emerald-700 active:scale-[0.98]"
+                  >
+                    <Save className="h-4 w-4" /> Lưu tiến trình &amp; Thoát
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetPractice(qs.map((q) => q.id));
+                      setPracticeExitOpen(false);
+                      setActiveTest(null);
+                    }}
+                    className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-sm font-bold text-rose-700 transition hover:bg-rose-100 active:scale-[0.98] dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+                  >
+                    Không lưu &amp; Thoát
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPracticeExitOpen(false)}
+                    className="h-9 cursor-pointer text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+                  >
+                    Ở lại làm tiếp
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       );
     }
