@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Flame,
   Layers,
   ListChecks,
   RotateCcw,
+  Save,
   Shuffle,
   Volume2,
   X,
@@ -88,9 +90,35 @@ function checkMeaningAnswer(
   return { matched: false };
 }
 
+interface SrsEntry {
+  wrongCount: number;
+  level: number;
+  dueAt: number;
+}
+
+const SRS_INTERVALS_MS = [
+  10 * 60 * 1000,       // level 0: 10 minutes
+  24 * 60 * 60 * 1000,  // level 1: 1 day
+  3 * 24 * 60 * 60 * 1000, // level 2: 3 days
+  7 * 24 * 60 * 60 * 1000, // level 3+: 7 days
+];
+
+interface SavedQuizProgress {
+  quizDir: "en-vi" | "vi-en";
+  quizQueue: string[];
+  quizIdx: number;
+  quizCorrect: number;
+  quizWrongIds: string[];
+  quizStreak: number;
+  requeuedIds: string[];
+}
+
 export default function FlashcardDeckPage() {
   const { deckId } = useParams<{ deckId: string }>();
+  const router = useRouter();
   const deck = SAMPLE_DECKS.find((d) => d.id === deckId) || SAMPLE_DECKS[0];
+  const quizSaveKey = `v10_quiz_save_${deck.id}`;
+  const srsKey = `v10_srs_${deck.id}`;
 
   const [mastered, setMastered] = useState<string[]>([]);
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
@@ -112,9 +140,114 @@ export default function FlashcardDeckPage() {
   const [quizWrongIds, setQuizWrongIds] = useState<string[]>([]);
   const [quizStreak, setQuizStreak] = useState(0);
   const [quizFinished, setQuizFinished] = useState(false);
+  const [requeuedIds, setRequeuedIds] = useState<string[]>([]);
+  const [savedQuiz, setSavedQuiz] = useState<SavedQuizProgress | null>(null);
+  const [srsMap, setSrsMap] = useState<Record<string, SrsEntry>>({});
+  const [exitPromptOpen, setExitPromptOpen] = useState(false);
   const [quizOptions, setQuizOptions] = useState<
     { id: string; label: string; isCorrect: boolean }[]
   >([]);
+
+  // Load saved quiz progress & SRS wrong-word history
+  useEffect(() => {
+    try {
+      const rawSave = window.localStorage.getItem(quizSaveKey);
+      if (rawSave) {
+        const parsed = JSON.parse(rawSave) as SavedQuizProgress;
+        if (Array.isArray(parsed.quizQueue) && parsed.quizQueue.length > 0 && parsed.quizIdx < parsed.quizQueue.length) {
+          setSavedQuiz(parsed);
+        } else {
+          setSavedQuiz(null);
+        }
+      } else {
+        setSavedQuiz(null);
+      }
+    } catch {
+      setSavedQuiz(null);
+    }
+
+    try {
+      const rawSrs = window.localStorage.getItem(srsKey);
+      if (rawSrs) {
+        setSrsMap(JSON.parse(rawSrs) as Record<string, SrsEntry>);
+      } else {
+        setSrsMap({});
+      }
+    } catch {
+      setSrsMap({});
+    }
+  }, [quizSaveKey, srsKey]);
+
+  const persistSrs = useCallback(
+    (next: Record<string, SrsEntry>) => {
+      setSrsMap(next);
+      try {
+        window.localStorage.setItem(srsKey, JSON.stringify(next));
+      } catch {}
+    },
+    [srsKey]
+  );
+
+  const dueSrsIds = useMemo(() => {
+    const now = Date.now();
+    return deck.cards
+      .filter((c) => {
+        const entry = srsMap[c.id];
+        return entry && entry.dueAt <= now;
+      })
+      .map((c) => c.id);
+  }, [deck.cards, srsMap]);
+
+  const hasUnsavedQuiz =
+    studyMode === "quiz" && !quizFinished && (quizIdx > 0 || quizPicked !== null);
+
+  // Warn browser close / reload when quiz is in progress
+  useEffect(() => {
+    if (!hasUnsavedQuiz) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [hasUnsavedQuiz]);
+
+  const saveQuizProgress = useCallback(() => {
+    try {
+      const payload: SavedQuizProgress = {
+        quizDir,
+        quizQueue,
+        quizIdx: quizPicked !== null ? Math.min(quizIdx + 1, quizQueue.length - 1) : quizIdx,
+        quizCorrect,
+        quizWrongIds,
+        quizStreak,
+        requeuedIds,
+      };
+      window.localStorage.setItem(quizSaveKey, JSON.stringify(payload));
+      setSavedQuiz(payload);
+    } catch {}
+  }, [quizDir, quizQueue, quizIdx, quizPicked, quizCorrect, quizWrongIds, quizStreak, requeuedIds, quizSaveKey]);
+
+  const clearSavedQuiz = useCallback(() => {
+    try {
+      window.localStorage.removeItem(quizSaveKey);
+    } catch {}
+    setSavedQuiz(null);
+  }, [quizSaveKey]);
+
+  const resumeSavedQuiz = useCallback(() => {
+    if (!savedQuiz) return;
+    setQuizDir(savedQuiz.quizDir);
+    setQuizQueue(savedQuiz.quizQueue);
+    setQuizIdx(savedQuiz.quizIdx);
+    setQuizCorrect(savedQuiz.quizCorrect);
+    setQuizWrongIds(savedQuiz.quizWrongIds);
+    setQuizStreak(savedQuiz.quizStreak);
+    setRequeuedIds(savedQuiz.requeuedIds || []);
+    setQuizPicked(null);
+    setQuizFinished(false);
+    setStudyMode("quiz");
+  }, [savedQuiz]);
 
   useEffect(() => {
     setMastered(getMasteredCards());
@@ -209,9 +342,11 @@ export default function FlashcardDeckPage() {
       setQuizCorrect(0);
       setQuizWrongIds([]);
       setQuizStreak(0);
+      setRequeuedIds([]);
       setQuizFinished(false);
+      clearSavedQuiz();
     },
-    [deck.cards]
+    [deck.cards, clearSavedQuiz]
   );
 
   const quizCurrentCard = useMemo(() => {
@@ -251,24 +386,66 @@ export default function FlashcardDeckPage() {
         setQuizCorrect((n) => n + 1);
         setQuizStreak((s) => s + 1);
         setMastered(toggleMasteredCard(quizCurrentCard.id, true));
+
+        // Update Spaced Repetition interval on correct answer
+        const prev = srsMap[quizCurrentCard.id];
+        if (prev) {
+          const nextLevel = Math.min(prev.level + 1, SRS_INTERVALS_MS.length - 1);
+          const nextMap = {
+            ...srsMap,
+            [quizCurrentCard.id]: {
+              wrongCount: prev.wrongCount,
+              level: nextLevel,
+              dueAt: Date.now() + SRS_INTERVALS_MS[nextLevel],
+            },
+          };
+          persistSrs(nextMap);
+        }
       } else {
         setQuizStreak(0);
         setQuizWrongIds((prev) =>
           prev.includes(quizCurrentCard.id) ? prev : [...prev, quizCurrentCard.id]
         );
+
+        // Save wrong word to Spaced Repetition log (review again in 10 mins)
+        const prev = srsMap[quizCurrentCard.id];
+        persistSrs({
+          ...srsMap,
+          [quizCurrentCard.id]: {
+            wrongCount: (prev?.wrongCount || 0) + 1,
+            level: 0,
+            dueAt: Date.now() + SRS_INTERVALS_MS[0],
+          },
+        });
+
+        // Automatically re-insert this wrong word 3 questions later in the current quiz
+        setQuizQueue((prevQueue) => {
+          const insertAt = Math.min(prevQueue.length, quizIdx + 4);
+          const alreadySoon = prevQueue
+            .slice(quizIdx + 1, insertAt + 1)
+            .includes(quizCurrentCard.id);
+          if (alreadySoon) return prevQueue;
+          const next = [...prevQueue];
+          next.splice(insertAt, 0, quizCurrentCard.id);
+          return next;
+        });
+        setRequeuedIds((prev) =>
+          prev.includes(quizCurrentCard.id) ? prev : [...prev, quizCurrentCard.id]
+        );
       }
     },
-    [quizPicked, quizCurrentCard]
+    [quizPicked, quizCurrentCard, quizIdx, srsMap, persistSrs]
   );
 
   const handleQuizNext = useCallback(() => {
     if (quizIdx + 1 >= quizQueue.length) {
       setQuizFinished(true);
+      clearSavedQuiz();
     } else {
       setQuizIdx((i) => i + 1);
       setQuizPicked(null);
     }
-  }, [quizIdx, quizQueue.length]);
+  }, [quizIdx, quizQueue.length, clearSavedQuiz]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -364,12 +541,19 @@ export default function FlashcardDeckPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       {/* Top breadcrumb & quick controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href="/flashcards"
-          className="inline-flex items-center gap-1 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+        <button
+          type="button"
+          onClick={() => {
+            if (hasUnsavedQuiz) {
+              setExitPromptOpen(true);
+            } else {
+              router.push("/flashcards");
+            }
+          }}
+          className="inline-flex cursor-pointer items-center gap-1 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
         >
           <ArrowLeft className="h-4 w-4" /> Danh sách chủ đề
-        </Link>
+        </button>
 
         <div className="flex items-center gap-2">
           <button
@@ -414,6 +598,56 @@ export default function FlashcardDeckPage() {
           />
         </div>
       </div>
+
+      {/* Saved Quiz Progress Banner */}
+      {savedQuiz && studyMode !== "quiz" && (
+        <div className="animate-card-rise flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs dark:border-amber-700/60 dark:bg-amber-950/40">
+          <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
+            <Save className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+            <span>
+              Bạn đang có vòng trắc nghiệm lưu dở (<strong>câu {savedQuiz.quizIdx + 1}/{savedQuiz.quizQueue.length}</strong>).
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={resumeSavedQuiz}
+              className="cursor-pointer rounded-full bg-amber-500 px-3.5 py-1.5 text-[11px] font-extrabold text-red-950 transition hover:bg-amber-400"
+            >
+              Tiếp tục ngay
+            </button>
+            <button
+              type="button"
+              onClick={clearSavedQuiz}
+              className="cursor-pointer rounded-full border border-amber-400 px-3 py-1.5 text-[11px] font-bold text-amber-900 hover:bg-amber-100 dark:text-amber-200 dark:hover:bg-amber-900/40"
+            >
+              Xóa
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Spaced Repetition Reminder Banner */}
+      {dueSrsIds.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-3 text-xs dark:border-rose-900/60 dark:bg-rose-950/35">
+          <div className="flex items-center gap-2 text-rose-900 dark:text-rose-200">
+            <Clock className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-300" />
+            <span>
+              <strong>Ôn tập ngắt quãng:</strong> Có <strong>{dueSrsIds.length} từ sai/đến hạn</strong> cần ôn lại để nhớ lâu!
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setStudyMode("quiz");
+              startQuiz(dueSrsIds);
+            }}
+            className="cursor-pointer rounded-full bg-rose-600 px-3.5 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-rose-700"
+          >
+            Ôn ngay {dueSrsIds.length} từ →
+          </button>
+        </div>
+      )}
 
       {/* Mode switcher: Flashcard 3D vs Vocab Quiz */}
       <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-sm">
@@ -523,9 +757,16 @@ export default function FlashcardDeckPage() {
               <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm sm:p-7">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="inline-block rounded-full bg-emerald-50 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                      {quizDir === "en-vi" ? "Chọn nghĩa đúng" : "Chọn từ tiếng Anh đúng"}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-block rounded-full bg-emerald-50 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        {quizDir === "en-vi" ? "Chọn nghĩa đúng" : "Chọn từ tiếng Anh đúng"}
+                      </span>
+                      {requeuedIds.includes(quizCurrentCard.id) && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 dark:bg-amber-950/70 dark:text-amber-300">
+                          <RotateCcw className="h-3 w-3" /> Ôn lại từ sai · Ngắt quãng
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-3 text-2xl font-black leading-snug text-[var(--ink)] sm:text-3xl">
                       {quizDir === "en-vi" ? quizCurrentCard.term : quizCurrentCard.meaning}
                     </p>
@@ -622,8 +863,8 @@ export default function FlashcardDeckPage() {
                   </div>
                 )}
               </div>
-              <p className="text-center text-[11px] text-[var(--muted)]">
-                Mẹo phím tắt: nhấn <strong>1–4</strong> để chọn đáp án · nhấn <strong>Enter / Space</strong> để sang câu tiếp.
+              <p className="text-center text-[11px] leading-relaxed text-[var(--muted)]">
+                Mẹo: nhấn <strong>1–4</strong> chọn đáp án · <strong>Enter / Space</strong> sang câu tiếp. Từ chọn sai sẽ <strong>tự động lặp lại sau 3 câu</strong> &amp; nhắc ôn ngắt quãng (10p → 1 ngày → 3 ngày → 7 ngày).
               </p>
             </>
           ) : null}
@@ -826,6 +1067,78 @@ export default function FlashcardDeckPage() {
             </div>
           </div>
         </>
+      )}
+
+      {/* Save Progress Exit Confirmation Modal */}
+      {exitPromptOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="animate-backdrop-fade absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+            onClick={() => setExitPromptOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="quiz-exit-title"
+            className="animate-chat-pop relative w-full max-w-sm rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setExitPromptOpen(false)}
+              className="absolute right-4 top-4 grid h-8 w-8 cursor-pointer place-items-center rounded-full text-[var(--muted)] hover:bg-[var(--pill-bg)]"
+              aria-label="Đóng"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300">
+              <Save className="h-5 w-5" />
+            </span>
+
+            <h2 id="quiz-exit-title" className="mt-3 text-lg font-black text-[var(--ink)]">
+              Bạn có muốn lưu tiến trình?
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+              Bạn đang làm dở câu{" "}
+              <strong className="text-red-800 dark:text-amber-300">
+                {quizIdx + 1}/{quizQueue.length}
+              </strong>{" "}
+              (đúng {quizCorrect}, sai {quizWrongIds.length}). Hãy chọn <strong>Lưu &amp; Thoát</strong> để lần sau tiếp tục bằng ôn tập ngắt quãng nhé!
+            </p>
+
+            <div className="mt-5 grid gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  saveQuizProgress();
+                  setExitPromptOpen(false);
+                  router.push("/flashcards");
+                }}
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-bold text-white transition hover:bg-emerald-700 active:scale-[0.98]"
+              >
+                <Save className="h-4 w-4" /> Lưu tiến trình &amp; Thoát
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearSavedQuiz();
+                  setExitPromptOpen(false);
+                  router.push("/flashcards");
+                }}
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-sm font-bold text-rose-700 transition hover:bg-rose-100 active:scale-[0.98] dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+              >
+                Không lưu &amp; Thoát
+              </button>
+              <button
+                type="button"
+                onClick={() => setExitPromptOpen(false)}
+                className="h-9 cursor-pointer text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+              >
+                Ở lại làm tiếp
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
