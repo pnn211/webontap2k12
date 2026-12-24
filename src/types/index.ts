@@ -10,6 +10,7 @@ export type MathCategory =
   | "bai_7";
 
 export type EnglishCategory =
+  | "multiple_choice"
   | "vocabulary"
   | "pronunciation"
   | "stress"
@@ -133,8 +134,9 @@ export const ENGLISH_SKILLS: {
   label: string;
   desc: string;
 }[] = [
-  { id: "vocabulary", label: "Từ vựng", desc: "Nghĩa của từ, collocation & ngữ cảnh." },
-  { id: "pronunciation", label: "Phát âm / Nhấn âm", desc: "Chọn từ có phần gạch chân phát âm khác." },
+  { id: "multiple_choice", label: "Bứt phá trắc nghiệm", desc: "Tổng hợp ngữ pháp, từ vựng, giới từ, giao tiếp." },
+  { id: "pronunciation", label: "Phát âm", desc: "Chọn từ có phần gạch chân phát âm khác." },
   { id: "stress", label: "Trọng âm", desc: "Chọn từ có vị trí trọng âm khác." },
+  { id: "vocabulary", label: "Từ vựng", desc: "Nghĩa của từ, collocation & ngữ cảnh." },
   { id: "grammar", label: "Ngữ pháp", desc: "Thì, câu điều kiện, mệnh đề quan hệ, câu bị động." },
 ];

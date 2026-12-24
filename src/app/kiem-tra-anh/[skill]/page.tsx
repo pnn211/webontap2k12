@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { SAMPLE_QUESTIONS } from "@/data/sampleData";
 import { PRONUNCIATION_TESTS, type SkillTestSet } from "@/data/engPronunciation";
 import { STRESS_TESTS } from "@/data/engStress";
+import { MCQ_TESTS } from "@/data/engMcq";
 import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt } from "@/types";
 import { MathText } from "@/components/MathText";
 import {
@@ -55,6 +56,7 @@ export default function KiemTraAnhSkillPage() {
   const skillInfo = ENGLISH_SKILLS.find((s) => s.id === skillId) || ENGLISH_SKILLS[0];
 
   const skillTests: SkillTestSet[] = useMemo(() => {
+    if (skillInfo.id === "multiple_choice") return MCQ_TESTS;
     if (skillInfo.id === "pronunciation") return PRONUNCIATION_TESTS;
     if (skillInfo.id === "stress") return STRESS_TESTS;
     return [];
@@ -189,14 +191,14 @@ export default function KiemTraAnhSkillPage() {
 
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
           <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-            60 câu · Chia làm 3 Test (mỗi Test 20 câu)
+            {skillTests.length} đề ngắn · ~{skillTests[0]?.questions.length} câu/đề
           </span>
           <h1 className="mt-2 text-2xl font-black sm:text-3xl">
             Chuyên đề: {skillInfo.label}
           </h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Chọn 1 trong 2 chế độ: <strong>Luyện tập</strong> (không tính giờ, được hỏi AI, lưu riêng kết quả luyện tập) hoặc{" "}
-            <strong>Thực chiến 30p</strong> (không hỏi AI, tự động lưu điểm vào mục <strong>Tiến độ &amp; Điểm số</strong>).
+            Chọn từng đề nhỏ để làm nhẹ nhàng theo 2 chế độ: <strong>Luyện tập</strong> (không tính giờ, được hỏi AI, lưu riêng kết quả luyện tập) hoặc{" "}
+            <strong>Thực chiến 30p</strong> (ẩn AI, tự động lưu điểm vào mục <strong>Tiến độ &amp; Điểm số</strong>).
           </p>
         </div>
 
@@ -385,7 +387,7 @@ export default function KiemTraAnhSkillPage() {
                     </div>
                   </div>
 
-                  <p className="text-sm font-bold leading-relaxed sm:text-[15px]">
+                  <p className="whitespace-pre-line text-sm font-bold leading-relaxed sm:text-[15px]">
                     {q.prompt}
                   </p>
 
@@ -543,7 +545,7 @@ export default function KiemTraAnhSkillPage() {
                 <p className="mb-2 text-xs font-bold text-[var(--muted)]">
                   Câu {idx + 1} · {skillInfo.label}
                 </p>
-                <p className="text-sm font-bold leading-relaxed sm:text-[15px]">
+                <p className="whitespace-pre-line text-sm font-bold leading-relaxed sm:text-[15px]">
                   {q.prompt}
                 </p>
 
