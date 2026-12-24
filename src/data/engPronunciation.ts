@@ -2,11 +2,13 @@ import type { QuestionItem } from "@/types";
 
 export interface SkillTestSet {
   id: string;
-  skill: "pronunciation" | "stress" | "multiple_choice" | "signs";
+  skill: "pronunciation" | "stress" | "multiple_choice" | "signs" | "reading";
   label: string;
   title: string;
   description: string;
   durationMinutes: number;
+  passageTitle?: string;
+  passage?: string;
   questions: QuestionItem[];
 }
 

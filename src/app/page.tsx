@@ -63,6 +63,7 @@ export default function HomePage() {
       { title: "Phát âm Tiếng Anh", meta: "Chuyên đề luyện thi", href: "/kiem-tra-anh/pronunciation" },
       { title: "Trọng âm Tiếng Anh", meta: "Chuyên đề luyện thi", href: "/kiem-tra-anh/stress" },
       { title: "Biển báo & Thông báo", meta: "60 câu kèm hình thật", href: "/kiem-tra-anh/signs" },
+      { title: "Reading (Đọc hiểu)", meta: "10 bài đọc · 60 câu", href: "/kiem-tra-anh/reading" },
       ...SAMPLE_DECKS.map((d) => ({
         title: `Flashcard: ${d.title}`,
         meta: `${d.cards.length} từ vựng`,
@@ -97,8 +98,8 @@ export default function HomePage() {
     {
       href: "/tieng-anh",
       title: "Tiếng Anh",
-      meta: `${SAMPLE_DECKS.length} chủ đề · 19 đề`,
-      desc: "Trắc nghiệm, Phát âm, Biển báo",
+      meta: `${SAMPLE_DECKS.length} chủ đề · 29 đề`,
+      desc: "Trắc nghiệm, Phát âm, Biển báo, Reading",
       icon: BookOpenCheck,
       surface: "bg-emerald-50/70 border-emerald-100 dark:bg-emerald-950/30 dark:border-emerald-900/50",
       iconBg: "bg-emerald-100/90 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200",
@@ -153,8 +154,8 @@ export default function HomePage() {
     {
       href: "/tieng-anh",
       title: "Tiếng Anh toàn diện",
-      desc: "Gộp Flashcard từ vựng theo chủ đề và chuyên đề Trắc nghiệm, Phát âm, Trọng âm, Biển báo.",
-      meta: `${SAMPLE_DECKS.length} chủ đề · 19 đề luyện`,
+      desc: "Gộp Flashcard từ vựng theo chủ đề và chuyên đề Trắc nghiệm, Phát âm, Trọng âm, Biển báo, Reading.",
+      meta: `${SAMPLE_DECKS.length} chủ đề · 29 đề luyện`,
       icon: BookOpenCheck,
       accent: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
     },

@@ -20,6 +20,7 @@ import { PRONUNCIATION_TESTS, type SkillTestSet } from "@/data/engPronunciation"
 import { STRESS_TESTS } from "@/data/engStress";
 import { MCQ_TESTS } from "@/data/engMcq";
 import { SIGN_TESTS } from "@/data/engSigns";
+import { READING_TESTS } from "@/data/engReading";
 import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt } from "@/types";
 import { MathText } from "@/components/MathText";
 import { SignCard } from "@/components/SignCard";
@@ -64,6 +65,7 @@ export default function KiemTraAnhSkillPage() {
     if (skillInfo.id === "pronunciation") return PRONUNCIATION_TESTS;
     if (skillInfo.id === "stress") return STRESS_TESTS;
     if (skillInfo.id === "signs") return SIGN_TESTS;
+    if (skillInfo.id === "reading") return READING_TESTS;
     return [];
   }, [skillInfo.id]);
 
@@ -426,6 +428,22 @@ export default function KiemTraAnhSkillPage() {
             </div>
           </div>
 
+          {activeTest.passage && (
+            <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
+              <span className="inline-block rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                Bài đọc · Reading Passage
+              </span>
+              {activeTest.passageTitle && (
+                <h2 className="mt-2 text-lg font-black text-[var(--ink)] sm:text-xl">
+                  {activeTest.passageTitle}
+                </h2>
+              )}
+              <div className="mt-3 space-y-3 whitespace-pre-line text-sm leading-7 text-[var(--ink)]/95 sm:text-[15px]">
+                {activeTest.passage}
+              </div>
+            </section>
+          )}
+
           <div className="space-y-4">
             {qs.map((q, idx) => {
               const picked = practiceAnswers[q.id];
@@ -475,10 +493,16 @@ export default function KiemTraAnhSkillPage() {
                           const signPart = q.signText
                             ? `\n[Nội dung biển báo / thông báo]:\n${q.signText}`
                             : "";
+                          const passagePart = activeTest.passage
+                            ? `\n[Đoạn văn đọc hiểu]:\n${activeTest.passageTitle ? activeTest.passageTitle + "\n" : ""}${activeTest.passage}`
+                            : "";
+                          const optionsText = (q.options || [])
+                            .map((opt, oi) => `${String.fromCharCode(65 + oi)}. ${fmt(opt)}`)
+                            .join("\n");
                           window.dispatchEvent(
                             new CustomEvent("ask-ai", {
                               detail: {
-                                prompt: `Giải thích chi tiết câu Tiếng Anh (${skillInfo.label}) sau:\n${q.prompt}${signPart}${note}\nA. ${fmt(q.options?.[0])}\nB. ${fmt(q.options?.[1])}\nC. ${fmt(q.options?.[2])}\nD. ${fmt(q.options?.[3])}`,
+                                prompt: `Giải thích chi tiết câu Tiếng Anh (${skillInfo.label}) sau:\n${q.prompt}${signPart}${passagePart}${note}\n${optionsText}`,
                               },
                             })
                           );
@@ -636,6 +660,22 @@ export default function KiemTraAnhSkillPage() {
               </Link>
             </div>
           </div>
+        )}
+
+        {activeTest.passage && (
+          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
+            <span className="inline-block rounded-full bg-indigo-50 px-3 py-0.5 text-xs font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+              Bài đọc · Reading Passage
+            </span>
+            {activeTest.passageTitle && (
+              <h2 className="mt-2 text-lg font-black text-[var(--ink)] sm:text-xl">
+                {activeTest.passageTitle}
+              </h2>
+            )}
+            <div className="mt-3 space-y-3 whitespace-pre-line text-sm leading-7 text-[var(--ink)]/95 sm:text-[15px]">
+              {activeTest.passage}
+            </div>
+          </section>
         )}
 
         <div className="space-y-4">

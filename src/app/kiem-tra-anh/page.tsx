@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookA,
+  BookOpenText,
   Headphones,
   ListChecks,
   Signpost,
@@ -16,6 +17,7 @@ import { PRONUNCIATION_TESTS } from "@/data/engPronunciation";
 import { STRESS_TESTS } from "@/data/engStress";
 import { MCQ_TESTS } from "@/data/engMcq";
 import { SIGN_TESTS } from "@/data/engSigns";
+import { READING_TESTS } from "@/data/engReading";
 import { ENGLISH_SKILLS, type EnglishCategory } from "@/types";
 import { PROGRESS_SYNC_EVENT, getAttempts, getEnglishProgress } from "@/lib/storage";
 
@@ -42,6 +44,11 @@ const SKILL_META: Record<
     color: "from-teal-600 to-cyan-700",
     badge: "SIGNS & NOTICES",
     icon: Signpost,
+  },
+  reading: {
+    color: "from-indigo-600 to-blue-700",
+    badge: "READING",
+    icon: BookOpenText,
   },
   vocabulary: {
     color: "from-emerald-600 to-teal-700",
@@ -96,6 +103,8 @@ export default function KiemTraAnhIndexPage() {
               ? STRESS_TESTS
               : sk.id === "signs"
               ? SIGN_TESTS
+              : sk.id === "reading"
+              ? READING_TESTS
               : [];
           const isTestSkill = tests.length > 0;
           const perTest = isTestSkill ? tests[0].questions.length : 0;
