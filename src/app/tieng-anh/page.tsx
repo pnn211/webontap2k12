@@ -98,10 +98,10 @@ export default function TiengAnhPage() {
           <button
             type="button"
             onClick={() => setTab("flashcard")}
-            className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 p-5 text-left transition ${
+            className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 p-5 text-left transition-all duration-300 ease-out active:scale-[0.985] ${
               tab === "flashcard"
                 ? "border-emerald-600 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-lg"
-                : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-emerald-400 hover:shadow-sm"
+                : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-sm"
             }`}
           >
             <div className="flex items-start gap-3.5">
@@ -139,10 +139,10 @@ export default function TiengAnhPage() {
           <button
             type="button"
             onClick={() => setTab("chuyen-de")}
-            className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 p-5 text-left transition ${
+            className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 p-5 text-left transition-all duration-300 ease-out active:scale-[0.985] ${
               tab === "chuyen-de"
                 ? "border-red-800 bg-gradient-to-br from-red-700 to-rose-800 text-white shadow-lg"
-                : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-red-400 hover:shadow-sm"
+                : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:-translate-y-0.5 hover:border-red-400 hover:shadow-sm"
             }`}
           >
             <div className="flex items-start gap-3.5">
@@ -180,8 +180,8 @@ export default function TiengAnhPage() {
       </div>
 
       {tab === "flashcard" ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SAMPLE_DECKS.map((deck) => {
+        <div key="flashcard" className="animate-panel-switch grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {SAMPLE_DECKS.map((deck, idx) => {
             const done = deck.cards.filter((c) => mastered.includes(c.id)).length;
             const pct = deck.cards.length ? Math.round((done / deck.cards.length) * 100) : 0;
 
@@ -189,7 +189,8 @@ export default function TiengAnhPage() {
               <Link
                 key={deck.id}
                 href={`/flashcards/${deck.id}`}
-                className="group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                style={{ animationDelay: `${idx * 55}ms` }}
+                className="animate-card-rise group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.985]"
               >
                 <div className={`bg-gradient-to-br ${deck.color} p-5 text-white`}>
                   <div className="flex items-center justify-between">
@@ -218,7 +219,7 @@ export default function TiengAnhPage() {
                   </div>
 
                   <div className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-red-800 group-hover:underline dark:text-amber-300">
-                    Bắt đầu học <ArrowRight className="h-4 w-4" />
+                    Bắt đầu học <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </div>
                 </div>
               </Link>
@@ -226,8 +227,8 @@ export default function TiengAnhPage() {
           })}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
-          {ENGLISH_SKILLS.map((sk) => {
+        <div key="chuyen-de" className="animate-panel-switch grid gap-5 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
+          {ENGLISH_SKILLS.map((sk, idx) => {
             const tests =
               sk.id === "multiple_choice"
                 ? MCQ_TESTS
@@ -268,7 +269,8 @@ export default function TiengAnhPage() {
               <Link
                 key={sk.id}
                 href={`/kiem-tra-anh/${sk.id}`}
-                className="group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                style={{ animationDelay: `${idx * 60}ms` }}
+                className="animate-card-rise group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.985]"
               >
                 <div className={`bg-gradient-to-br ${meta.color} p-5 text-white`}>
                   <div className="flex items-center justify-between gap-2">
@@ -314,7 +316,7 @@ export default function TiengAnhPage() {
 
                   <div className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-red-800 group-hover:underline dark:text-amber-300">
                     {isTestSkill ? `Xem ${tests.length} đề` : "Mở chuyên đề"}{" "}
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </div>
                 </div>
               </Link>

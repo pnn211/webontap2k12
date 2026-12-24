@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
 import { FloatingChat } from "@/components/FloatingChat";
+import { TopProgressBar } from "@/components/TopProgressBar";
 import { SITE_CONFIG } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ export default function RootLayout({
       <body className="min-h-screen overflow-x-hidden antialiased">
         <ThemeProvider>
           <AuthProvider>
+            <TopProgressBar />
             <Navbar />
             <div className="app-shell-main flex min-h-screen flex-col">
               <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-20 pt-5 sm:px-6">
