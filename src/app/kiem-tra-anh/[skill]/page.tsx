@@ -84,6 +84,7 @@ export default function KiemTraAnhSkillPage() {
   const [examAnswers, setExamAnswers] = useState<Record<string, number>>({});
   const [remainingSec, setRemainingSec] = useState(30 * 60);
   const [submitted, setSubmitted] = useState(false);
+  const [practiceSubmitted, setPracticeSubmitted] = useState(false);
   const [examResult, setExamResult] = useState<ExamAttempt | null>(null);
 
   // Resume / Restart prompt modal state (practice mode only)
@@ -192,12 +193,13 @@ export default function KiemTraAnhSkillPage() {
     setExamAnswers({});
     setRemainingSec(test.durationMinutes * 60);
     setSubmitted(false);
+    setPracticeSubmitted(false);
     setExamResult(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function pickPractice(qId: string, optionIdx: number) {
-    if (practiceAnswers[qId] !== undefined) return;
+    if (practiceSubmitted) return;
     const next = saveEnglishAnswer(qId, optionIdx);
     setPracticeAnswers(next);
   }
@@ -205,6 +207,7 @@ export default function KiemTraAnhSkillPage() {
   function resetPractice(qIds: string[]) {
     const next = clearEnglishSkillProgress(qIds);
     setPracticeAnswers(next);
+    setPracticeSubmitted(false);
   }
 
   // Fallback for Vocabulary / Grammar (existing simple quiz)
@@ -388,7 +391,6 @@ export default function KiemTraAnhSkillPage() {
     if (mode === "practice") {
       const answeredCount = qs.filter((q) => practiceAnswers[q.id] !== undefined).length;
       const correctCount = qs.filter((q) => practiceAnswers[q.id] === q.correctIndex).length;
-      const wrongCount = answeredCount - correctCount;
 
       return (
         <div className={`mx-auto space-y-5 ${activeTest.passage ? "max-w-[1440px]" : "max-w-4xl"}`}>
@@ -411,23 +413,60 @@ export default function KiemTraAnhSkillPage() {
           </div>
 
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                   <BookOpen className="h-3.5 w-3.5" /> Chế độ Luyện tập · Không tính giờ · Được hỏi AI
                 </span>
                 <h1 className="mt-2 text-xl font-black sm:text-2xl">{activeTest.title}</h1>
                 <p className="mt-0.5 text-xs text-[var(--muted)]">
-                  Kết quả luyện tập được lưu riêng để ôn tập (không cộng vào bảng Điểm số thực chiến).
+                  Chọn đáp án (có thể đổi trước khi nộp). Làm xong bấm <strong>Nộp bài</strong> để xem số câu đúng và lời giải chi tiết.
                 </p>
               </div>
-              <div className="flex items-center gap-3 text-sm font-bold">
-                <span className="text-[var(--muted)]">Đã làm: {answeredCount}/{qs.length}</span>
-                <span className="text-emerald-600">Đúng: {correctCount}</span>
-                <span className="text-rose-600">Sai: {wrongCount}</span>
+              <div className="flex flex-wrap items-center gap-3 text-sm font-bold">
+                <span className="text-[var(--muted)]">Đã chọn: {answeredCount}/{qs.length}</span>
+                {practiceSubmitted ? (
+                  <>
+                    <span className="text-emerald-600">Đúng: {correctCount}</span>
+                    <span className="text-rose-600">Sai: {qs.length - correctCount}</span>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPracticeSubmitted(true);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="h-9 cursor-pointer rounded-full bg-red-800 px-5 text-xs font-bold text-white transition hover:bg-red-900 active:scale-95"
+                  >
+                    Nộp bài
+                  </button>
+                )}
               </div>
             </div>
           </div>
+
+          {practiceSubmitted && (
+            <div className="animate-card-rise rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-6 text-center dark:bg-emerald-950/40">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                Kết quả luyện tập (không cộng vào bảng Điểm số thực chiến)
+              </p>
+              <p className="mt-2 text-4xl font-black text-emerald-800 dark:text-emerald-200">
+                {qs.length ? ((correctCount / qs.length) * 10).toFixed(2) : "0"} / 10 điểm
+              </p>
+              <p className="mt-1 text-sm font-semibold text-emerald-900/80 dark:text-emerald-200/80">
+                Đúng {correctCount}/{qs.length} câu · Sai {qs.length - correctCount} câu
+                {qs.length - answeredCount > 0 ? ` (chưa chọn ${qs.length - answeredCount} câu)` : ""}
+              </p>
+              <button
+                type="button"
+                onClick={() => resetPractice(qs.map((q) => q.id))}
+                className="mt-4 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-emerald-600 px-5 text-xs font-bold text-white transition hover:bg-emerald-700 active:scale-95"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Làm lại phần luyện tập
+              </button>
+            </div>
+          )}
 
           <div
             className={
@@ -468,7 +507,7 @@ export default function KiemTraAnhSkillPage() {
                       Câu {idx + 1} · {skillInfo.label}
                     </span>
                     <div className="flex items-center gap-2">
-                      {answered && (
+                      {practiceSubmitted && (
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                             isCorrect
@@ -535,16 +574,16 @@ export default function KiemTraAnhSkillPage() {
 
                       let cls =
                         "border-[var(--line)] bg-[var(--bg)] hover:border-blue-400";
-                      let anim = "";
-                      if (answered) {
+                      if (!practiceSubmitted && chosen) {
+                        cls =
+                          "border-blue-600 bg-blue-50 text-blue-900 dark:border-blue-400 dark:bg-blue-950/50 dark:text-blue-200";
+                      } else if (practiceSubmitted) {
                         if (correctOpt) {
                           cls =
                             "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200";
-                          if (chosen) anim = "animate-answer-pop";
                         } else if (chosen) {
                           cls =
                             "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200";
-                          anim = "animate-answer-shake";
                         } else {
                           cls = "border-[var(--line)] bg-[var(--bg)] opacity-60";
                         }
@@ -554,18 +593,18 @@ export default function KiemTraAnhSkillPage() {
                         <button
                           key={oi}
                           type="button"
-                          disabled={answered}
+                          disabled={practiceSubmitted}
                           onClick={() => pickPractice(q.id, oi)}
-                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition disabled:cursor-default ${cls} ${anim}`}
+                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition disabled:cursor-default ${cls}`}
                         >
                           <span className="flex items-center gap-2">
                             <span className="font-extrabold">{letter}.</span>
                             <span>{renderUnderlined(opt)}</span>
                           </span>
-                          {answered && correctOpt && (
+                          {practiceSubmitted && correctOpt && (
                             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                           )}
-                          {answered && chosen && !correctOpt && (
+                          {practiceSubmitted && chosen && !correctOpt && (
                             <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
                           )}
                         </button>
@@ -573,7 +612,7 @@ export default function KiemTraAnhSkillPage() {
                     })}
                   </div>
 
-                  {answered && (
+                  {practiceSubmitted && (
                     <div
                       className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
                         isCorrect
@@ -588,6 +627,21 @@ export default function KiemTraAnhSkillPage() {
                 </article>
               );
             })}
+
+            {!practiceSubmitted && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPracticeSubmitted(true);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="h-12 cursor-pointer rounded-full bg-red-800 px-8 text-sm font-extrabold text-white shadow-lg transition hover:bg-red-900 active:scale-95"
+                >
+                  Nộp bài &amp; xem đáp án ({answeredCount}/{qs.length} câu)
+                </button>
+              </div>
+            )}
             </div>
           </div>
         </div>
