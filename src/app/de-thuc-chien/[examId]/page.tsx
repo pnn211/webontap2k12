@@ -121,28 +121,65 @@ export default function ExamRoomPage() {
             <p className="mt-1 text-sm text-[var(--muted)]">{exam.description}</p>
           </div>
 
-          {submitted && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-5 dark:border-emerald-700/60 dark:bg-emerald-950/40">
-              <div>
-                <p className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-300">
-                  Đã nộp bài & lưu điểm
-                </p>
-                <p className="text-3xl font-black text-emerald-900 dark:text-emerald-100">
-                  {finalScore} / 10 điểm
-                </p>
-                <p className="text-sm text-emerald-800/80 dark:text-emerald-200/80">
-                  Đúng {correctCount}/{questions.length} câu · Thời gian: {Math.floor((totalSec - secondsLeft) / 60)}p {(totalSec - secondsLeft) % 60}s
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={resetExam}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white"
+          {submitted && (() => {
+            const isLowScore = Number(finalScore) < 5;
+            return (
+              <div
+                role={isLowScore ? "alert" : undefined}
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 p-5 ${
+                  isLowScore
+                    ? "border-rose-500 bg-rose-50 dark:border-rose-700/70 dark:bg-rose-950/40"
+                    : "border-emerald-300 bg-emerald-50 dark:border-emerald-700/60 dark:bg-emerald-950/40"
+                }`}
               >
-                <RotateCcw className="h-4 w-4" /> Làm lại đề
-              </button>
-            </div>
-          )}
+                <div>
+                  <p
+                    className={`text-xs font-extrabold uppercase ${
+                      isLowScore
+                        ? "text-rose-700 dark:text-rose-300"
+                        : "text-emerald-700 dark:text-emerald-300"
+                    }`}
+                  >
+                    {isLowScore
+                      ? "Cảnh báo: Điểm dưới 5 — cần ôn tập thêm!"
+                      : "Đã nộp bài & lưu điểm"}
+                  </p>
+                  <p
+                    className={`text-3xl font-black ${
+                      isLowScore
+                        ? "text-rose-700 dark:text-rose-100"
+                        : "text-emerald-900 dark:text-emerald-100"
+                    }`}
+                  >
+                    {finalScore} / 10 điểm
+                  </p>
+                  <p
+                    className={`text-sm ${
+                      isLowScore
+                        ? "text-rose-900/85 dark:text-rose-200/85"
+                        : "text-emerald-800/80 dark:text-emerald-200/80"
+                    }`}
+                  >
+                    Đúng {correctCount}/{questions.length} câu · Thời gian: {Math.floor((totalSec - secondsLeft) / 60)}p {(totalSec - secondsLeft) % 60}s
+                  </p>
+                  {isLowScore && (
+                    <p className="mt-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                      Hãy xem lại lời giải các câu sai bên dưới và ôn tập thêm trước khi thi lại nhé!
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={resetExam}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold text-white ${
+                    isLowScore ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"
+                  }`}
+                >
+                  <RotateCcw className="h-4 w-4" /> Làm lại đề
+                </button>
+              </div>
+            );
+          })()}
 
           {questions.map((q, i) => {
             const chosen = answers[q.id];

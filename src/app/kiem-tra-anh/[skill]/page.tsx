@@ -446,27 +446,67 @@ export default function KiemTraAnhSkillPage() {
             </div>
           </div>
 
-          {practiceSubmitted && (
-            <div className="animate-card-rise rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-6 text-center dark:bg-emerald-950/40">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                Kết quả luyện tập (không cộng vào bảng Điểm số thực chiến)
-              </p>
-              <p className="mt-2 text-4xl font-black text-emerald-800 dark:text-emerald-200">
-                {qs.length ? ((correctCount / qs.length) * 10).toFixed(2) : "0"} / 10 điểm
-              </p>
-              <p className="mt-1 text-sm font-semibold text-emerald-900/80 dark:text-emerald-200/80">
-                Đúng {correctCount}/{qs.length} câu · Sai {qs.length - correctCount} câu
-                {qs.length - answeredCount > 0 ? ` (chưa chọn ${qs.length - answeredCount} câu)` : ""}
-              </p>
-              <button
-                type="button"
-                onClick={() => resetPractice(qs.map((q) => q.id))}
-                className="mt-4 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-emerald-600 px-5 text-xs font-bold text-white transition hover:bg-emerald-700 active:scale-95"
+          {practiceSubmitted && (() => {
+            const pScore = qs.length ? (correctCount / qs.length) * 10 : 0;
+            const isLow = pScore < 5;
+            return (
+              <div
+                role={isLow ? "alert" : undefined}
+                className={`animate-card-rise rounded-2xl border-2 p-6 text-center ${
+                  isLow
+                    ? "border-rose-500 bg-rose-50 dark:bg-rose-950/40"
+                    : "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
+                }`}
               >
-                <RotateCcw className="h-3.5 w-3.5" /> Làm lại phần luyện tập
-              </button>
-            </div>
-          )}
+                <p
+                  className={`text-xs font-extrabold uppercase tracking-wider ${
+                    isLow
+                      ? "text-rose-700 dark:text-rose-300"
+                      : "text-emerald-700 dark:text-emerald-300"
+                  }`}
+                >
+                  {isLow
+                    ? "Cảnh báo: Điểm dưới 5 — cần ôn tập thêm!"
+                    : "Kết quả luyện tập (không cộng vào bảng Điểm số thực chiến)"}
+                </p>
+                <p
+                  className={`mt-2 text-4xl font-black ${
+                    isLow
+                      ? "text-rose-700 dark:text-rose-200"
+                      : "text-emerald-800 dark:text-emerald-200"
+                  }`}
+                >
+                  {pScore.toFixed(2)} / 10 điểm
+                </p>
+                <p
+                  className={`mt-1 text-sm font-semibold ${
+                    isLow
+                      ? "text-rose-900/80 dark:text-rose-200/85"
+                      : "text-emerald-900/80 dark:text-emerald-200/80"
+                  }`}
+                >
+                  Đúng {correctCount}/{qs.length} câu · Sai {qs.length - correctCount} câu
+                  {qs.length - answeredCount > 0 ? ` (chưa chọn ${qs.length - answeredCount} câu)` : ""}
+                </p>
+                {isLow && (
+                  <p className="mt-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                    Hãy xem kỹ lời giải chi tiết từng câu bên dưới, hỏi Gia sư AI nếu chưa rõ rồi làm lại nhé!
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => resetPractice(qs.map((q) => q.id))}
+                  className={`mt-4 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-5 text-xs font-bold text-white transition active:scale-95 ${
+                    isLow
+                      ? "bg-rose-600 hover:bg-rose-700"
+                      : "bg-emerald-600 hover:bg-emerald-700"
+                  }`}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> Làm lại phần luyện tập
+                </button>
+              </div>
+            );
+          })()}
 
           <div
             className={
@@ -695,35 +735,74 @@ export default function KiemTraAnhSkillPage() {
           </div>
         </div>
 
-        {submitted && examResult && (
-          <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-6 text-center dark:bg-emerald-950/40">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-              Đã lưu vào Tiến độ &amp; Điểm số!
-            </p>
-            <p className="mt-2 text-4xl font-black text-emerald-800 dark:text-emerald-200">
-              {examResult.score} / 10 điểm
-            </p>
-            <p className="mt-1 text-sm font-semibold text-emerald-900/80 dark:text-emerald-200/80">
-              Đúng {examResult.correctCount}/{examResult.totalCount} câu · Thời gian:{" "}
-              {formatClock(examResult.durationSeconds)}
-            </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => startTest(activeTest, "exam")}
-                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-emerald-600 bg-white px-5 text-xs font-bold text-emerald-800 dark:bg-transparent dark:text-emerald-200"
+        {submitted && examResult && (() => {
+          const isLow = examResult.score < 5;
+          return (
+            <div
+              role={isLow ? "alert" : undefined}
+              className={`rounded-2xl border-2 p-6 text-center ${
+                isLow
+                  ? "border-rose-500 bg-rose-50 dark:bg-rose-950/40"
+                  : "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
+              }`}
+            >
+              <p
+                className={`text-xs font-extrabold uppercase tracking-wider ${
+                  isLow
+                    ? "text-rose-700 dark:text-rose-300"
+                    : "text-emerald-700 dark:text-emerald-300"
+                }`}
               >
-                <RotateCcw className="h-3.5 w-3.5" /> Thi lại đề này
-              </button>
-              <Link
-                href="/tien-do"
-                className="inline-flex h-10 items-center rounded-full bg-red-800 px-5 text-xs font-bold text-white hover:bg-red-900"
+                {isLow
+                  ? "Cảnh báo: Điểm dưới 5 — cần ôn tập thêm!"
+                  : "Đã lưu vào Tiến độ & Điểm số!"}
+              </p>
+              <p
+                className={`mt-2 text-4xl font-black ${
+                  isLow
+                    ? "text-rose-700 dark:text-rose-200"
+                    : "text-emerald-800 dark:text-emerald-200"
+                }`}
               >
-                Xem bảng Điểm số →
-              </Link>
+                {examResult.score} / 10 điểm
+              </p>
+              <p
+                className={`mt-1 text-sm font-semibold ${
+                  isLow
+                    ? "text-rose-900/80 dark:text-rose-200/85"
+                    : "text-emerald-900/80 dark:text-emerald-200/80"
+                }`}
+              >
+                Đúng {examResult.correctCount}/{examResult.totalCount} câu · Thời gian:{" "}
+                {formatClock(examResult.durationSeconds)}
+              </p>
+              {isLow && (
+                <p className="mt-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                  Điểm đã được lưu. Hãy xem kỹ lời giải từng câu bên dưới và ôn tập thêm để cải thiện nhé!
+                </p>
+              )}
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => startTest(activeTest, "exam")}
+                  className={`inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border bg-white px-5 text-xs font-bold dark:bg-transparent ${
+                    isLow
+                      ? "border-rose-600 text-rose-700 dark:text-rose-200"
+                      : "border-emerald-600 text-emerald-800 dark:text-emerald-200"
+                  }`}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> Thi lại đề này
+                </button>
+                <Link
+                  href="/tien-do"
+                  className="inline-flex h-10 items-center rounded-full bg-red-800 px-5 text-xs font-bold text-white hover:bg-red-900"
+                >
+                  Xem bảng Điểm số →
+                </Link>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         <div
           className={
