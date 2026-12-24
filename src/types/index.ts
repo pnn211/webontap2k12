@@ -15,6 +15,7 @@ export type EnglishCategory =
   | "stress"
   | "signs"
   | "reading"
+  | "cloze"
   | "vocabulary"
   | "grammar";
 
@@ -144,4 +145,5 @@ export const ENGLISH_SKILLS: {
   { id: "stress", label: "Trọng âm", desc: "Chọn từ có vị trí trọng âm khác." },
   { id: "signs", label: "Biển báo & Thông báo", desc: "Đọc hiểu biển báo, nhãn mác, email và thông báo ngắn." },
   { id: "reading", label: "Reading (Đọc hiểu)", desc: "10 bài đọc hiểu gồm câu hỏi True/False và trắc nghiệm." },
+  { id: "cloze", label: "Đục lỗ (Cloze Test)", desc: "5 đề điền từ vào đoạn văn (mỗi đề 2 bài · 12 câu)." },
 ];

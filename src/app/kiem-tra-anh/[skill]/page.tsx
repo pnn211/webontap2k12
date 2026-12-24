@@ -21,6 +21,7 @@ import { STRESS_TESTS } from "@/data/engStress";
 import { MCQ_TESTS } from "@/data/engMcq";
 import { SIGN_TESTS } from "@/data/engSigns";
 import { READING_TESTS } from "@/data/engReading";
+import { CLOZE_TESTS } from "@/data/engCloze";
 import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt } from "@/types";
 import { MathText } from "@/components/MathText";
 import { SignCard } from "@/components/SignCard";
@@ -67,6 +68,7 @@ export default function KiemTraAnhSkillPage() {
     if (skillInfo.id === "stress") return STRESS_TESTS;
     if (skillInfo.id === "signs") return SIGN_TESTS;
     if (skillInfo.id === "reading") return READING_TESTS;
+    if (skillInfo.id === "cloze") return CLOZE_TESTS;
     return [];
   }, [skillInfo.id]);
 

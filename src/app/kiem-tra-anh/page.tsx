@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookA,
   BookOpenText,
+  FilePenLine,
   Headphones,
   ListChecks,
   Signpost,
@@ -18,6 +19,7 @@ import { STRESS_TESTS } from "@/data/engStress";
 import { MCQ_TESTS } from "@/data/engMcq";
 import { SIGN_TESTS } from "@/data/engSigns";
 import { READING_TESTS } from "@/data/engReading";
+import { CLOZE_TESTS } from "@/data/engCloze";
 import { ENGLISH_SKILLS, type EnglishCategory } from "@/types";
 import { PROGRESS_SYNC_EVENT, getAttempts, getEnglishProgress } from "@/lib/storage";
 
@@ -49,6 +51,11 @@ const SKILL_META: Record<
     color: "from-indigo-600 to-blue-700",
     badge: "READING",
     icon: BookOpenText,
+  },
+  cloze: {
+    color: "from-rose-600 to-pink-700",
+    badge: "CLOZE TEST",
+    icon: FilePenLine,
   },
   vocabulary: {
     color: "from-emerald-600 to-teal-700",
@@ -105,6 +112,8 @@ export default function KiemTraAnhIndexPage() {
               ? SIGN_TESTS
               : sk.id === "reading"
               ? READING_TESTS
+              : sk.id === "cloze"
+              ? CLOZE_TESTS
               : [];
           const isTestSkill = tests.length > 0;
           const perTest = isTestSkill ? tests[0].questions.length : 0;
