@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   Flag,
+  Play,
   RotateCcw,
   XCircle,
 } from "lucide-react";
@@ -28,11 +29,53 @@ export default function ExamRoomPage() {
   );
 
   const totalSec = exam.durationMinutes * 60;
+  const draftKey = `v10_draft_mock_${exam.id}`;
   const [secondsLeft, setSecondsLeft] = useState(totalSec);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [draftPrompt, setDraftPrompt] = useState<{
+    answers: Record<string, number>;
+    flagged: Record<string, boolean>;
+    secondsLeft: number;
+  } | null>(null);
+  const [draftChecked, setDraftChecked] = useState(false);
   const submittedRef = useRef(false);
+
+  // Check for saved unfinished mock exam draft on mount
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(draftKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          answers?: Record<string, number>;
+          flagged?: Record<string, boolean>;
+          secondsLeft?: number;
+        };
+        const ansCount = Object.keys(parsed.answers || {}).length;
+        if (ansCount > 0 && typeof parsed.secondsLeft === "number" && parsed.secondsLeft > 0) {
+          setDraftPrompt({
+            answers: parsed.answers || {},
+            flagged: parsed.flagged || {},
+            secondsLeft: parsed.secondsLeft,
+          });
+        }
+      }
+    } catch {}
+    setDraftChecked(true);
+  }, [draftKey]);
+
+  // Auto-save draft while taking exam
+  useEffect(() => {
+    if (!draftChecked || draftPrompt || submitted) return;
+    if (Object.keys(answers).length === 0 || secondsLeft <= 0) return;
+    try {
+      window.localStorage.setItem(
+        draftKey,
+        JSON.stringify({ answers, flagged, secondsLeft })
+      );
+    } catch {}
+  }, [draftChecked, draftPrompt, submitted, answers, flagged, secondsLeft, draftKey]);
 
   const handleSubmit = useCallback(() => {
     if (submittedRef.current) return;
@@ -58,11 +101,14 @@ export default function ExamRoomPage() {
       durationSeconds: Math.max(0, totalSec - secondsLeft),
       createdAt: new Date().toISOString(),
     });
+    try {
+      window.localStorage.removeItem(draftKey);
+    } catch {}
     setSubmitted(true);
-  }, [answers, exam, questions, secondsLeft, totalSec]);
+  }, [answers, exam, questions, secondsLeft, totalSec, draftKey]);
 
   useEffect(() => {
-    if (submitted) return;
+    if (submitted || !draftChecked || draftPrompt) return;
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -74,14 +120,26 @@ export default function ExamRoomPage() {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [submitted, handleSubmit]);
+  }, [submitted, draftChecked, draftPrompt, handleSubmit]);
 
   function resetExam() {
     submittedRef.current = false;
+    try {
+      window.localStorage.removeItem(draftKey);
+    } catch {}
+    setDraftPrompt(null);
     setAnswers({});
     setFlagged({});
     setSecondsLeft(totalSec);
     setSubmitted(false);
+  }
+
+  function resumeExamDraft() {
+    if (!draftPrompt) return;
+    setAnswers(draftPrompt.answers);
+    setFlagged(draftPrompt.flagged);
+    setSecondsLeft(draftPrompt.secondsLeft);
+    setDraftPrompt(null);
   }
 
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
@@ -93,6 +151,53 @@ export default function ExamRoomPage() {
 
   return (
     <div className="space-y-5">
+      {draftPrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="animate-backdrop-fade absolute inset-0 bg-black/45 backdrop-blur-[2px]" />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mock-resume-title"
+            className="animate-chat-pop relative w-full max-w-sm rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xl"
+          >
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-300">
+              <Clock className="h-5 w-5" />
+            </span>
+            <h2 id="mock-resume-title" className="mt-3 text-lg font-black text-[var(--ink)]">
+              Bạn đang làm dở đề thi này
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+              Đã trả lời{" "}
+              <strong className="text-red-800 dark:text-amber-300">
+                {Object.keys(draftPrompt.answers).length}/{questions.length} câu
+              </strong>{" "}
+              · còn lại{" "}
+              <strong>
+                {String(Math.floor(draftPrompt.secondsLeft / 60)).padStart(2, "0")}:
+                {String(draftPrompt.secondsLeft % 60).padStart(2, "0")}
+              </strong>
+              . Bạn muốn tiếp tục hay làm lại từ đầu?
+            </p>
+            <div className="mt-5 grid gap-2.5">
+              <button
+                type="button"
+                onClick={resumeExamDraft}
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-800 text-sm font-bold text-white transition hover:bg-red-900 active:scale-[0.98]"
+              >
+                <Play className="h-4 w-4" /> Tiếp tục tiến trình làm bài
+              </button>
+              <button
+                type="button"
+                onClick={resetExam}
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--pill-bg)] text-sm font-bold text-[var(--ink)] transition hover:border-red-400 active:scale-[0.98]"
+              >
+                <RotateCcw className="h-4 w-4" /> Làm lại từ đầu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/de-thuc-chien"

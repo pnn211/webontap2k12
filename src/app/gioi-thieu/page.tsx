@@ -20,9 +20,9 @@ export default function GioiThieuPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
           <BookOpen className="h-5 w-5 text-red-800 dark:text-amber-300" />
-          <h2 className="mt-3 text-base font-extrabold">Ai làm web &amp; mục đích?</h2>
+          <h2 className="mt-3 text-base font-extrabold">Mục đích</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
-            Trang web do <strong>{SITE_CONFIG.authorName}</strong> xây dựng phi lợi nhuận nhằm giúp các bạn học sinh{" "}
+            Đây là trang web <strong>phi lợi nhuận</strong> được tạo ra nhằm giúp các bạn học sinh{" "}
             <strong>{SITE_CONFIG.cohort}</strong> ôn thi tuyển sinh vào lớp 10 TP.HCM thuận tiện, miễn phí và có thể luyện tập mọi lúc trên máy tính lẫn điện thoại.
           </p>
         </div>
