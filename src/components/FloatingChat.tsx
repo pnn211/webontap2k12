@@ -1,8 +1,12 @@
 "use client";
 
-import { Bot, Send, Sparkles, X } from "lucide-react";
+import Link from "next/link";
+import { Bot, Lock, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MathText } from "./MathText";
+import { useAuth } from "./AuthProvider";
+import { getSupabase } from "@/lib/supabase";
+import { SITE_CONFIG } from "@/lib/siteConfig";
 
 interface ChatMsg {
   role: "user" | "assistant";
@@ -10,14 +14,16 @@ interface ChatMsg {
 }
 
 export function FloatingChat() {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [locked, setLocked] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [remaining, setRemaining] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       role: "assistant",
-      text: "Chào bạn! Mình là **Gia sư AI 2K12**. Bạn có thể dán câu hỏi **Toán** (parabol, Vi-ét, hình học...) hoặc **Tiếng Anh** (từ vựng, trọng âm, ngữ pháp), mình sẽ hướng dẫn giải từng bước thật dễ hiểu!",
+      text: `Chào bạn! Mình là **Gia sư AI ${SITE_CONFIG.cohort}**. Bạn có thể hỏi bài **Toán** (parabol, Vi-ét, hình học...) hoặc **Tiếng Anh** (từ vựng, trọng âm, phát âm, biển báo...), mình sẽ giải từng bước thật rõ ràng!`,
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
@@ -28,7 +34,9 @@ export function FloatingChat() {
       const detail = (e as CustomEvent<{ prompt: string }>).detail;
       if (detail?.prompt) {
         setOpen(true);
-        setInput(detail.prompt);
+        if (user) {
+          setInput(detail.prompt);
+        }
       }
     };
     const lockHandler = (e: Event) => {
@@ -42,7 +50,7 @@ export function FloatingChat() {
       window.removeEventListener("ask-ai", handler);
       window.removeEventListener("v10-exam-lock", lockHandler);
     };
-  }, [locked]);
+  }, [locked, user]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -50,19 +58,30 @@ export function FloatingChat() {
 
   async function sendMessage(textOverride?: string) {
     const text = (textOverride ?? input).trim();
-    if (!text || loading) return;
+    if (!text || loading || !user) return;
     setInput("");
     const nextMsgs: ChatMsg[] = [...messages, { role: "user", text }];
     setMessages(nextMsgs);
     setLoading(true);
 
     try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const sb = getSupabase();
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        const token = data.session?.access_token;
+        if (token) headers.Authorization = `Bearer ${token}`;
+      }
+
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ messages: nextMsgs }),
       });
       const data = await res.json();
+      if (typeof data.remainingToday === "number") {
+        setRemaining(data.remainingToday);
+      }
       setMessages((prev) => [
         ...prev,
         {
@@ -98,72 +117,114 @@ export function FloatingChat() {
       </button>
 
       {open && (
-        <div className="fixed bottom-20 right-4 z-50 flex h-[520px] w-[min(410px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-2xl">
-          <div className="flex items-center justify-between bg-gradient-to-r from-red-900 to-red-700 px-4 py-3 text-white">
+        <div className="fixed bottom-20 right-4 z-50 flex h-[500px] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-2xl">
+          <div className="flex items-center justify-between bg-gradient-to-r from-red-900 to-red-800 px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-amber-300" />
               <div>
-                <p className="text-sm font-bold leading-tight">Gia sư AI 2K12</p>
-                <p className="text-[11px] text-red-100">Hỗ trợ Toán & Tiếng Anh 24/7</p>
+                <p className="text-sm font-bold leading-none">Gia sư AI {SITE_CONFIG.cohort}</p>
+                <p className="mt-0.5 text-[11px] text-red-100">
+                  {user
+                    ? remaining !== null
+                      ? `Còn ${remaining}/${SITE_CONFIG.aiDailyLimit} lượt hỏi hôm nay`
+                      : `Hỗ trợ Toán & Tiếng Anh (${SITE_CONFIG.aiDailyLimit} lượt/ngày)`
+                    : "Yêu cầu đăng nhập tài khoản"}
+                </p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="cursor-pointer rounded-lg p-1 hover:bg-white/15"
+              className="cursor-pointer rounded-lg p-1 hover:bg-white/10"
+              aria-label="Đóng khung chat"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-sm">
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+          {!user ? (
+            <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300">
+                <Lock className="h-7 w-7" />
+              </span>
+              <h3 className="mt-4 text-base font-black">Đăng nhập để dùng Gia sư AI</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+                Để tránh spam và bảo vệ hạn mức miễn phí cho tất cả học sinh {SITE_CONFIG.cohort}, vui lòng đăng nhập tài khoản email ({SITE_CONFIG.aiDailyLimit} lượt hỏi/ngày).
+              </p>
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-red-800 px-6 text-xs font-bold text-white transition hover:bg-red-900"
               >
-                <div
-                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 ${
-                    m.role === "user"
-                      ? "bg-red-800 text-white"
-                      : "border border-[var(--line)] bg-[var(--pill-bg)] text-[var(--ink)]"
-                  }`}
-                >
-                  {m.role === "assistant" ? (
-                    <MathText content={m.text} className="text-[13.5px]" />
-                  ) : (
-                    <p className="whitespace-pre-wrap text-[13.5px]">{m.text}</p>
-                  )}
-                </div>
+                Đăng nhập / Đăng ký ngay
+              </Link>
+              <p className="mt-6 text-[10px] text-[var(--muted)]">
+                AI có thể nhầm, hãy đối chiếu với lời giải và thầy cô.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-sm">
+                {messages.map((m, i) => (
+                  <div
+                    key={i}
+                    className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                  >
+                    <div
+                      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 ${
+                        m.role === "user"
+                          ? "bg-red-800 text-white"
+                          : "bg-[var(--pill-bg)] text-[var(--ink)]"
+                      }`}
+                    >
+                      {m.role === "assistant" ? (
+                        <MathText content={m.text} className="text-[13px] leading-relaxed" />
+                      ) : (
+                        <p className="whitespace-pre-line text-[13px] leading-relaxed">{m.text}</p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {loading && (
+                  <div className="flex justify-start">
+                    <div className="rounded-2xl bg-[var(--pill-bg)] px-3.5 py-2 text-xs text-[var(--muted)]">
+                      Gia sư AI đang suy nghĩ…
+                    </div>
+                  </div>
+                )}
+                <div ref={endRef} />
               </div>
-            ))}
-            {loading && (
-              <div className="text-xs text-[var(--muted)]">AI đang suy nghĩ lời giải…</div>
-            )}
-            <div ref={endRef} />
-          </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              sendMessage();
-            }}
-            className="flex items-center gap-2 border-t border-[var(--line)] p-3"
-          >
-            <input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Nhập câu hỏi hoặc dán đề bài…"
-              className="h-10 flex-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-sm outline-none focus:border-red-500"
-            />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-red-800 text-white transition hover:bg-red-900 disabled:opacity-50"
-            >
-              <Send className="h-4 w-4" />
-            </button>
-          </form>
+              <div className="border-t border-[var(--line)] px-3 pb-2.5 pt-2">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    sendMessage();
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <input
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Nhập câu hỏi hoặc dán đề bài..."
+                    aria-label="Nhập câu hỏi cho Gia sư AI"
+                    className="h-10 flex-1 rounded-full border border-[var(--line)] bg-[var(--bg)] px-4 text-sm outline-none focus:border-red-500"
+                  />
+                  <button
+                    type="submit"
+                    disabled={loading || !input.trim()}
+                    className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full bg-red-800 text-white transition hover:bg-red-900 disabled:opacity-40"
+                    aria-label="Gửi câu hỏi"
+                  >
+                    <Send className="h-4 w-4" />
+                  </button>
+                </form>
+                <p className="mt-1.5 text-center text-[10px] text-[var(--muted)]">
+                  AI có thể nhầm, hãy đối chiếu với lời giải và thầy cô.
+                </p>
+              </div>
+            </>
+          )}
         </div>
       )}
     </>

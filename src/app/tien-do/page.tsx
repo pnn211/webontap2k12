@@ -43,11 +43,11 @@ export default function TienDoPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
         <div>
-          <h1 className="text-2xl font-black sm:text-3xl">Tiến độ học tập & Điểm số</h1>
+          <h1 className="text-2xl font-black sm:text-3xl">Tiến độ học tập &amp; Điểm số</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
             {user
-              ? `Hồ sơ: ${user.fullName} (${user.email})`
-              : "Bạn chưa đăng nhập — điểm hiện đang lưu tạm trên thiết bị này."}
+              ? `Hồ sơ: ${user.fullName} (${user.email}) — đã bật đồng bộ đám mây.`
+              : "Bạn chưa đăng nhập."}
           </p>
         </div>
         {!user && (
@@ -55,10 +55,21 @@ export default function TienDoPage() {
             href="/login"
             className="rounded-full bg-red-800 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-900"
           >
-            Đăng nhập lưu đồng bộ
+            Đăng nhập ngay
           </Link>
         )}
       </div>
+
+      {!user && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 px-5 py-3.5 text-sm leading-relaxed text-amber-950 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
+          <strong>Lưu ý quan trọng:</strong> Bạn đang dùng ở chế độ khách nên{" "}
+          <strong>điểm số và tiến độ chỉ lưu tạm trên trình duyệt này</strong> — sẽ bị mất nếu xóa dữ liệu web hoặc đổi máy/điện thoại. Hãy{" "}
+          <Link href="/login" className="font-extrabold underline">
+            đăng nhập tài khoản
+          </Link>{" "}
+          để lưu trữ an toàn và đồng bộ mọi nơi!
+        </div>
+      )}
 
       {/* Stat Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

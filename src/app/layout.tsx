@@ -1,14 +1,29 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
 import { FloatingChat } from "@/components/FloatingChat";
+import { SITE_CONFIG } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
-  title: "2K12 Ôn Thi Tuyển Sinh Vào 10 TPHCM",
-  description:
-    "Trang web tổng hợp tài liệu ôn thi, bài tập Toán kèm lời giải, Flashcard Tiếng Anh theo chủ đề, đề thực chiến 60 phút và gia sư AI.",
+  metadataBase: new URL(SITE_CONFIG.siteUrl),
+  title: SITE_CONFIG.title,
+  description: SITE_CONFIG.description,
+  openGraph: {
+    title: SITE_CONFIG.title,
+    description: SITE_CONFIG.description,
+    url: SITE_CONFIG.siteUrl,
+    siteName: SITE_CONFIG.shortName,
+    locale: "vi_VN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_CONFIG.title,
+    description: SITE_CONFIG.description,
+  },
 };
 
 export default function RootLayout({
@@ -26,15 +41,36 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen antialiased">
+      <body className="min-h-screen overflow-x-hidden antialiased">
         <ThemeProvider>
           <AuthProvider>
             <Navbar />
             <main className="mx-auto w-full max-w-[1380px] px-4 pb-20 pt-5">
               {children}
             </main>
-            <footer className="border-t border-[var(--line)] bg-[var(--surface)] py-6 text-center text-xs text-[var(--muted)]">
-              2K12 Ôn Thi Tuyển Sinh Vào 10 TPHCM · Toán & Tiếng Anh · Dữ liệu câu hỏi tự biên soạn (không đính kèm PDF gốc).
+            <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-6 text-center text-xs text-[var(--muted)]">
+              <div className="mx-auto flex max-w-[1380px] flex-col items-center gap-3 sm:flex-row sm:justify-between">
+                <p>
+                  {SITE_CONFIG.title} · Toán &amp; Tiếng Anh (không đính kèm PDF gốc).
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-semibold">
+                  <Link href="/gioi-thieu" className="hover:text-[var(--ink)] hover:underline">
+                    Giới thiệu
+                  </Link>
+                  <Link href="/quyen-rieng-tu" className="hover:text-[var(--ink)] hover:underline">
+                    Quyền riêng tư
+                  </Link>
+                  <Link href="/dieu-khoan" className="hover:text-[var(--ink)] hover:underline">
+                    Điều khoản
+                  </Link>
+                  <a
+                    href={`mailto:${SITE_CONFIG.contactEmail}`}
+                    className="hover:text-[var(--ink)] hover:underline"
+                  >
+                    Liên hệ
+                  </a>
+                </div>
+              </div>
             </footer>
             <FloatingChat />
           </AuthProvider>

@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, GraduationCap, Lock, Mail, User } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, GraduationCap, Lock, Mail, User } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -12,6 +13,8 @@ export default function LoginPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,6 +23,12 @@ export default function LoginPage() {
     e.preventDefault();
     setError("");
     setSuccess("");
+
+    if (mode === "signup" && !acceptedTerms) {
+      setError("Vui lòng tích đồng ý với Chính sách quyền riêng tư và Điều khoản sử dụng.");
+      return;
+    }
+
     setBusy(true);
 
     if (mode === "forgot") {
@@ -71,7 +80,7 @@ export default function LoginPage() {
         {!isSupabaseReady && (
           <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
             <strong>Chế độ xem thử:</strong> chưa gắn key Supabase nên tài khoản và điểm sẽ lưu tạm
-            trên trình duyệt này. Khi thêm <code>NEXT_PUBLIC_SUPABASE_URL</code> &{" "}
+            trên trình duyệt này. Khi thêm <code>NEXT_PUBLIC_SUPABASE_URL</code> &amp;{" "}
             <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> sẽ tự đồng bộ đám mây!
           </div>
         )}
@@ -126,10 +135,14 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "signup" && (
             <div>
-              <label className="mb-1 block text-xs font-bold text-[var(--muted)]">Họ và tên</label>
+              <label htmlFor="auth-fullname" className="mb-1 block text-xs font-bold text-[var(--muted)]">
+                Họ và tên
+              </label>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--muted)]" />
                 <input
+                  id="auth-fullname"
+                  autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="VD: Nguyễn Minh Hải"
@@ -140,11 +153,15 @@ export default function LoginPage() {
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-[var(--muted)]">Email</label>
+            <label htmlFor="auth-email" className="mb-1 block text-xs font-bold text-[var(--muted)]">
+              Email
+            </label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--muted)]" />
               <input
+                id="auth-email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="hocsinh@gmail.com"
@@ -156,7 +173,9 @@ export default function LoginPage() {
           {mode !== "forgot" && (
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label className="block text-xs font-bold text-[var(--muted)]">Mật khẩu</label>
+                <label htmlFor="auth-password" className="block text-xs font-bold text-[var(--muted)]">
+                  Mật khẩu
+                </label>
                 {mode === "login" && (
                   <button
                     type="button"
@@ -174,14 +193,47 @@ export default function LoginPage() {
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--muted)]" />
                 <input
-                  type="password"
+                  id="auth-password"
+                  type={showPass ? "text" : "password"}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Tối thiểu 6 ký tự"
-                  className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-sm outline-none focus:border-red-500"
+                  className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-10 text-sm outline-none focus:border-red-500"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((s) => !s)}
+                  aria-label={showPass ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  className="absolute right-2.5 top-2.5 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]"
+                >
+                  {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
             </div>
+          )}
+
+          {mode === "signup" && (
+            <label htmlFor="auth-terms" className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[var(--muted)]">
+              <input
+                id="auth-terms"
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-red-800"
+              />
+              <span>
+                Tôi đồng ý với{" "}
+                <Link href="/quyen-rieng-tu" className="font-bold text-red-800 underline dark:text-amber-300">
+                  Chính sách quyền riêng tư
+                </Link>{" "}
+                và{" "}
+                <Link href="/dieu-khoan" className="font-bold text-red-800 underline dark:text-amber-300">
+                  Điều khoản sử dụng
+                </Link>
+                .
+              </span>
+            </label>
           )}
 
           {error && (

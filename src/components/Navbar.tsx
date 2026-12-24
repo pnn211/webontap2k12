@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "./AuthProvider";
+import { SITE_CONFIG } from "@/lib/siteConfig";
 
 const TABS = [
   { href: "/", label: "Trang chủ", icon: Home, match: ["/"] },
@@ -58,7 +59,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--surface)]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-3 px-4">
+      <div className="mx-auto flex h-16 max-w-[1380px] items-center justify-between gap-2 px-3 sm:px-4">
         {/* Left Brand */}
         <Link
           href="/"
@@ -67,15 +68,15 @@ export function Navbar() {
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-red-800 text-amber-300 shadow-sm dark:bg-red-700">
             <GraduationCap className="h-5 w-5" />
           </span>
-          <span className="text-[17px] leading-none">
-            2K12 <span className="hidden xl:inline">TPHCM</span>
+          <span className="text-[16px] leading-none">
+            {SITE_CONFIG.cohort} <span className="hidden 2xl:inline">TPHCM</span>
           </span>
         </Link>
 
-        {/* Center Pill Navigation (6 feature tabs) */}
+        {/* Center Pill Navigation (fits cleanly 1024px+ with zero clipping) */}
         <nav
           aria-label="Điều hướng chính"
-          className="hidden items-center gap-0.5 rounded-full border border-[var(--line)] bg-[var(--pill-bg)] p-1 md:flex"
+          className="hidden min-w-0 items-center gap-0.5 rounded-full border border-[var(--line)] bg-[var(--pill-bg)] p-1 lg:flex"
         >
           {TABS.map(({ href, label, icon: Icon, match }) => {
             const active = isActive(match);
@@ -83,13 +84,13 @@ export function Navbar() {
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[12px] font-semibold transition-all duration-200 lg:px-3.5 lg:text-[13px] ${
+                className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12px] font-semibold transition-all duration-200 xl:gap-1.5 xl:px-3 xl:py-2 xl:text-[13px] ${
                   active
                     ? "bg-[var(--surface)] text-red-800 shadow-sm dark:text-amber-300"
                     : "text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? "text-amber-500" : ""}`} />
+                <Icon className={`h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4 ${active ? "text-amber-500" : ""}`} />
                 {label}
               </Link>
             );
@@ -97,7 +98,7 @@ export function Navbar() {
         </nav>
 
         {/* Right Controls */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 xl:gap-2">
           <button
             type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
@@ -131,7 +132,7 @@ export function Navbar() {
                 <span className="grid h-6 w-6 place-items-center rounded-full bg-red-800 text-xs text-white">
                   {initials}
                 </span>
-                <span className="hidden max-w-[100px] truncate xl:inline">
+                <span className="hidden max-w-[92px] truncate 2xl:inline">
                   {user.fullName}
                 </span>
               </button>
@@ -188,7 +189,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--pill-bg)] md:hidden"
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-[var(--line)] bg-[var(--pill-bg)] lg:hidden"
             aria-label="Mở menu"
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -196,9 +197,9 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Responsive mobile nav drawer */}
+      {/* Responsive mobile/tablet nav drawer */}
       {mobileOpen && (
-        <nav className="grid grid-cols-2 gap-1.5 border-t border-[var(--line)] bg-[var(--surface)] p-3 md:hidden sm:grid-cols-4">
+        <nav className="grid grid-cols-2 gap-1.5 border-t border-[var(--line)] bg-[var(--surface)] p-3 lg:hidden sm:grid-cols-4">
           {TABS.map(({ href, label, icon: Icon, match }) => {
             const active = isActive(match);
             return (

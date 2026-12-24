@@ -1,19 +1,76 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { SITE_CONFIG } from "@/lib/siteConfig";
 
 interface IncomingMessage {
   role: "user" | "assistant";
   text: string;
 }
 
-const SYSTEM_PROMPT = `Bạn là Gia sư AI thân thiện cho học sinh 2K12 ôn thi tuyển sinh vào lớp 10 TP.HCM (môn Toán và Tiếng Anh).
-Quy tắc:
+const SYSTEM_PROMPT = `Bạn là Gia sư AI thân thiện cho học sinh ${SITE_CONFIG.cohort} ôn thi tuyển sinh vào lớp 10 TP.HCM (môn Toán và Tiếng Anh).
+Quy tắc trình bày BẮT BUỘC:
 - Giải thích bằng tiếng Việt ngắn gọn, rõ ràng từng bước, dễ hiểu với học sinh lớp 9.
-- Với môn Toán, trình bày công thức bằng LaTeX chuẩn ($...$ hoặc $$...$$).
-- Với môn Tiếng Anh, giải thích nghĩa từ, cấu trúc ngữ pháp, hoặc cách phát âm/trọng âm cụ thể.
-- Cuối câu trả lời luôn chốt lại đáp án hoặc kết luận in đậm rõ ràng.`;
+- Với môn Toán:
+  + TRÌNH BÀY NHƯ BÀI THI TỰ LUẬN: mỗi bước biến đổi PHẢI nằm trên MỘT DÒNG RIÊNG (dùng xuống dòng rõ ràng, tuyệt đối KHÔNG viết dính kiểu "x - 3 = 0 x = 2").
+  + Đặt dấu $\\Leftrightarrow$ hoặc $\\Rightarrow$ ở đầu mỗi bước biến đổi tiếp theo.
+  + Dùng công thức LaTeX chuẩn ($...$ hoặc $$...$$).
+  + Luôn kết thúc bằng một dòng kết luận bắt đầu bằng **Vậy ...** in đậm rõ ràng.
+- Với môn Tiếng Anh:
+  + Giải thích nghĩa từ, cấu trúc ngữ pháp, hoặc cách phát âm/trọng âm (chú ý ký hiệu [ ] là phần gạch chân).
+  + Cuối câu trả lời luôn chốt lại đáp án in đậm rõ ràng.`;
+
+// In-memory daily rate limiter per account (resets on UTC/VN day rollover)
+const dailyCounts = new Map<string, number>();
+
+function getVietnamDateKey() {
+  return new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+}
 
 export async function POST(req: Request) {
   try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+    const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+
+    let userKey = "guest-local";
+    if (supabaseUrl && supabaseAnon) {
+      const authHeader = req.headers.get("authorization") || "";
+      const token = authHeader.toLowerCase().startsWith("bearer ")
+        ? authHeader.slice(7).trim()
+        : "";
+
+      if (!token) {
+        return NextResponse.json(
+          { error: "Vui lòng đăng nhập để sử dụng Gia sư AI." },
+          { status: 401 }
+        );
+      }
+
+      const sb = createClient(supabaseUrl, supabaseAnon, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data: userData, error: userErr } = await sb.auth.getUser(token);
+      if (userErr || !userData?.user?.id) {
+        return NextResponse.json(
+          { error: "Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại để hỏi AI." },
+          { status: 401 }
+        );
+      }
+      userKey = userData.user.id;
+    }
+
+    // Check daily quota per account
+    const quotaKey = `${userKey}:${getVietnamDateKey()}`;
+    const used = dailyCounts.get(quotaKey) || 0;
+    if (used >= SITE_CONFIG.aiDailyLimit) {
+      return NextResponse.json(
+        {
+          error: `Bạn đã dùng hết ${SITE_CONFIG.aiDailyLimit} lượt hỏi AI hôm nay. Hãy quay lại vào ngày mai nhé!`,
+          remainingToday: 0,
+        },
+        { status: 429 }
+      );
+    }
+
     const body = (await req.json()) as { messages?: IncomingMessage[] };
     const messages = Array.isArray(body.messages) ? body.messages.slice(-10) : [];
     const lastUser = messages[messages.length - 1]?.text?.trim();
@@ -23,12 +80,11 @@ export async function POST(req: Request) {
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
-
     if (!apiKey) {
       return NextResponse.json({
         reply:
-          "⚙️ **Chế độ xem thử (chưa gắn `GEMINI_API_KEY`).**\n\nĐể kích hoạt Gia sư AI thật (miễn phí trên Google AI Studio):\n1. Lấy key tại `https://aistudio.google.com/apikey`\n2. Thêm biến môi trường `GEMINI_API_KEY` vào file `.env.local` hoặc trên Vercel.\n\n*Câu hỏi bạn vừa hỏi:* " +
-          lastUser,
+          "⚙️ **Chế độ xem thử (chưa gắn `GEMINI_API_KEY`).**\n\nVui lòng thêm biến môi trường `GEMINI_API_KEY` trên Vercel để kích hoạt Gia sư AI thật.",
+        remainingToday: SITE_CONFIG.aiDailyLimit - used,
       });
     }
 
@@ -67,7 +123,7 @@ export async function POST(req: Request) {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
             contents,
-            generationConfig: { temperature: 0.4, maxOutputTokens: 1200 },
+            generationConfig: { temperature: 0.35, maxOutputTokens: 1200 },
           }),
         }
       );
@@ -77,11 +133,14 @@ export async function POST(req: Request) {
         const reply =
           data?.candidates?.[0]?.content?.parts?.[0]?.text ||
           "Xin lỗi, AI chưa tạo được câu trả lời. Bạn thử hỏi cụ thể hơn nhé!";
-        return NextResponse.json({ reply });
+        dailyCounts.set(quotaKey, used + 1);
+        return NextResponse.json({
+          reply,
+          remainingToday: Math.max(0, SITE_CONFIG.aiDailyLimit - (used + 1)),
+        });
       }
 
       lastStatus = res.status;
-      // Retry with the next fallback model on temporary overload, rate limit, or retired model
       if (res.status === 503 || res.status === 429 || res.status === 404) {
         continue;
       }
