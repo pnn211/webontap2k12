@@ -202,21 +202,47 @@ export default function TuyenSinhPage() {
   const wishWarnings = useMemo(() => {
     const msgs: string[] = [];
     const { nv1, nv2, nv3 } = selectedWishSchools;
-    if (nv1 && nv2 && nv2.nv2 >= nv1.nv1) {
-      msgs.push(
-        `NV2 (${nv2.name}: ${nv2.nv2}đ) đang cao hơn hoặc bằng NV1 (${nv1.name}: ${nv1.nv1}đ).`
-      );
+    const fmt = (n: number) => Number(n.toFixed(2)).toString();
+
+    if (nv1 && nv2) {
+      const diff = Number((nv1.nv1 - nv2.nv2).toFixed(2));
+      if (diff <= 0) {
+        msgs.push(
+          `NV2 (${nv2.name}: ${nv2.nv2}đ) đang cao hơn hoặc bằng NV1 (${nv1.name}: ${nv1.nv1}đ).`
+        );
+      } else if (diff <= 0.75) {
+        msgs.push(
+          `NV2 (${nv2.name}: ${nv2.nv2}đ) chỉ cách NV1 (${nv1.name}: ${nv1.nv1}đ) ${fmt(diff)} điểm (≤ 0,75đ).`
+        );
+      }
     }
-    if (nv2 && nv3 && nv3.nv3 >= nv2.nv2) {
-      msgs.push(
-        `NV3 (${nv3.name}: ${nv3.nv3}đ) đang cao hơn hoặc bằng NV2 (${nv2.name}: ${nv2.nv2}đ).`
-      );
+
+    if (nv2 && nv3) {
+      const diff = Number((nv2.nv2 - nv3.nv3).toFixed(2));
+      if (diff <= 0) {
+        msgs.push(
+          `NV3 (${nv3.name}: ${nv3.nv3}đ) đang cao hơn hoặc bằng NV2 (${nv2.name}: ${nv2.nv2}đ).`
+        );
+      } else if (diff <= 0.75) {
+        msgs.push(
+          `NV3 (${nv3.name}: ${nv3.nv3}đ) chỉ cách NV2 (${nv2.name}: ${nv2.nv2}đ) ${fmt(diff)} điểm (≤ 0,75đ).`
+        );
+      }
     }
-    if (nv1 && !nv2 && nv3 && nv3.nv3 >= nv1.nv1) {
-      msgs.push(
-        `NV3 (${nv3.name}: ${nv3.nv3}đ) đang cao hơn hoặc bằng NV1 (${nv1.name}: ${nv1.nv1}đ).`
-      );
+
+    if (nv1 && !nv2 && nv3) {
+      const diff = Number((nv1.nv1 - nv3.nv3).toFixed(2));
+      if (diff <= 0) {
+        msgs.push(
+          `NV3 (${nv3.name}: ${nv3.nv3}đ) đang cao hơn hoặc bằng NV1 (${nv1.name}: ${nv1.nv1}đ).`
+        );
+      } else if (diff <= 0.75) {
+        msgs.push(
+          `NV3 (${nv3.name}: ${nv3.nv3}đ) chỉ cách NV1 (${nv1.name}: ${nv1.nv1}đ) ${fmt(diff)} điểm (≤ 0,75đ).`
+        );
+      }
     }
+
     return msgs;
   }, [selectedWishSchools]);
 
@@ -682,15 +708,22 @@ export default function TuyenSinhPage() {
             {/* Smart safety comparison */}
             {hasAnyWish && (
               wishWarnings.length > 0 ? (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
-                  <div className="space-y-0.5">
-                    <p className="font-bold">Lưu ý thứ tự nguyện vọng:</p>
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border-2 border-red-400 bg-red-50 p-3.5 text-xs text-red-900 dark:border-red-700 dark:bg-red-950/50 dark:text-red-200"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+                  <div className="space-y-1">
+                    <p className="font-black uppercase tracking-wide text-red-700 dark:text-red-300">
+                      Cảnh báo nguy hiểm — khoảng cách điểm quá sát (≤ 0,75 điểm)
+                    </p>
                     {wishWarnings.map((m) => (
-                      <p key={m}>{m}</p>
+                      <p key={m} className="font-semibold">
+                        • {m}
+                      </p>
                     ))}
-                    <p className="opacity-85">
-                      Thông thường nên sắp xếp điểm chuẩn giảm dần (NV1 ≥ NV2 ≥ NV3) để nguyện vọng sau làm phương án dự phòng an toàn hơn.
+                    <p className="opacity-90">
+                      Nên chọn nguyện vọng sau thấp hơn nguyện vọng trước <strong>trên 0,75 điểm</strong> để tránh rủi ro trượt đồng thời cả 2–3 nguyện vọng.
                     </p>
                   </div>
                 </div>
