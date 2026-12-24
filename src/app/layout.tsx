@@ -54,7 +54,7 @@ export default function RootLayout({
               <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-4 pb-36 pt-6 text-center text-xs text-[var(--muted)] md:py-6 md:pl-6 md:pr-52">
                 <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-3 sm:flex-row sm:justify-between">
                   <p>
-                    {SITE_CONFIG.title} · Toán &amp; Tiếng Anh (không đính kèm PDF gốc).
+                    {SITE_CONFIG.title} · Toán &amp; Tiếng Anh.
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-semibold">
                     <Link href="/gioi-thieu" className="hover:text-[var(--ink)] hover:underline">
