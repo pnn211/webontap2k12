@@ -104,7 +104,7 @@ export default function KiemTraAnhSkillPage() {
     const record: ExamAttempt = {
       id: `${activeTest.id}-${Date.now()}`,
       examId: activeTest.id,
-      examTitle: `${activeTest.title} (Thực chiến 30p)`,
+      examTitle: `${activeTest.title} (Thực chiến ${activeTest.durationMinutes}p)`,
       subject: "anh",
       score,
       correctCount: correct,
@@ -201,7 +201,7 @@ export default function KiemTraAnhSkillPage() {
           </h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
             Chọn từng đề nhỏ để làm nhẹ nhàng theo 2 chế độ: <strong>Luyện tập</strong> (không tính giờ, được hỏi AI, lưu riêng kết quả luyện tập) hoặc{" "}
-            <strong>Thực chiến 30p</strong> (ẩn AI, tự động lưu điểm vào mục <strong>Tiến độ &amp; Điểm số</strong>).
+            <strong>Thực chiến {skillTests[0]?.durationMinutes || 30}p</strong> (ẩn AI, tự động lưu điểm vào mục <strong>Tiến độ &amp; Điểm số</strong>).
           </p>
         </div>
 
@@ -260,7 +260,7 @@ export default function KiemTraAnhSkillPage() {
 
                   {/* Mock exam stats */}
                   <div className="mt-2 flex items-center justify-between rounded-xl bg-blue-50/70 px-3 py-2 text-xs font-bold text-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
-                    <span>Thực chiến (30p)</span>
+                    <span>Thực chiến ({t.durationMinutes}p)</span>
                     <span>{bestScore !== null ? `Cao nhất: ${bestScore}đ` : "Chưa thi"}</span>
                   </div>
                 </div>
@@ -278,7 +278,7 @@ export default function KiemTraAnhSkillPage() {
                     onClick={() => startTest(t, "exam")}
                     className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-800 text-xs font-bold text-white transition hover:bg-red-900"
                   >
-                    <Timer className="h-4 w-4" /> Thực chiến (30 phút)
+                    <Timer className="h-4 w-4" /> Thực chiến ({t.durationMinutes} phút)
                   </button>
                 </div>
               </div>

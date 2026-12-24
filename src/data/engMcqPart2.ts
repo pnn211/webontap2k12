@@ -27,7 +27,7 @@ export const MCQ_TESTS_PART2: SkillTestSet[] = [
     label: "Đề 6",
     title: "Bứt phá trắc nghiệm — Đề 6 (Câu 151–180)",
     description: "30 câu trắc nghiệm luyện giới từ, phrasal verbs và tình huống giao tiếp.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(151, "– Linda: The results of the study will be published _____ the next six months.\n– Suri: So, it could be next month or even next week?", ["in", "within", "on", "without"], 1, "**within the next six months** = trong vòng 6 tháng tới."),
       mk(152, "– Emma: I read a story about a new way to treat this illness. Do you think it can really help?\n– Scientist: I think so, but we are still looking _____ a complete cure.", ["about", "for", "to", "of"], 1, "**look for** = tìm kiếm."),
@@ -67,7 +67,7 @@ export const MCQ_TESTS_PART2: SkillTestSet[] = [
     label: "Đề 7",
     title: "Bứt phá trắc nghiệm — Đề 7 (Câu 181–210)",
     description: "30 câu trắc nghiệm tổng hợp ngữ pháp, collocation và từ vựng đời sống.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(181, "– Mary: Do you know how to play the violin?\n– John: I'm learning. I go to classes _____ Tuesdays and Thursdays.", ["on", "at", "in", "by"], 0, "**on + thứ trong tuần** (*on Tuesdays and Thursdays*)."),
       mk(182, "– Teacher: Which form of art are you most interested _____?\n– Student: I really like abstract art.", ["for", "with", "by", "in"], 3, "**interested in** = thích thú, quan tâm đến."),
@@ -107,7 +107,7 @@ export const MCQ_TESTS_PART2: SkillTestSet[] = [
     label: "Đề 8",
     title: "Bứt phá trắc nghiệm — Đề 8 (Câu 211–240)",
     description: "30 câu trắc nghiệm tổng hợp mệnh đề quan hệ, lượng từ, phrasal verbs.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(211, "– Titi: I’m _____ for a picnic with some old friends of mine, we haven’t seen them for a long time.\n– Joe: That sounds amazing! I’m sure you’ll all have a great time.", ["planning", "celebrating", "moving", "polluting"], 0, "**planning for a picnic** = lên kế hoạch đi dã ngoại."),
       mk(212, "– Linh: Tuấn’s vocabulary range is not wide enough, _____ he is not able to write good essays.\n– Nam: Yeah, I think he should read more and try using new words in his writing.", ["but", "so", "because", "although"], 1, "Chỉ kết quả → **so** (vì thế)."),
@@ -147,7 +147,7 @@ export const MCQ_TESTS_PART2: SkillTestSet[] = [
     label: "Đề 9",
     title: "Bứt phá trắc nghiệm — Đề 9 (Câu 241–270)",
     description: "30 câu trắc nghiệm luyện cấu trúc V-ing/to-V, liên từ và từ vựng học thuật.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(241, "– David: _____\n– Jack: That’s great! You’ll learn how to mix drinks and create cocktails.", ["I’m responsible for keeping the bar area clean as an apprentice", "As a bartender, I usually interact with customers and take their orders.", "I used to get an apprenticeship as a bartender at a local bar.", "I’m going to get an apprenticeship with an experienced bartender."], 3, "Đáp *You’ll learn how to...* (tương lai) khớp với **I’m going to get an apprenticeship...** (**D**)."),
       mk(242, "– Anna: Ugh, the traffic this morning is a nightmare! I’ve never seen so many cars.\n– Ben: I know, right? _____ it's so noisy and crowded, I actually love walking through the city.", ["Despite", "Although", "Because", "Because of"], 1, "**Although + mệnh đề** = mặc dù."),
@@ -187,7 +187,7 @@ export const MCQ_TESTS_PART2: SkillTestSet[] = [
     label: "Đề 10",
     title: "Bứt phá trắc nghiệm — Đề 10 (Câu 271–299)",
     description: "29 câu trắc nghiệm tổng hợp cuối bộ Bứt phá tuyển sinh 10.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(271, "– Daisy: _____\n– Hazel: I agree, their pasta is simply amazing!", ["I'm craving a big plate of french fries right now.", "Have you seen the new Italian film that just came out?", "We should go to Luigi's Italian Bistro sometime.", "Italian food is too heavy for me most of the time."], 2, "Khớp với *I agree, their pasta is simply amazing!* → **C**."),
       mk(272, "– Emily: Hey, do you know what time the concert starts?\n– Liam: Yeah! The organizers said it’ll begin exactly _____ 7 p.m., so we should probably get there a bit earlier.", ["at", "on", "in", "by"], 0, "**at + giờ cụ thể** (*at 7 p.m.*)."),

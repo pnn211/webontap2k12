@@ -280,7 +280,7 @@ export default function TiengAnhPage() {
                   <h2 className="mt-4 text-xl font-extrabold leading-snug">{sk.label}</h2>
                   {isTestSkill && (
                     <p className="mt-1 text-xs font-semibold text-white/85">
-                      {tests.length} đề ngắn · ~{perTest} câu/đề · Thực chiến 30p
+                      {tests.length} đề ngắn · ~{perTest} câu/đề · Thực chiến {tests[0].durationMinutes}p
                     </p>
                   )}
                 </div>

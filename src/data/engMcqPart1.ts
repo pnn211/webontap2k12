@@ -27,7 +27,7 @@ export const MCQ_TESTS_PART1: SkillTestSet[] = [
     label: "Đề 1",
     title: "Bứt phá trắc nghiệm — Đề 1 (Câu 1–30)",
     description: "30 câu trắc nghiệm tổng hợp ngữ pháp, từ vựng, giới từ, giao tiếp.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(1, "– Linda: I just couldn’t concentrate on my lesson _____ the constant drilling noise next door.\n– Tom: That must have been really annoying.", ["despite", "although", "because of", "because"], 2, "**because of** + cụm danh từ chỉ nguyên nhân (tiếng ồn khoan liên tục)."),
       mk(2, "– Jerry: Where are you planning to stay when you're _____ Hue Imperial City for the weekend?\n– Lisa: I’ve booked a cozy hotel near the Perfume River.", ["at", "on", "in", "under"], 2, "Dùng giới từ **in** trước tên thành phố/địa danh rộng (**in Hue Imperial City**)."),
@@ -67,7 +67,7 @@ export const MCQ_TESTS_PART1: SkillTestSet[] = [
     label: "Đề 2",
     title: "Bứt phá trắc nghiệm — Đề 2 (Câu 31–60)",
     description: "30 câu trắc nghiệm tổng hợp ngữ pháp, cụm động từ và tình huống giao tiếp.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(31, "– Jake: I saw a group of young people wearing ao dai at the weekend market!\n– Ben: Yes! The ao dai has become trendy again, and now people wear it _____ various occasions, not just formal events.", ["in", "at", "on", "with"], 2, "Cụm **on various occasions** = vào nhiều dịp khác nhau."),
       mk(32, "– Lisa: I saw Anna leave her lunch untouched. What happened?\n– Kevin: She accidentally added too much salt _____ her soup. It was too salty to eat!", ["from", "on", "to", "at"], 2, "**add sth to sth** = thêm cái gì vào cái gì."),
@@ -107,7 +107,7 @@ export const MCQ_TESTS_PART1: SkillTestSet[] = [
     label: "Đề 3",
     title: "Bứt phá trắc nghiệm — Đề 3 (Câu 61–90)",
     description: "30 câu trắc nghiệm luyện phản xạ từ vựng, liên từ, đại từ quan hệ.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(61, "– An: Are you going to the music festival this year? That sounds amazing!\n– Chân: Yes! I’ll be there _____ the weekend.", ["in", "about", "on", "with"], 2, "Anh–Mỹ dùng **on the weekend** (Anh–Anh dùng *at the weekend*)."),
       mk(62, "– Sang: Guess what? I learned a new word today — and it's actually really cool!\n– Kim: Really? What does it mean? And how did you come _____ it?", ["over", "with", "to", "across"], 3, "**come across** = tình cờ bắt gặp."),
@@ -147,7 +147,7 @@ export const MCQ_TESTS_PART1: SkillTestSet[] = [
     label: "Đề 4",
     title: "Bứt phá trắc nghiệm — Đề 4 (Câu 91–120)",
     description: "30 câu trắc nghiệm luyện thì, cụm động từ, liên từ và từ vựng học thuật.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(91, "– Thanh: Have you noticed that Diem has changed a lot recently?\n– Hari: Yes, he hasn't been the same _____ he lost his job. It's like he's a completely different person now.", ["since", "on", "for", "in"], 0, "Hiện tại hoàn thành + **since** + quá khứ đơn."),
       mk(92, "– Romeo: What language do you think people use to write the science books?\n– Emily: As I know, all the science books are written _____ English.", ["by", "with", "in", "from"], 2, "**in English** (viết bằng tiếng Anh)."),
@@ -187,7 +187,7 @@ export const MCQ_TESTS_PART1: SkillTestSet[] = [
     label: "Đề 5",
     title: "Bứt phá trắc nghiệm — Đề 5 (Câu 121–150)",
     description: "30 câu trắc nghiệm tổng hợp ngữ pháp, collocation và phản xạ giao tiếp.",
-    durationMinutes: 30,
+    durationMinutes: 45,
     questions: [
       mk(121, "– Đạt: Hey, do your grandparents still read books?\n– Thành: _____ my grandparents are very old, they can still read slowly without glasses.", ["If", "However", "Although", "Because"], 2, "**Although + mệnh đề** chỉ sự tương phản."),
       mk(122, "– Jason: How's James been lately? He seems to be quite busy.\n– Kai: James is quite easy-going. He can _____ well with many types of people.", ["get on", "take on", "go on", "come on"], 0, "**get on well with** = hòa thuận với ai."),
