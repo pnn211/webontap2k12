@@ -106,11 +106,11 @@ const EXAM_2026: RealEnglishExam = {
           {
             meaning: "1. [countable] a thing that you do often and almost without thinking, especially something that is hard to stop doing",
             examples: [
-              "You need to change your eating habits.",
-              "Most of us have some undesirable habits.",
-              "The strategy is helping children develop the habit of reading for fun.",
-              "It's all right to borrow money occasionally, but don't let it become a habit.",
-              "It's not easy for children to break the habit of using digital devices while having meals.",
+              "You need to change your **eating habits**.",
+              "Most of us **have** some undesirable **habits**.",
+              "The strategy is helping children **develop the habit** of reading for fun.",
+              "It's all right to borrow money occasionally, but don't **let it become a habit**.",
+              "It's not easy for children to **break the habit** of using digital devices while having meals.",
             ],
           },
         ],
@@ -201,11 +201,11 @@ const EXAM_2025: RealEnglishExam = {
           {
             meaning: "1. to give something to somebody or make it available for them to use (SYNONYM: supply)",
             examples: [
-              "Please provide the following information.",
-              "The exhibition provides an opportunity for local artists to show their work.",
-              "She did not provide any evidence to substantiate the claims.",
-              "We are here to provide a service for the public.",
-              "We provide financial support to low-income families.",
+              "Please **provide** the following **information**.",
+              "The exhibition **provides an opportunity** for local artists to show their work.",
+              "She did not **provide any evidence** to substantiate the claims.",
+              "We are here to **provide a service** for the public.",
+              "We **provide financial support** to low-income families.",
             ],
           },
         ],
