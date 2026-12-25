@@ -23,6 +23,7 @@ import { READING_TESTS } from "@/data/engReading";
 import { CLOZE_TESTS } from "@/data/engCloze";
 import { WORDFORM_TESTS } from "@/data/engWordform";
 import { DICTIONARY_TESTS } from "@/data/engDictionary";
+import { REWRITE_TESTS } from "@/data/engRewrite";
 import { ENGLISH_SKILLS, type EnglishCategory } from "@/types";
 import { PROGRESS_SYNC_EVENT, getAttempts, getEnglishProgress } from "@/lib/storage";
 
@@ -70,6 +71,11 @@ const SKILL_META: Record<
     badge: "DICTIONARY",
     icon: BookA,
   },
+  rewrite: {
+    color: "from-teal-600 to-emerald-700",
+    badge: "REWRITE",
+    icon: FilePenLine,
+  },
   vocabulary: {
     color: "from-emerald-600 to-teal-700",
     badge: "VOCABULARY",
@@ -110,7 +116,8 @@ export default function KiemTraAnhIndexPage() {
             READING_TESTS.length +
             CLOZE_TESTS.length +
             WORDFORM_TESTS.length +
-            DICTIONARY_TESTS.length}{" "}
+            DICTIONARY_TESTS.length +
+            REWRITE_TESTS.length}{" "}
           đề luyện
         </span>
         <h1 className="mt-2 text-2xl font-black sm:text-3xl">
@@ -140,6 +147,8 @@ export default function KiemTraAnhIndexPage() {
               ? WORDFORM_TESTS
               : sk.id === "dictionary"
               ? DICTIONARY_TESTS
+              : sk.id === "rewrite"
+              ? REWRITE_TESTS
               : [];
           const isTestSkill = tests.length > 0;
           const perTest = isTestSkill ? tests[0].questions.length : 0;

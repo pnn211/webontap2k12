@@ -25,6 +25,7 @@ import { READING_TESTS } from "@/data/engReading";
 import { CLOZE_TESTS } from "@/data/engCloze";
 import { WORDFORM_TESTS } from "@/data/engWordform";
 import { DICTIONARY_TESTS } from "@/data/engDictionary";
+import { REWRITE_TESTS } from "@/data/engRewrite";
 import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt, type QuestionItem } from "@/types";
 import { MathText } from "@/components/MathText";
 import { SignCard } from "@/components/SignCard";
@@ -64,7 +65,13 @@ function formatClock(sec: number) {
 const WORDFORM_STORAGE_KEY = "v10_wordform_progress";
 
 function normalizeWord(s: string) {
-  return s.trim().replace(/\s+/g, " ").toLowerCase();
+  return s
+    .trim()
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/[.!?]+$/g, "")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
 }
 
 function isTextCorrect(val: string | undefined, q: QuestionItem): boolean {
@@ -108,6 +115,7 @@ export default function KiemTraAnhSkillPage() {
     if (skillInfo.id === "cloze") return CLOZE_TESTS;
     if (skillInfo.id === "wordform") return WORDFORM_TESTS;
     if (skillInfo.id === "dictionary") return DICTIONARY_TESTS;
+    if (skillInfo.id === "rewrite") return REWRITE_TESTS;
     return [];
   }, [skillInfo.id]);
 
@@ -741,6 +749,8 @@ export default function KiemTraAnhSkillPage() {
                           const optionsText = q.qtype === "input"
                             ? q.dictEntry
                               ? `\n[Mục từ điển]: ${q.dictEntry.word} ${q.dictEntry.phonetic} (${q.dictEntry.pos})\n${q.dictEntry.definitions.map((d) => `${d.meaning}\n- ${d.examples.join("\n- ")}`).join("\n")}`
+                              : q.rewritePrefix
+                              ? `\nGợi ý viết tiếp: → ${q.rewritePrefix} ...`
                               : `\nTừ gốc trong ngoặc: (${q.baseWord || ""})`
                             : (q.options || [])
                                 .map((opt, oi) => `${String.fromCharCode(65 + oi)}. ${fmt(opt)}`)
@@ -773,13 +783,20 @@ export default function KiemTraAnhSkillPage() {
                   {q.qtype === "input" ? (
                     <div className="mt-3 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
+                        {q.rewritePrefix && (
+                          <span className="text-sm font-extrabold text-teal-800 dark:text-amber-300">
+                            → {q.rewritePrefix}
+                          </span>
+                        )}
                         <input
                           type="text"
                           value={typed}
                           disabled={practiceSubmitted}
                           onChange={(e) => saveWordformAnswer(q.id, e.target.value)}
                           placeholder={
-                            q.dictEntry
+                            q.rewritePrefix
+                              ? "Viết tiếp phần còn lại của câu..."
+                              : q.dictEntry
                               ? `Nhập cụm từ phù hợp từ "${q.dictEntry.word}"...`
                               : `Nhập dạng đúng của "${q.baseWord || ""}"...`
                           }
@@ -787,7 +804,9 @@ export default function KiemTraAnhSkillPage() {
                           autoCapitalize="none"
                           autoCorrect="off"
                           spellCheck={false}
-                          className={`h-11 w-full rounded-xl border px-4 text-sm font-semibold outline-none transition sm:max-w-sm disabled:cursor-default ${
+                          className={`h-11 rounded-xl border px-4 text-sm font-semibold outline-none transition disabled:cursor-default ${
+                            q.rewritePrefix ? "min-w-[220px] flex-1" : "w-full sm:max-w-sm"
+                          } ${
                             practiceSubmitted
                               ? isCorrect
                                 ? "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"
@@ -1183,6 +1202,11 @@ export default function KiemTraAnhSkillPage() {
 
                 {q.qtype === "input" ? (
                   <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {q.rewritePrefix && (
+                      <span className="text-sm font-extrabold text-teal-800 dark:text-amber-300">
+                        → {q.rewritePrefix}
+                      </span>
+                    )}
                     <input
                       type="text"
                       value={typed}
@@ -1191,7 +1215,9 @@ export default function KiemTraAnhSkillPage() {
                         setExamTextAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
                       }
                       placeholder={
-                        q.dictEntry
+                        q.rewritePrefix
+                          ? "Viết tiếp phần còn lại của câu..."
+                          : q.dictEntry
                           ? `Nhập cụm từ phù hợp từ "${q.dictEntry.word}"...`
                           : `Nhập dạng đúng của "${q.baseWord || ""}"...`
                       }
@@ -1199,7 +1225,9 @@ export default function KiemTraAnhSkillPage() {
                       autoCapitalize="none"
                       autoCorrect="off"
                       spellCheck={false}
-                      className={`h-11 w-full rounded-xl border px-4 text-sm font-semibold outline-none transition sm:max-w-sm disabled:cursor-default ${
+                      className={`h-11 rounded-xl border px-4 text-sm font-semibold outline-none transition disabled:cursor-default ${
+                        q.rewritePrefix ? "min-w-[220px] flex-1" : "w-full sm:max-w-sm"
+                      } ${
                         submitted
                           ? isCorrect
                             ? "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"

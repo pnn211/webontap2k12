@@ -25,6 +25,7 @@ import { READING_TESTS } from "@/data/engReading";
 import { CLOZE_TESTS } from "@/data/engCloze";
 import { WORDFORM_TESTS } from "@/data/engWordform";
 import { DICTIONARY_TESTS } from "@/data/engDictionary";
+import { REWRITE_TESTS } from "@/data/engRewrite";
 import { REAL_ENGLISH_EXAMS } from "@/data/engRealExams";
 import { ENGLISH_SKILLS } from "@/types";
 import { PROGRESS_SYNC_EVENT, getAttempts, getMasteredCards } from "@/lib/storage";
@@ -56,7 +57,8 @@ export default function HomePage() {
     READING_TESTS.length +
     CLOZE_TESTS.length +
     WORDFORM_TESTS.length +
-    DICTIONARY_TESTS.length;
+    DICTIONARY_TESTS.length +
+    REWRITE_TESTS.length;
   const engSkillCount = ENGLISH_SKILLS.length;
   const toanCount = SAMPLE_QUESTIONS.filter((q) => q.subject === "toan").length;
   const progressPct = totalCards > 0 ? Math.min(100, Math.round((masteredCount / totalCards) * 100)) : 0;

@@ -24,6 +24,7 @@ import { READING_TESTS } from "@/data/engReading";
 import { CLOZE_TESTS } from "@/data/engCloze";
 import { WORDFORM_TESTS } from "@/data/engWordform";
 import { DICTIONARY_TESTS } from "@/data/engDictionary";
+import { REWRITE_TESTS } from "@/data/engRewrite";
 import { ENGLISH_SKILLS, type EnglishCategory } from "@/types";
 import {
   PROGRESS_SYNC_EVENT,
@@ -75,6 +76,11 @@ const SKILL_META: Record<
     color: "from-cyan-600 to-blue-700",
     badge: "DICTIONARY",
     icon: BookA,
+  },
+  rewrite: {
+    color: "from-teal-600 to-emerald-700",
+    badge: "REWRITE",
+    icon: FilePenLine,
   },
   vocabulary: {
     color: "from-emerald-600 to-teal-700",
@@ -273,6 +279,8 @@ export default function TiengAnhPage() {
                 ? WORDFORM_TESTS
                 : sk.id === "dictionary"
                 ? DICTIONARY_TESTS
+                : sk.id === "rewrite"
+                ? REWRITE_TESTS
                 : [];
             const isTestSkill = tests.length > 0;
             const perTest = isTestSkill ? tests[0].questions.length : 0;

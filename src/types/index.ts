@@ -18,6 +18,7 @@ export type EnglishCategory =
   | "cloze"
   | "wordform"
   | "dictionary"
+  | "rewrite"
   | "vocabulary"
   | "grammar";
 
@@ -47,6 +48,7 @@ export interface QuestionItem {
   answer?: string;
   acceptedAnswers?: string[];
   baseWord?: string;
+  rewritePrefix?: string;
   solution: string;
   solutionImage?: string;
   hint?: string;
@@ -166,4 +168,5 @@ export const ENGLISH_SKILLS: {
   { id: "cloze", label: "Đục lỗ (Cloze Test)", desc: "5 đề điền từ vào đoạn văn (mỗi đề 2 bài · 12 câu)." },
   { id: "wordform", label: "Word Form (Từ loại)", desc: "7 đề tự điền dạng đúng của từ (~25 câu/đề · 45p)." },
   { id: "dictionary", label: "Từ điển (Dictionary)", desc: "6 đề · 30 từ điển (mỗi đề 5 từ · 10 câu điền cụm từ)." },
+  { id: "rewrite", label: "Bứt phá viết câu", desc: "5 đề · 120 câu viết lại câu (mỗi đề 25 câu · 60p)." },
 ];
