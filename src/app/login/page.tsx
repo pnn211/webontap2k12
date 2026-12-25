@@ -225,24 +225,45 @@ export default function LoginPage() {
           )}
 
           {mode === "signup" && (
-            <label htmlFor="auth-terms" className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-[var(--muted)]">
+            <label
+              htmlFor="auth-terms"
+              className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs leading-relaxed transition ${
+                acceptedTerms
+                  ? "border-emerald-300 bg-emerald-50/60 text-[var(--ink)] dark:border-emerald-800/60 dark:bg-emerald-950/25"
+                  : "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:border-red-300"
+              }`}
+            >
               <input
                 id="auth-terms"
                 type="checkbox"
+                required
                 checked={acceptedTerms}
-                onChange={(e) => setAcceptedTerms(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-red-800"
+                onChange={(e) => {
+                  setAcceptedTerms(e.target.checked);
+                  if (e.target.checked) setError("");
+                }}
+                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-red-800"
               />
               <span>
-                Tôi đồng ý với{" "}
-                <Link href="/quyen-rieng-tu" className="font-bold text-red-800 underline dark:text-amber-300">
+                Tôi đã đọc và đồng ý với{" "}
+                <Link
+                  href="/quyen-rieng-tu"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-red-800 underline dark:text-amber-300"
+                >
                   Chính sách quyền riêng tư
-                </Link>{" "}
-                và{" "}
-                <Link href="/dieu-khoan" className="font-bold text-red-800 underline dark:text-amber-300">
-                  Điều khoản sử dụng
                 </Link>
-                .
+                ,{" "}
+                <Link
+                  href="/dieu-khoan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-red-800 underline dark:text-amber-300"
+                >
+                  Điều khoản sử dụng
+                </Link>{" "}
+                và việc lưu trữ thông tin tài khoản, tiến độ học tập.
               </span>
             </label>
           )}
@@ -261,8 +282,8 @@ export default function LoginPage() {
 
           <button
             type="submit"
-            disabled={busy}
-            className="h-11 w-full cursor-pointer rounded-xl bg-red-800 text-sm font-bold text-white transition hover:bg-red-900 disabled:opacity-60"
+            disabled={busy || (mode === "signup" && !acceptedTerms)}
+            className="h-11 w-full cursor-pointer rounded-xl bg-red-800 text-sm font-bold text-white transition hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy
               ? "Đang xử lý…"
