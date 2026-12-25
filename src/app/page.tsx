@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   BookOpenCheck,
   Calculator,
+  CalendarDays,
+  Clock,
+  FileText,
   Layers,
   MessageSquare,
   School,
@@ -502,98 +506,130 @@ export default function HomePage() {
           <ExamCountdownCard />
         </div>
 
-        {/* Logged-in stats OR clean intro banner for guests */}
-        {user ? (
-          <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[
-              { label: "Chủ đề Flashcard", value: `${SAMPLE_DECKS.length} chủ đề` },
-              { label: "Từ vựng đã thuộc", value: `${masteredCount}/${totalCards}` },
-              { label: "Số bài đã nộp", value: `${attempts.length}` },
-              { label: "Điểm trung bình", value: `${avgScore}` },
-            ].map((st) => (
-              <div
-                key={st.label}
-                className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-center shadow-sm"
-              >
-                <p className="text-2xl font-black text-red-800 dark:text-amber-300">{st.value}</p>
-                <p className="mt-0.5 text-xs font-medium text-[var(--muted)]">{st.label}</p>
-              </div>
-            ))}
-          </section>
-        ) : (
-          <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm sm:flex-row sm:items-center">
-            <div className="flex items-start gap-3.5">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                <Layers className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="text-base font-extrabold">
-                  Học miễn phí, chia đề ngắn gọn nhẹ cho {SITE_CONFIG.cohort}
-                </h2>
-                <p className="mt-0.5 text-sm text-[var(--muted)]">
-                  Luyện từng đề ngắn 20–30 câu theo chế độ <strong>Luyện tập có AI</strong> hoặc{" "}
-                  <strong>Thực chiến 30p</strong>. Đăng nhập để lưu đồng bộ tiến độ và điểm số giữa các thiết bị.
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              <Link
-                href="/kiem-tra-anh/pronunciation"
-                className="rounded-full bg-red-800 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-red-900"
-              >
-                Làm thử một đề
-              </Link>
-              <Link
-                href="/login"
-                className="rounded-full border border-[var(--line)] bg-[var(--pill-bg)] px-5 py-2.5 text-xs font-bold transition hover:border-red-400"
-              >
-                Đăng nhập
-              </Link>
-            </div>
-          </section>
-        )}
+        {/* Exam Information Only (Desktop Home) */}
+        <section className="space-y-4">
+          {/* Disclaimer */}
+          <div className="flex items-center gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+            <p>
+              <strong>Lưu ý:</strong> Thông tin kỳ thi và lịch thi dự kiến năm học 2027–2028{" "}
+              <strong>chỉ mang tính chất tham khảo</strong>, chưa có xác nhận chính thức từ Sở GD&amp;ĐT TP.HCM.
+            </p>
+          </div>
 
-        {/* 4 Core Study Cards */}
-        <section>
-          <div className="mb-4 flex items-center justify-between">
+          <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
             <div>
-              <h2 className="text-xl font-extrabold">Bắt đầu ôn tập ngay</h2>
+              <h2 className="text-xl font-black text-[var(--ink)]">
+                Thông tin kỳ thi tuyển sinh vào 10 năm 2027
+              </h2>
               <p className="text-sm text-[var(--muted)]">
-                Chọn môn hoặc chuyên đề bạn muốn luyện hôm nay
+                Cấu trúc 3 môn thi thường và lịch thi dự kiến tại TP.HCM
               </p>
             </div>
             <Link
-              href="/tien-do"
-              className="hidden items-center gap-1 text-sm font-bold text-red-800 hover:underline dark:text-amber-300 sm:flex"
+              href="/tuyen-sinh"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs font-bold text-red-800 shadow-xs transition hover:border-red-300 hover:bg-red-50 dark:text-amber-300 dark:hover:bg-red-950/40"
             >
-              <TrendingUp className="h-4 w-4" /> Xem tiến độ
+              Xem điểm chuẩn &amp; tỉ lệ chọi <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {quickCards.map(({ href, title, desc, meta, icon: Icon, accent }) => (
-              <Link
-                key={href}
-                href={href}
-                className="group flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-red-300 hover:shadow-md dark:hover:border-red-700"
+          {/* 3 Official Exam Subjects */}
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              {
+                subject: "Ngữ văn",
+                time: "120 phút",
+                format: "Tự luận · Đọc hiểu & Làm văn (Nghị luận xã hội, Nghị luận văn học)",
+                accent: "border-blue-200 bg-blue-50/50 dark:border-blue-900/60 dark:bg-blue-950/25",
+                badge: "bg-blue-700 text-white",
+                icon: FileText,
+                iconCls: "text-blue-700 dark:text-sky-300",
+              },
+              {
+                subject: "Toán",
+                time: "120 phút",
+                format: "Tự luận · 7 bài (Parabol, Vi-ét, Xác suất, Thực tế & Hình học phẳng)",
+                accent: "border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/60 dark:bg-emerald-950/25",
+                badge: "bg-emerald-700 text-white",
+                icon: Calculator,
+                iconCls: "text-emerald-700 dark:text-emerald-300",
+              },
+              {
+                subject: "Ngoại ngữ (Tiếng Anh)",
+                time: "90 phút",
+                format: "40 câu · Trắc nghiệm, Biển báo, Đọc hiểu, Đục lỗ, Word Form, Từ điển & Viết câu",
+                accent: "border-red-200 bg-red-50/50 dark:border-red-900/60 dark:bg-red-950/25",
+                badge: "bg-red-800 text-white",
+                icon: BookOpenCheck,
+                iconCls: "text-red-800 dark:text-rose-300",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.subject}
+                  className={`rounded-2xl border p-5 shadow-xs ${item.accent}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-base font-black text-[var(--ink)]">
+                      <Icon className={`h-5 w-5 ${item.iconCls}`} />
+                      {item.subject}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${item.badge}`}
+                    >
+                      <Clock className="h-3 w-3" /> {item.time}
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[var(--muted)]">
+                    {item.format}
+                  </p>
+                  <p className="mt-3 border-t border-black/5 pt-2.5 text-[11px] font-bold text-[var(--ink)]/75 dark:border-white/10">
+                    Thang điểm 10 · Hệ số 1 · Lớp chuyên thi thêm môn chuyên (150p)
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Expected Schedule Timeline */}
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xs">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
+                <CalendarDays className="h-4 w-4 text-red-800 dark:text-amber-300" />
+                Lịch thi dự kiến (năm 2027)
+              </h3>
+              <span className="text-[11px] font-semibold text-[var(--muted)]">
+                Môn thi thứ 3 đề xuất: Ngoại ngữ
+              </span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {[
+                { date: "31/05/2027 (Sáng 9h30)", desc: "Thí sinh sinh hoạt quy chế thi tại điểm thi" },
+                { date: "01/06/2027", desc: "Sáng: Ngữ văn (120p) · Chiều: Ngoại ngữ (90p)" },
+                { date: "02/06/2027", desc: "Sáng: Toán (120p) · Chiều: Môn chuyên (150p)" },
+              ].map((row) => (
+                <div
+                  key={row.date}
+                  className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3"
+                >
+                  <p className="text-xs font-black text-blue-800 dark:text-sky-300">{row.date}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">{row.desc}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[11px] text-[var(--muted)]">
+              Nguồn tham khảo:{" "}
+              <a
+                href="https://thanhnien.vn/tuyen-sinh-lop-10-nam-2027-tai-tphcm-du-kien-ngay-thi-va-mon-thi-thu-3-185261223201730083.htm"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900 dark:text-sky-300"
               >
-                <div>
-                  <span className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${accent}`}>
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 text-base font-bold group-hover:text-red-800 dark:group-hover:text-amber-300">
-                    {title}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-3 text-xs font-semibold">
-                  <span className="text-[var(--muted)]">{meta}</span>
-                  <span className="inline-flex items-center gap-1 text-red-800 dark:text-amber-300">
-                    Mở <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
-                </div>
-              </Link>
-            ))}
+                Báo Thanh Niên — Tuyển sinh lớp 10 năm 2027 tại TP.HCM
+              </a>
+            </p>
           </div>
         </section>
 
