@@ -115,51 +115,53 @@ export default function TiengAnhPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
+      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
         <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
           Tiếng Anh · Tuyển sinh vào 10 TP.HCM
         </span>
-        <h1 className="mt-2 text-2xl font-black sm:text-3xl">
+        <h1 className="mt-2 text-xl font-black sm:text-3xl">
           Ôn tập Tiếng Anh toàn diện
         </h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Chọn 1 trong 2 phần chính bên dưới để bắt đầu ôn luyện ngay.
+        <p className="mt-0.5 text-xs text-[var(--muted)] sm:text-sm">
+          Chọn phần muốn ôn luyện bên dưới.
         </p>
 
-        {/* 2 Prominent Feature Selector Cards */}
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        {/* 2 Compact Side-by-Side Feature Selector Cards */}
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5">
           <button
             type="button"
             onClick={() => setTab("flashcard")}
-            className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 p-5 text-left transition-all duration-300 ease-out active:scale-[0.985] ${
+            className={`group flex cursor-pointer flex-col justify-between gap-2 rounded-2xl border-2 p-3 text-left transition-all duration-300 ease-out active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4 ${
               tab === "flashcard"
-                ? "border-emerald-600 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-lg"
+                ? "border-emerald-600 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md"
                 : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-sm"
             }`}
           >
-            <div className="flex items-start gap-3.5">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <span
-                className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${
                   tab === "flashcard"
                     ? "bg-white/20 text-white"
                     : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                 }`}
               >
-                <Layers className="h-6 w-6" />
+                <Layers className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
               </span>
-              <div>
-                <p className="text-lg font-black leading-snug">Ôn từ vựng</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black leading-tight sm:text-base">
+                  Ôn từ vựng
+                </p>
                 <p
-                  className={`mt-0.5 text-xs leading-relaxed ${
+                  className={`mt-0.5 hidden truncate text-xs sm:block ${
                     tab === "flashcard" ? "text-white/85" : "text-[var(--muted)]"
                   }`}
                 >
-                  Flashcard lật 3D · Gõ nghĩa kiểm tra · Phát âm chuẩn
+                  Flashcard &amp; trắc nghiệm
                 </p>
               </div>
             </div>
             <span
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
+              className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
                 tab === "flashcard"
                   ? "bg-white/25 text-white"
                   : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
@@ -172,35 +174,37 @@ export default function TiengAnhPage() {
           <button
             type="button"
             onClick={() => setTab("chuyen-de")}
-            className={`group flex cursor-pointer items-center justify-between gap-4 rounded-2xl border-2 p-5 text-left transition-all duration-300 ease-out active:scale-[0.985] ${
+            className={`group flex cursor-pointer flex-col justify-between gap-2 rounded-2xl border-2 p-3 text-left transition-all duration-300 ease-out active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4 ${
               tab === "chuyen-de"
-                ? "border-red-800 bg-gradient-to-br from-red-700 to-rose-800 text-white shadow-lg"
+                ? "border-red-800 bg-gradient-to-br from-red-700 to-rose-800 text-white shadow-md"
                 : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:-translate-y-0.5 hover:border-red-400 hover:shadow-sm"
             }`}
           >
-            <div className="flex items-start gap-3.5">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <span
-                className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${
                   tab === "chuyen-de"
                     ? "bg-white/20 text-white"
                     : "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
                 }`}
               >
-                <ListChecks className="h-6 w-6" />
+                <ListChecks className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
               </span>
-              <div>
-                <p className="text-lg font-black leading-snug">Ôn theo chuyên đề</p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black leading-tight sm:text-base">
+                  Chuyên đề
+                </p>
                 <p
-                  className={`mt-0.5 text-xs leading-relaxed ${
+                  className={`mt-0.5 hidden truncate text-xs sm:block ${
                     tab === "chuyen-de" ? "text-white/85" : "text-[var(--muted)]"
                   }`}
                 >
-                  Trắc nghiệm (10 đề) · Phát âm (3 đề) · Trọng âm (3 đề) · Biển báo (3 đề) · Reading (10 đề) · Đục lỗ (5 đề) · Word Form (7 đề)
+                  Đọc hiểu, ngữ pháp, viết
                 </p>
               </div>
             </div>
             <span
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
+              className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
                 tab === "chuyen-de"
                   ? "bg-white/25 text-white"
                   : "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
