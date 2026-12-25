@@ -17,8 +17,19 @@ export type EnglishCategory =
   | "reading"
   | "cloze"
   | "wordform"
+  | "dictionary"
   | "vocabulary"
   | "grammar";
+
+export interface DictionaryEntry {
+  word: string;
+  phonetic: string;
+  pos: string;
+  definitions: {
+    meaning: string;
+    examples: string[];
+  }[];
+}
 
 export type QuestionCategory = MathCategory | EnglishCategory;
 export type Difficulty = "easy" | "medium" | "hard";
@@ -43,6 +54,7 @@ export interface QuestionItem {
   signText?: string;
   signImage?: string;
   signKind?: "notice" | "email" | "prohibit" | "warning" | "info" | "eco" | "label";
+  dictEntry?: DictionaryEntry;
 }
 
 export interface FlashcardItem {
@@ -151,4 +163,5 @@ export const ENGLISH_SKILLS: {
   { id: "reading", label: "Reading (Đọc hiểu)", desc: "10 bài đọc hiểu gồm câu hỏi True/False và trắc nghiệm." },
   { id: "cloze", label: "Đục lỗ (Cloze Test)", desc: "5 đề điền từ vào đoạn văn (mỗi đề 2 bài · 12 câu)." },
   { id: "wordform", label: "Word Form (Từ loại)", desc: "7 đề tự điền dạng đúng của từ (~25 câu/đề · 45p)." },
+  { id: "dictionary", label: "Từ điển (Dictionary)", desc: "6 đề · 30 từ điển (mỗi đề 5 từ · 10 câu điền cụm từ)." },
 ];

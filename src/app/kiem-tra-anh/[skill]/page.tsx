@@ -24,9 +24,11 @@ import { SIGN_TESTS } from "@/data/engSigns";
 import { READING_TESTS } from "@/data/engReading";
 import { CLOZE_TESTS } from "@/data/engCloze";
 import { WORDFORM_TESTS } from "@/data/engWordform";
+import { DICTIONARY_TESTS } from "@/data/engDictionary";
 import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt, type QuestionItem } from "@/types";
 import { MathText } from "@/components/MathText";
 import { SignCard } from "@/components/SignCard";
+import { DictionaryCard } from "@/components/DictionaryCard";
 import { HighlightablePassage } from "@/components/HighlightablePassage";
 import {
   PROGRESS_SYNC_EVENT,
@@ -105,6 +107,7 @@ export default function KiemTraAnhSkillPage() {
     if (skillInfo.id === "reading") return READING_TESTS;
     if (skillInfo.id === "cloze") return CLOZE_TESTS;
     if (skillInfo.id === "wordform") return WORDFORM_TESTS;
+    if (skillInfo.id === "dictionary") return DICTIONARY_TESTS;
     return [];
   }, [skillInfo.id]);
 
@@ -687,11 +690,13 @@ export default function KiemTraAnhSkillPage() {
               const typed = practiceTextAnswers[q.id] || "";
               const isCorrect = isQuestionCorrect(q, practiceAnswers, practiceTextAnswers);
 
+              const showDict =
+                q.dictEntry &&
+                (idx === 0 || qs[idx - 1].dictEntry?.word !== q.dictEntry.word);
               return (
-                <article
-                  key={q.id}
-                  className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
-                >
+                <div key={q.id} className="space-y-3">
+                  {showDict && q.dictEntry && <DictionaryCard entry={q.dictEntry} />}
+                  <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <span className="rounded-full bg-[var(--pill-bg)] px-3 py-0.5 text-xs font-bold text-[var(--muted)]">
                       Câu {idx + 1} · {skillInfo.label}
@@ -734,7 +739,9 @@ export default function KiemTraAnhSkillPage() {
                             ? `\n[Đoạn văn đọc hiểu]:\n${activeTest.passageTitle ? activeTest.passageTitle + "\n" : ""}${activeTest.passage}`
                             : "";
                           const optionsText = q.qtype === "input"
-                            ? `\nTừ gốc trong ngoặc: (${q.baseWord || ""})`
+                            ? q.dictEntry
+                              ? `\n[Mục từ điển]: ${q.dictEntry.word} ${q.dictEntry.phonetic} (${q.dictEntry.pos})\n${q.dictEntry.definitions.map((d) => `${d.meaning}\n- ${d.examples.join("\n- ")}`).join("\n")}`
+                              : `\nTừ gốc trong ngoặc: (${q.baseWord || ""})`
                             : (q.options || [])
                                 .map((opt, oi) => `${String.fromCharCode(65 + oi)}. ${fmt(opt)}`)
                                 .join("\n");
@@ -771,7 +778,11 @@ export default function KiemTraAnhSkillPage() {
                           value={typed}
                           disabled={practiceSubmitted}
                           onChange={(e) => saveWordformAnswer(q.id, e.target.value)}
-                          placeholder={`Nhập dạng đúng của "${q.baseWord || ""}"...`}
+                          placeholder={
+                            q.dictEntry
+                              ? `Nhập cụm từ phù hợp từ "${q.dictEntry.word}"...`
+                              : `Nhập dạng đúng của "${q.baseWord || ""}"...`
+                          }
                           aria-label={`Đáp án câu ${idx + 1}`}
                           autoCapitalize="none"
                           autoCorrect="off"
@@ -859,7 +870,8 @@ export default function KiemTraAnhSkillPage() {
                       <MathText content={q.solution} className="inline" />
                     </div>
                   )}
-                </article>
+                  </article>
+                </div>
               );
             })}
 
@@ -1149,11 +1161,13 @@ export default function KiemTraAnhSkillPage() {
             const picked = examAnswers[q.id];
             const typed = examTextAnswers[q.id] || "";
             const isCorrect = isQuestionCorrect(q, examAnswers, examTextAnswers);
+            const showDict =
+              q.dictEntry &&
+              (idx === 0 || qs[idx - 1].dictEntry?.word !== q.dictEntry.word);
             return (
-              <article
-                key={q.id}
-                className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
-              >
+              <div key={q.id} className="space-y-3">
+                {showDict && q.dictEntry && <DictionaryCard entry={q.dictEntry} />}
+                <article className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
                 <p className="mb-2 text-xs font-bold text-[var(--muted)]">
                   Câu {idx + 1} · {skillInfo.label}
                 </p>
@@ -1176,7 +1190,11 @@ export default function KiemTraAnhSkillPage() {
                       onChange={(e) =>
                         setExamTextAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
                       }
-                      placeholder={`Nhập dạng đúng của "${q.baseWord || ""}"...`}
+                      placeholder={
+                        q.dictEntry
+                          ? `Nhập cụm từ phù hợp từ "${q.dictEntry.word}"...`
+                          : `Nhập dạng đúng của "${q.baseWord || ""}"...`
+                      }
                       aria-label={`Đáp án câu ${idx + 1}`}
                       autoCapitalize="none"
                       autoCorrect="off"
@@ -1259,7 +1277,8 @@ export default function KiemTraAnhSkillPage() {
                     <MathText content={q.solution} className="inline" />
                   </div>
                 )}
-              </article>
+                </article>
+              </div>
             );
           })}
           </div>

@@ -24,6 +24,7 @@ import { SIGN_TESTS } from "@/data/engSigns";
 import { READING_TESTS } from "@/data/engReading";
 import { CLOZE_TESTS } from "@/data/engCloze";
 import { WORDFORM_TESTS } from "@/data/engWordform";
+import { DICTIONARY_TESTS } from "@/data/engDictionary";
 import { ENGLISH_SKILLS } from "@/types";
 import { PROGRESS_SYNC_EVENT, getAttempts, getMasteredCards } from "@/lib/storage";
 import { SITE_CONFIG } from "@/lib/siteConfig";
@@ -53,7 +54,8 @@ export default function HomePage() {
     SIGN_TESTS.length +
     READING_TESTS.length +
     CLOZE_TESTS.length +
-    WORDFORM_TESTS.length;
+    WORDFORM_TESTS.length +
+    DICTIONARY_TESTS.length;
   const engSkillCount = ENGLISH_SKILLS.length;
   const toanCount = SAMPLE_QUESTIONS.filter((q) => q.subject === "toan").length;
   const progressPct = totalCards > 0 ? Math.min(100, Math.round((masteredCount / totalCards) * 100)) : 0;
@@ -83,6 +85,7 @@ export default function HomePage() {
       { title: "Reading (Đọc hiểu)", meta: "10 bài đọc · 60 câu", href: "/kiem-tra-anh/reading" },
       { title: "Đục lỗ (Cloze Test)", meta: "5 đề · 10 bài điền từ", href: "/kiem-tra-anh/cloze" },
       { title: "Word Form (Từ loại)", meta: "7 đề · 179 câu · 45p", href: "/kiem-tra-anh/wordform" },
+      { title: "Từ điển (Dictionary)", meta: "6 đề · 30 từ điển · 60 câu", href: "/kiem-tra-anh/dictionary" },
       ...SAMPLE_DECKS.map((d) => ({
         title: `Flashcard: ${d.title}`,
         meta: `${d.cards.length} từ vựng`,
@@ -165,7 +168,7 @@ export default function HomePage() {
     {
       href: "/tieng-anh",
       title: "Tiếng Anh toàn diện",
-      desc: "Gộp Flashcard từ vựng theo chủ đề và chuyên đề Trắc nghiệm, Phát âm, Trọng âm, Biển báo, Reading, Đục lỗ, Word Form.",
+      desc: "Gộp Flashcard từ vựng theo chủ đề và chuyên đề Trắc nghiệm, Phát âm, Trọng âm, Biển báo, Reading, Đục lỗ, Word Form, Từ điển.",
       meta: `${SAMPLE_DECKS.length} bộ từ · ${engSkillCount} chuyên đề · ${totalEngTests} đề`,
       icon: BookOpenCheck,
       accent: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
