@@ -242,8 +242,47 @@ body {
   }
 }
 
+@keyframes panel-collapse {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.985);
+  }
+}
+
+.accordion-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transition:
+    grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.28s ease,
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: grid-template-rows, opacity, transform;
+}
+
+.accordion-shell[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.accordion-shell > .accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.animate-panel-collapse {
+  animation: panel-collapse 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+  will-change: transform, opacity;
+}
+
 .page-transition-enter {
-  animation: page-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-enter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
@@ -281,12 +320,16 @@ body {
   .page-transition-enter,
   .animate-card-rise,
   .animate-panel-switch,
+  .animate-panel-collapse,
   .animate-backdrop-fade,
   .animate-sheet-up,
   .animate-drawer-in,
   .animate-chat-pop,
   .animate-top-bar {
     animation: none !important;
+  }
+  .accordion-shell {
+    transition: none !important;
   }
   html {
     scroll-behavior: auto;

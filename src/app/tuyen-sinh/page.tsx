@@ -146,6 +146,9 @@ const WISH_STORAGE_KEY = "v10_tuyen_sinh_wishes";
 
 export default function TuyenSinhPage() {
   const [activeTab, setActiveTab] = useState<TabId | null>(null);
+  const [renderedTab, setRenderedTab] = useState<TabId | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
   const [search, setSearch] = useState("");
   const [selectedWard, setSelectedWard] = useState("ALL");
   const [wardDropdownOpen, setWardDropdownOpen] = useState(false);
@@ -334,8 +337,37 @@ export default function TuyenSinhPage() {
     ? Math.min(...filteredSchools.map((s) => s.nv1))
     : null;
 
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
   const toggleTab = (id: TabId) => {
-    setActiveTab((prev) => (prev === id ? null : id));
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+
+    if (activeTab === id) {
+      // Smoothly collapse before unmounting
+      setActiveTab(null);
+      setPanelOpen(false);
+      closeTimerRef.current = window.setTimeout(() => {
+        setRenderedTab(null);
+        closeTimerRef.current = null;
+      }, 360);
+      return;
+    }
+
+    setActiveTab(id);
+    setRenderedTab(id);
+    setPanelOpen(false);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        setPanelOpen(true);
+      });
+    });
   };
 
   const renderPanel = (id: TabId) => {
@@ -1420,7 +1452,7 @@ export default function TuyenSinhPage() {
                   <div className="flex items-center justify-between">
                     <Icon className="h-6 w-6 opacity-90" />
                     <ChevronDown
-                      className={`h-5 w-5 transition-transform duration-200 ${
+                      className={`h-5 w-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
@@ -1439,7 +1471,17 @@ export default function TuyenSinhPage() {
                   </div>
                 </div>
               </button>
-              {isOpen && renderPanel(id)}
+              {renderedTab === id && (
+                <div
+                  className="accordion-shell min-w-0 w-full md:order-4 md:col-span-3"
+                  data-open={panelOpen ? "true" : "false"}
+                  aria-hidden={!panelOpen}
+                >
+                  <div className="accordion-inner min-w-0 w-full pb-1 pt-0.5">
+                    {renderPanel(id)}
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}

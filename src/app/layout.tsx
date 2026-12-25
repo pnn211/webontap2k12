@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { Navbar } from "@/components/Navbar";
 import { FloatingChat } from "@/components/FloatingChat";
 import { TopProgressBar } from "@/components/TopProgressBar";
+import { PageTransition } from "@/components/PageTransition";
 import { SITE_CONFIG } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
@@ -49,7 +50,7 @@ export default function RootLayout({
             <Navbar />
             <div className="app-shell-main flex min-h-screen flex-col">
               <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 pb-20 pt-5 sm:px-6">
-                {children}
+                <PageTransition>{children}</PageTransition>
               </main>
               <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-4 pb-36 pt-6 text-center text-xs text-[var(--muted)] md:py-6 md:pl-6 md:pr-52">
                 <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-3 sm:flex-row sm:justify-between">
