@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Bot, Lock, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MathText } from "./MathText";
@@ -14,7 +15,9 @@ interface ChatMsg {
 }
 
 export function FloatingChat() {
+  const pathname = usePathname();
   const { user } = useAuth();
+  const isExamSection = pathname.startsWith("/de-thuc-chien");
   const [open, setOpen] = useState(false);
   const [locked, setLocked] = useState(false);
   const [input, setInput] = useState("");
@@ -102,7 +105,7 @@ export function FloatingChat() {
     }
   }
 
-  if (locked) return null;
+  if (locked || isExamSection) return null;
 
   return (
     <>
