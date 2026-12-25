@@ -117,7 +117,7 @@ const TABS: {
   {
     id: "ti-le-choi",
     title: "Chỉ tiêu & tỉ lệ chọi",
-    desc: `Tổng hợp chỉ tiêu, NV1 và tỉ lệ chọi năm 2026 của ${COMPETITION_RATIO_2026.length} trường công lập (không gồm trường chuyên, chỉ tham khảo).`,
+    desc: `Tổng hợp chỉ tiêu, NV1 và tỉ lệ chọi năm 2026 của ${COMPETITION_RATIO_2026.length} trường công lập (chỉ mang tính tham khảo).`,
     badge: "Năm 2026 · Tham khảo",
     icon: Users,
     color: "from-emerald-600 to-teal-700",
@@ -1126,7 +1126,7 @@ export default function TuyenSinhPage() {
                 Dữ liệu năm 2026 — chỉ mang tính chất tham khảo
               </p>
               <p className="text-xs sm:text-sm">
-                Chỉ tiêu và tỉ lệ chọi năm nay chưa được công bố chính thức. Bảng dưới đây là số liệu của năm 2026–2027 để học sinh tham khảo (<strong>đã loại bỏ các trường chuyên</strong>).
+                Chỉ tiêu và tỉ lệ chọi năm nay chưa được công bố chính thức. Bảng dưới đây là số liệu của năm 2026–2027 để học sinh tham khảo.
               </p>
             </div>
           </div>
@@ -1135,9 +1135,6 @@ export default function TuyenSinhPage() {
             <h2 className="text-lg font-black sm:text-xl">
               Chỉ tiêu &amp; tỉ lệ chọi năm 2026 ({COMPETITION_RATIO_2026.length} trường công lập)
             </h2>
-            <p className="mt-0.5 text-xs text-[var(--muted)]">
-              Đã loại bỏ 4 trường chuyên (Lê Hồng Phong, Trần Đại Nghĩa, Hùng Vương, Lê Quý Đôn).
-            </p>
           </div>
 
           {/* Search & Animated Sort Controls */}
