@@ -1430,36 +1430,46 @@ export default function TuyenSinhPage() {
         </p>
       </div>
 
-      {/* 3 Tab Cards with Inline Mobile Accordion & Desktop Grid */}
-      <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+      {/* 3 Tab Cards — horizontal row on both mobile and desktop */}
+      <div className="grid w-full min-w-0 grid-cols-3 gap-2 sm:gap-3 md:gap-5">
         {TABS.map(({ id, title, desc, badge, icon: Icon, color }, index) => {
           const isOpen = activeTab === id;
           const orderCls =
-            index === 0 ? "md:order-1" : index === 1 ? "md:order-2" : "md:order-3";
+            index === 0 ? "order-1" : index === 1 ? "order-2" : "order-3";
+          const shortTitle =
+            id === "thong-tin" ? "Lịch thi" : id === "diem-chuan" ? "Điểm chuẩn" : "Tỉ lệ chọi";
           return (
             <div key={id} className="contents">
               <button
                 type="button"
                 onClick={() => toggleTab(id)}
                 aria-expanded={isOpen}
-                className={`group flex h-full w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left shadow-sm transition duration-200 active:scale-[0.99] ${orderCls} ${
+                className={`group flex h-full w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left shadow-sm transition duration-200 active:scale-[0.98] ${orderCls} ${
                   isOpen
                     ? "border-red-500 ring-2 ring-red-200 dark:border-amber-400 dark:ring-amber-900/50"
                     : "border-[var(--line)] hover:-translate-y-0.5 hover:shadow-md"
                 }`}
               >
-                <div className={`bg-gradient-to-br ${color} p-5 text-white`}>
-                  <div className="flex items-center justify-between">
-                    <Icon className="h-6 w-6 opacity-90" />
+                <div className={`bg-gradient-to-br ${color} p-3 text-white md:p-5`}>
+                  <div className="flex items-center justify-between gap-1">
+                    <Icon className="h-5 w-5 opacity-95 md:h-6 md:w-6" />
                     <ChevronDown
-                      className={`h-5 w-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`h-4 w-4 shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:h-5 md:w-5 ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </div>
-                  <h2 className="mt-3 text-lg font-extrabold leading-snug">{title}</h2>
+                  <h2 className="mt-2 truncate text-xs font-extrabold leading-tight md:hidden">
+                    {shortTitle}
+                  </h2>
+                  <h2 className="mt-3 hidden text-lg font-extrabold leading-snug md:block">
+                    {title}
+                  </h2>
+                  <p className="mt-1 text-[10px] font-semibold text-white/85 md:hidden">
+                    {isOpen ? "Thu gọn" : "Xem"}
+                  </p>
                 </div>
-                <div className="flex flex-1 flex-col justify-between p-5">
+                <div className="hidden flex-1 flex-col justify-between p-5 md:flex">
                   <p className="text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
                   <div className="mt-4 flex items-center justify-between gap-2">
                     <span className="inline-block rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-extrabold text-red-700 dark:border-red-800/70 dark:bg-red-950/60 dark:text-red-300">
@@ -1473,7 +1483,7 @@ export default function TuyenSinhPage() {
               </button>
               {renderedTab === id && (
                 <div
-                  className="accordion-shell min-w-0 w-full md:order-4 md:col-span-3"
+                  className="accordion-shell order-4 col-span-3 min-w-0 w-full"
                   data-open={panelOpen ? "true" : "false"}
                   aria-hidden={!panelOpen}
                 >
