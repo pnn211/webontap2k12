@@ -411,8 +411,18 @@ export default function RealExamRoomPage() {
                           )}
                         </p>
 
-                        {q.signText && (
-                          <SignCard text={q.signText} kind={q.signKind} />
+                        {q.signImage ? (
+                          <div className="my-3 flex justify-center">
+                            <div className="inline-flex rounded-2xl border border-[var(--line)] bg-white p-3 shadow-xs">
+                              <img
+                                src={q.signImage}
+                                alt={`Hình minh hoạ câu ${q.num}`}
+                                className="max-h-52 w-auto object-contain sm:max-h-60"
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          q.signText && <SignCard text={q.signText} kind={q.signKind} />
                         )}
 
                         {q.qtype === "mcq" ? (
