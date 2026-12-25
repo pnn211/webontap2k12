@@ -38,12 +38,10 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
     return () => window.clearInterval(id);
   }, []);
 
-  const cells = [
-    { label: "NGÀY", value: left ? String(left.days) : "—" },
-    { label: "GIỜ", value: left ? String(left.hours).padStart(2, "0") : "—" },
-    { label: "PHÚT", value: left ? String(left.minutes).padStart(2, "0") : "—" },
-    { label: "GIÂY", value: left ? String(left.seconds).padStart(2, "0") : "—" },
-  ];
+  const daysStr = left ? String(left.days) : "—";
+  const hoursStr = left ? String(left.hours).padStart(2, "0") : "--";
+  const minsStr = left ? String(left.minutes).padStart(2, "0") : "--";
+  const secsStr = left ? String(left.seconds).padStart(2, "0") : "--";
 
   if (compact) {
     return (
@@ -66,20 +64,32 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
           </Link>
         </div>
 
-        <div className="mt-3 grid grid-cols-4 gap-2">
-          {cells.map((c) => (
-            <div
-              key={c.label}
-              className="rounded-xl border border-[var(--line)] bg-[var(--bg)] py-2.5 text-center"
-            >
-              <p className="text-lg font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
-                {c.value}
-              </p>
-              <p className="mt-1 text-[9px] font-bold tracking-wider text-[var(--muted)]">
-                {c.label}
-              </p>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          {/* Big Days Tile */}
+          <div className="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-2.5 text-center dark:border-sky-800/70 dark:bg-blue-950/35">
+            <span className="text-2xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+              {daysStr}
+            </span>
+            <span className="mt-1 text-[9px] font-extrabold tracking-[0.14em] text-blue-700/80 dark:text-sky-300/80">
+              NGÀY
+            </span>
+          </div>
+
+          {/* Horizontal HH:MM:SS Row */}
+          <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5">
+            <p className="font-mono text-2xl font-black leading-none tracking-wider tabular-nums text-blue-800 dark:text-sky-300">
+              {hoursStr}
+              <span className="mx-0.5 text-blue-400 dark:text-sky-500">:</span>
+              {minsStr}
+              <span className="mx-0.5 text-blue-400 dark:text-sky-500">:</span>
+              {secsStr}
+            </p>
+            <div className="mt-1 flex items-center gap-5 text-[9px] font-bold tracking-wider text-[var(--muted)]">
+              <span>GIỜ</span>
+              <span>PHÚT</span>
+              <span>GIÂY</span>
             </div>
-          ))}
+          </div>
         </div>
       </section>
     );
@@ -110,20 +120,32 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        {cells.map((c) => (
-          <div
-            key={c.label}
-            className="flex flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--bg)]/80 px-3 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-blue-300 dark:hover:border-sky-600/60"
-          >
-            <span className="text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300 xl:text-[34px]">
-              {c.value}
-            </span>
-            <span className="mt-1.5 text-[11px] font-bold tracking-[0.14em] text-[var(--muted)]">
-              {c.label}
-            </span>
+      <div className="space-y-3">
+        {/* Big Days Box on Top */}
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-sky-800/70 dark:bg-blue-950/35">
+          <span className="text-5xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+            {daysStr}
+          </span>
+          <span className="mt-1.5 text-xs font-extrabold tracking-[0.18em] text-blue-700/80 dark:text-sky-300/80">
+            NGÀY
+          </span>
+        </div>
+
+        {/* Horizontal HH:MM:SS Row Underneath */}
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--bg)]/80 px-4 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <p className="flex items-center font-mono text-3xl font-black leading-none tracking-wide tabular-nums text-blue-800 dark:text-sky-300 xl:text-[34px]">
+            <span>{hoursStr}</span>
+            <span className="mx-1 text-blue-400 dark:text-sky-500">:</span>
+            <span>{minsStr}</span>
+            <span className="mx-1 text-blue-400 dark:text-sky-500">:</span>
+            <span>{secsStr}</span>
+          </p>
+          <div className="mt-1.5 grid w-full max-w-[190px] grid-cols-3 text-center text-[10px] font-bold tracking-[0.12em] text-[var(--muted)]">
+            <span>GIỜ</span>
+            <span>PHÚT</span>
+            <span>GIÂY</span>
           </div>
-        ))}
+        </div>
       </div>
     </aside>
   );
