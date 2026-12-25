@@ -23,7 +23,8 @@ import { MCQ_TESTS } from "@/data/engMcq";
 import { SIGN_TESTS } from "@/data/engSigns";
 import { READING_TESTS } from "@/data/engReading";
 import { CLOZE_TESTS } from "@/data/engCloze";
-import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt } from "@/types";
+import { WORDFORM_TESTS } from "@/data/engWordform";
+import { ENGLISH_SKILLS, type EnglishCategory, type ExamAttempt, type QuestionItem } from "@/types";
 import { MathText } from "@/components/MathText";
 import { SignCard } from "@/components/SignCard";
 import { HighlightablePassage } from "@/components/HighlightablePassage";
@@ -58,6 +59,39 @@ function formatClock(sec: number) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+const WORDFORM_STORAGE_KEY = "v10_wordform_progress";
+
+function normalizeWord(s: string) {
+  return s.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function isTextCorrect(val: string | undefined, q: QuestionItem): boolean {
+  if (!val || !val.trim()) return false;
+  const user = normalizeWord(val);
+  const targets = [q.answer || "", ...(q.acceptedAnswers || [])]
+    .map(normalizeWord)
+    .filter(Boolean);
+  return targets.includes(user);
+}
+
+function isQuestionAnswered(
+  q: QuestionItem,
+  mcqMap: Record<string, number>,
+  textMap: Record<string, string>
+): boolean {
+  return q.qtype === "input" ? Boolean(textMap[q.id]?.trim()) : mcqMap[q.id] !== undefined;
+}
+
+function isQuestionCorrect(
+  q: QuestionItem,
+  mcqMap: Record<string, number>,
+  textMap: Record<string, string>
+): boolean {
+  return q.qtype === "input"
+    ? isTextCorrect(textMap[q.id], q)
+    : mcqMap[q.id] === q.correctIndex;
+}
+
 export default function KiemTraAnhSkillPage() {
   const params = useParams<{ skill: string }>();
   const skillId = params.skill as EnglishCategory;
@@ -70,6 +104,7 @@ export default function KiemTraAnhSkillPage() {
     if (skillInfo.id === "signs") return SIGN_TESTS;
     if (skillInfo.id === "reading") return READING_TESTS;
     if (skillInfo.id === "cloze") return CLOZE_TESTS;
+    if (skillInfo.id === "wordform") return WORDFORM_TESTS;
     return [];
   }, [skillInfo.id]);
 
@@ -77,6 +112,7 @@ export default function KiemTraAnhSkillPage() {
 
   // Shared progress + attempts
   const [practiceAnswers, setPracticeAnswers] = useState<Record<string, number>>({});
+  const [practiceTextAnswers, setPracticeTextAnswers] = useState<Record<string, string>>({});
   const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
 
   // Active test & mode (only used for pronunciation / stress)
@@ -85,6 +121,7 @@ export default function KiemTraAnhSkillPage() {
 
   // Timed exam state
   const [examAnswers, setExamAnswers] = useState<Record<string, number>>({});
+  const [examTextAnswers, setExamTextAnswers] = useState<Record<string, string>>({});
   const [remainingSec, setRemainingSec] = useState(30 * 60);
   const [submitted, setSubmitted] = useState(false);
   const [practiceSubmitted, setPracticeSubmitted] = useState(false);
@@ -101,8 +138,10 @@ export default function KiemTraAnhSkillPage() {
 
   const activePracticeAnswered = useMemo(() => {
     if (!activeTest || mode !== "practice" || practiceSubmitted) return 0;
-    return activeTest.questions.filter((q) => practiceAnswers[q.id] !== undefined).length;
-  }, [activeTest, mode, practiceSubmitted, practiceAnswers]);
+    return activeTest.questions.filter((q) =>
+      isQuestionAnswered(q, practiceAnswers, practiceTextAnswers)
+    ).length;
+  }, [activeTest, mode, practiceSubmitted, practiceAnswers, practiceTextAnswers]);
 
   // Warn before closing/reloading browser tab while practice test is in progress
   useEffect(() => {
@@ -119,18 +158,45 @@ export default function KiemTraAnhSkillPage() {
     const load = () => {
       setPracticeAnswers(getEnglishProgress());
       setAttempts(getAttempts());
+      try {
+        const raw = window.localStorage.getItem(WORDFORM_STORAGE_KEY);
+        if (raw) setPracticeTextAnswers(JSON.parse(raw) as Record<string, string>);
+      } catch {}
     };
     load();
     window.addEventListener(PROGRESS_SYNC_EVENT, load);
     return () => window.removeEventListener(PROGRESS_SYNC_EVENT, load);
   }, []);
 
+  const saveWordformAnswer = (qId: string, val: string) => {
+    setPracticeTextAnswers((prev) => {
+      const next = { ...prev, [qId]: val };
+      try {
+        window.localStorage.setItem(WORDFORM_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const clearWordformAnswers = (qIds: string[]) => {
+    setPracticeTextAnswers((prev) => {
+      const next = { ...prev };
+      for (const id of qIds) delete next[id];
+      try {
+        window.localStorage.setItem(WORDFORM_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
   const submitExam = useCallback(() => {
     if (!activeTest || submitted) return;
     const qs = activeTest.questions;
-    const correct = qs.filter((q) => examAnswers[q.id] === q.correctIndex).length;
+    const correct = qs.filter((q) =>
+      isQuestionCorrect(q, examAnswers, examTextAnswers)
+    ).length;
     const wrongIds = qs
-      .filter((q) => examAnswers[q.id] !== q.correctIndex)
+      .filter((q) => !isQuestionCorrect(q, examAnswers, examTextAnswers))
       .map((q) => q.id);
     const score = Number(((correct / qs.length) * 10).toFixed(2));
     const usedSec = Math.max(1, activeTest.durationMinutes * 60 - remainingSec);
@@ -152,7 +218,7 @@ export default function KiemTraAnhSkillPage() {
     setAttempts(nextAttempts);
     setExamResult(record);
     setSubmitted(true);
-  }, [activeTest, submitted, examAnswers, remainingSec]);
+  }, [activeTest, submitted, examAnswers, examTextAnswers, remainingSec]);
 
   // Countdown timer ONLY in exam mode
   useEffect(() => {
@@ -191,11 +257,11 @@ export default function KiemTraAnhSkillPage() {
     options?: { resume?: boolean; restart?: boolean }
   ) {
     if (chosenMode === "practice" && !options?.resume && !options?.restart) {
-      const answeredCount = test.questions.filter(
-        (q) => practiceAnswers[q.id] !== undefined
+      const answeredCount = test.questions.filter((q) =>
+        isQuestionAnswered(q, practiceAnswers, practiceTextAnswers)
       ).length;
-      const correctCount = test.questions.filter(
-        (q) => practiceAnswers[q.id] === q.correctIndex
+      const correctCount = test.questions.filter((q) =>
+        isQuestionCorrect(q, practiceAnswers, practiceTextAnswers)
       ).length;
       if (answeredCount > 0) {
         setResumePrompt({ test, answeredCount, correctCount });
@@ -206,12 +272,14 @@ export default function KiemTraAnhSkillPage() {
     if (chosenMode === "practice" && options?.restart) {
       const next = clearEnglishSkillProgress(test.questions.map((q) => q.id));
       setPracticeAnswers(next);
+      clearWordformAnswers(test.questions.map((q) => q.id));
     }
 
     setResumePrompt(null);
     setActiveTest(test);
     setMode(chosenMode);
     setExamAnswers({});
+    setExamTextAnswers({});
     setRemainingSec(test.durationMinutes * 60);
     setSubmitted(false);
     setPracticeSubmitted(false);
@@ -229,6 +297,7 @@ export default function KiemTraAnhSkillPage() {
   function resetPractice(qIds: string[]) {
     const next = clearEnglishSkillProgress(qIds);
     setPracticeAnswers(next);
+    clearWordformAnswers(qIds);
     setPracticeSubmitted(false);
   }
 
@@ -267,11 +336,11 @@ export default function KiemTraAnhSkillPage() {
 
         <div className="grid gap-4 md:grid-cols-3">
           {skillTests.map((t) => {
-            const pAnswered = t.questions.filter(
-              (q) => practiceAnswers[q.id] !== undefined
+            const pAnswered = t.questions.filter((q) =>
+              isQuestionAnswered(q, practiceAnswers, practiceTextAnswers)
             ).length;
-            const pCorrect = t.questions.filter(
-              (q) => practiceAnswers[q.id] === q.correctIndex
+            const pCorrect = t.questions.filter((q) =>
+              isQuestionCorrect(q, practiceAnswers, practiceTextAnswers)
             ).length;
             const pPct = Math.round((pCorrect / t.questions.length) * 100);
 
@@ -411,8 +480,12 @@ export default function KiemTraAnhSkillPage() {
     const qs = activeTest.questions;
 
     if (mode === "practice") {
-      const answeredCount = qs.filter((q) => practiceAnswers[q.id] !== undefined).length;
-      const correctCount = qs.filter((q) => practiceAnswers[q.id] === q.correctIndex).length;
+      const answeredCount = qs.filter((q) =>
+        isQuestionAnswered(q, practiceAnswers, practiceTextAnswers)
+      ).length;
+      const correctCount = qs.filter((q) =>
+        isQuestionCorrect(q, practiceAnswers, practiceTextAnswers)
+      ).length;
 
       return (
         <div className={`mx-auto space-y-5 ${activeTest.passage ? "max-w-[1440px]" : "max-w-4xl"}`}>
@@ -611,8 +684,8 @@ export default function KiemTraAnhSkillPage() {
             >
             {qs.map((q, idx) => {
               const picked = practiceAnswers[q.id];
-              const answered = picked !== undefined;
-              const isCorrect = answered && picked === q.correctIndex;
+              const typed = practiceTextAnswers[q.id] || "";
+              const isCorrect = isQuestionCorrect(q, practiceAnswers, practiceTextAnswers);
 
               return (
                 <article
@@ -660,9 +733,11 @@ export default function KiemTraAnhSkillPage() {
                           const passagePart = activeTest.passage
                             ? `\n[Đoạn văn đọc hiểu]:\n${activeTest.passageTitle ? activeTest.passageTitle + "\n" : ""}${activeTest.passage}`
                             : "";
-                          const optionsText = (q.options || [])
-                            .map((opt, oi) => `${String.fromCharCode(65 + oi)}. ${fmt(opt)}`)
-                            .join("\n");
+                          const optionsText = q.qtype === "input"
+                            ? `\nTừ gốc trong ngoặc: (${q.baseWord || ""})`
+                            : (q.options || [])
+                                .map((opt, oi) => `${String.fromCharCode(65 + oi)}. ${fmt(opt)}`)
+                                .join("\n");
                           window.dispatchEvent(
                             new CustomEvent("ask-ai", {
                               detail: {
@@ -679,10 +754,52 @@ export default function KiemTraAnhSkillPage() {
                   </div>
 
                   <p className="whitespace-pre-line text-sm font-bold leading-relaxed sm:text-[15px]">
-                    {q.prompt}
+                    {q.prompt}{" "}
+                    {q.baseWord && (
+                      <span className="ml-1 inline-block rounded-lg bg-red-50 px-2 py-0.5 text-xs font-black tracking-wide text-red-800 dark:bg-red-950/60 dark:text-amber-300">
+                        ({q.baseWord})
+                      </span>
+                    )}
                   </p>
                   {(q.signImage || q.signText) && <SignCard image={q.signImage} text={q.signText} kind={q.signKind} />}
 
+                  {q.qtype === "input" ? (
+                    <div className="mt-3 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          value={typed}
+                          disabled={practiceSubmitted}
+                          onChange={(e) => saveWordformAnswer(q.id, e.target.value)}
+                          placeholder={`Nhập dạng đúng của "${q.baseWord || ""}"...`}
+                          aria-label={`Đáp án câu ${idx + 1}`}
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          className={`h-11 w-full rounded-xl border px-4 text-sm font-semibold outline-none transition sm:max-w-sm disabled:cursor-default ${
+                            practiceSubmitted
+                              ? isCorrect
+                                ? "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"
+                                : "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
+                              : typed.trim()
+                              ? "border-blue-500 bg-blue-50/40 dark:bg-blue-950/30"
+                              : "border-[var(--line)] bg-[var(--bg)] focus:border-blue-500"
+                          }`}
+                        />
+                        {practiceSubmitted && (
+                          <span
+                            className={`text-xs font-extrabold ${
+                              isCorrect
+                                ? "text-emerald-700 dark:text-emerald-300"
+                                : "text-rose-700 dark:text-rose-300"
+                            }`}
+                          >
+                            {isCorrect ? "✓ Đúng!" : `Đáp án đúng: ${q.answer}`}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {q.options?.map((opt, oi) => {
                       const letter = String.fromCharCode(65 + oi);
@@ -728,6 +845,7 @@ export default function KiemTraAnhSkillPage() {
                       );
                     })}
                   </div>
+                  )}
 
                   {practiceSubmitted && (
                     <div
@@ -837,7 +955,9 @@ export default function KiemTraAnhSkillPage() {
     }
 
     /* ---------- TIMED EXAM MODE (30 mins, NO AI, saves to Progress & Scores) ---------- */
-    const answeredCount = qs.filter((q) => examAnswers[q.id] !== undefined).length;
+    const answeredCount = qs.filter((q) =>
+      isQuestionAnswered(q, examAnswers, examTextAnswers)
+    ).length;
     const isLowTime = remainingSec <= 300;
 
     return (
@@ -1027,6 +1147,8 @@ export default function KiemTraAnhSkillPage() {
           >
           {qs.map((q, idx) => {
             const picked = examAnswers[q.id];
+            const typed = examTextAnswers[q.id] || "";
+            const isCorrect = isQuestionCorrect(q, examAnswers, examTextAnswers);
             return (
               <article
                 key={q.id}
@@ -1036,10 +1158,52 @@ export default function KiemTraAnhSkillPage() {
                   Câu {idx + 1} · {skillInfo.label}
                 </p>
                 <p className="whitespace-pre-line text-sm font-bold leading-relaxed sm:text-[15px]">
-                  {q.prompt}
+                  {q.prompt}{" "}
+                  {q.baseWord && (
+                    <span className="ml-1 inline-block rounded-lg bg-red-50 px-2 py-0.5 text-xs font-black tracking-wide text-red-800 dark:bg-red-950/60 dark:text-amber-300">
+                      ({q.baseWord})
+                    </span>
+                  )}
                 </p>
                 {(q.signImage || q.signText) && <SignCard image={q.signImage} text={q.signText} kind={q.signKind} />}
 
+                {q.qtype === "input" ? (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      value={typed}
+                      disabled={submitted}
+                      onChange={(e) =>
+                        setExamTextAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
+                      }
+                      placeholder={`Nhập dạng đúng của "${q.baseWord || ""}"...`}
+                      aria-label={`Đáp án câu ${idx + 1}`}
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      className={`h-11 w-full rounded-xl border px-4 text-sm font-semibold outline-none transition sm:max-w-sm disabled:cursor-default ${
+                        submitted
+                          ? isCorrect
+                            ? "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"
+                            : "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
+                          : typed.trim()
+                          ? "border-blue-500 bg-blue-50/40 dark:bg-blue-950/30"
+                          : "border-[var(--line)] bg-[var(--bg)] focus:border-blue-500"
+                      }`}
+                    />
+                    {submitted && (
+                      <span
+                        className={`text-xs font-extrabold ${
+                          isCorrect
+                            ? "text-emerald-700 dark:text-emerald-300"
+                            : "text-rose-700 dark:text-rose-300"
+                        }`}
+                      >
+                        {isCorrect ? "✓ Đúng!" : `Đáp án đúng: ${q.answer}`}
+                      </span>
+                    )}
+                  </div>
+                ) : (
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {q.options?.map((opt, oi) => {
                     const letter = String.fromCharCode(65 + oi);
@@ -1087,6 +1251,7 @@ export default function KiemTraAnhSkillPage() {
                     );
                   })}
                 </div>
+                )}
 
                 {submitted && (
                   <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs leading-relaxed">

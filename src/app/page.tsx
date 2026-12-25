@@ -65,6 +65,7 @@ export default function HomePage() {
       { title: "Biển báo & Thông báo", meta: "60 câu kèm hình thật", href: "/kiem-tra-anh/signs" },
       { title: "Reading (Đọc hiểu)", meta: "10 bài đọc · 60 câu", href: "/kiem-tra-anh/reading" },
       { title: "Đục lỗ (Cloze Test)", meta: "5 đề · 10 bài điền từ", href: "/kiem-tra-anh/cloze" },
+      { title: "Word Form (Từ loại)", meta: "7 đề · 179 câu · 45p", href: "/kiem-tra-anh/wordform" },
       ...SAMPLE_DECKS.map((d) => ({
         title: `Flashcard: ${d.title}`,
         meta: `${d.cards.length} từ vựng`,
@@ -99,8 +100,8 @@ export default function HomePage() {
     {
       href: "/tieng-anh",
       title: "Tiếng Anh",
-      meta: `${SAMPLE_DECKS.length} chủ đề · 34 đề`,
-      desc: "Trắc nghiệm, Reading, Đục lỗ, Biển báo",
+      meta: `${SAMPLE_DECKS.length} chủ đề · 41 đề`,
+      desc: "Trắc nghiệm, Reading, Đục lỗ, Word Form",
       icon: BookOpenCheck,
       surface: "bg-emerald-50/70 border-emerald-100 dark:bg-emerald-950/30 dark:border-emerald-900/50",
       iconBg: "bg-emerald-100/90 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200",
@@ -155,8 +156,8 @@ export default function HomePage() {
     {
       href: "/tieng-anh",
       title: "Tiếng Anh toàn diện",
-      desc: "Gộp Flashcard từ vựng theo chủ đề và chuyên đề Trắc nghiệm, Phát âm, Trọng âm, Biển báo, Reading, Đục lỗ.",
-      meta: `${SAMPLE_DECKS.length} chủ đề · 34 đề luyện`,
+      desc: "Gộp Flashcard từ vựng theo chủ đề và chuyên đề Trắc nghiệm, Phát âm, Trọng âm, Biển báo, Reading, Đục lỗ, Word Form.",
+      meta: `${SAMPLE_DECKS.length} chủ đề · 41 đề luyện`,
       icon: BookOpenCheck,
       accent: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
     },

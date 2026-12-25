@@ -9,6 +9,7 @@ import {
   Headphones,
   Layers,
   ListChecks,
+  PenLine,
   Signpost,
   SpellCheck2,
   Type,
@@ -21,6 +22,7 @@ import { MCQ_TESTS } from "@/data/engMcq";
 import { SIGN_TESTS } from "@/data/engSigns";
 import { READING_TESTS } from "@/data/engReading";
 import { CLOZE_TESTS } from "@/data/engCloze";
+import { WORDFORM_TESTS } from "@/data/engWordform";
 import { ENGLISH_SKILLS, type EnglishCategory } from "@/types";
 import {
   PROGRESS_SYNC_EVENT,
@@ -62,6 +64,11 @@ const SKILL_META: Record<
     color: "from-rose-600 to-pink-700",
     badge: "CLOZE TEST",
     icon: FilePenLine,
+  },
+  wordform: {
+    color: "from-orange-600 to-amber-700",
+    badge: "WORD FORM",
+    icon: PenLine,
   },
   vocabulary: {
     color: "from-emerald-600 to-teal-700",
@@ -176,7 +183,7 @@ export default function TiengAnhPage() {
                     tab === "chuyen-de" ? "text-white/85" : "text-[var(--muted)]"
                   }`}
                 >
-                  Trắc nghiệm (10 đề) · Phát âm (3 đề) · Trọng âm (3 đề) · Biển báo (3 đề) · Reading (10 đề) · Đục lỗ (5 đề)
+                  Trắc nghiệm (10 đề) · Phát âm (3 đề) · Trọng âm (3 đề) · Biển báo (3 đề) · Reading (10 đề) · Đục lỗ (5 đề) · Word Form (7 đề)
                 </p>
               </div>
             </div>
@@ -256,6 +263,8 @@ export default function TiengAnhPage() {
                 ? READING_TESTS
                 : sk.id === "cloze"
                 ? CLOZE_TESTS
+                : sk.id === "wordform"
+                ? WORDFORM_TESTS
                 : [];
             const isTestSkill = tests.length > 0;
             const perTest = isTestSkill ? tests[0].questions.length : 0;

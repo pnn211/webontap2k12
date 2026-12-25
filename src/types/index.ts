@@ -16,6 +16,7 @@ export type EnglishCategory =
   | "signs"
   | "reading"
   | "cloze"
+  | "wordform"
   | "vocabulary"
   | "grammar";
 
@@ -27,11 +28,14 @@ export interface QuestionItem {
   subject: Subject;
   category: QuestionCategory;
   difficulty: Difficulty;
-  qtype: "mcq" | "essay";
+  qtype: "mcq" | "essay" | "input";
   points?: number;
   prompt: string;
   options?: string[];
   correctIndex?: number;
+  answer?: string;
+  acceptedAnswers?: string[];
+  baseWord?: string;
   solution: string;
   solutionImage?: string;
   hint?: string;
@@ -146,4 +150,5 @@ export const ENGLISH_SKILLS: {
   { id: "signs", label: "Biển báo & Thông báo", desc: "Đọc hiểu biển báo, nhãn mác, email và thông báo ngắn." },
   { id: "reading", label: "Reading (Đọc hiểu)", desc: "10 bài đọc hiểu gồm câu hỏi True/False và trắc nghiệm." },
   { id: "cloze", label: "Đục lỗ (Cloze Test)", desc: "5 đề điền từ vào đoạn văn (mỗi đề 2 bài · 12 câu)." },
+  { id: "wordform", label: "Word Form (Từ loại)", desc: "7 đề tự điền dạng đúng của từ (~25 câu/đề · 45p)." },
 ];
