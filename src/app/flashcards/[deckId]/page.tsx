@@ -993,77 +993,118 @@ export default function FlashcardDeckPage() {
             )}
           </form>
 
-          {/* Bottom 5-button action bar */}
-          <div className="mx-auto grid max-w-xl grid-cols-5 items-start justify-items-center gap-2 pt-2 text-center">
-            {/* Prev */}
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => go(-1)}
-                className="inline-flex h-11 cursor-pointer items-center gap-0.5 px-2 text-sm font-bold text-sky-500 transition hover:text-sky-600"
-              >
-                <ChevronLeft className="h-4 w-4" /> Trước
-              </button>
-              <span className="hidden text-[10px] text-[var(--muted)] sm:block">
-                Ctrl+←
-              </span>
+          {/* Bottom action bar — 2 clean rows on mobile, 5-column row on desktop */}
+          <div className="mx-auto max-w-xl pt-2">
+            {/* Mobile layout (< sm): zero overlap, thumb-friendly */}
+            <div className="space-y-2.5 sm:hidden">
+              <div className="flex items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={markForgot}
+                  className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-rose-600 px-4 text-sm font-bold text-white shadow-sm transition active:scale-95"
+                >
+                  <X className="h-4 w-4 shrink-0" /> Quên
+                </button>
+                <button
+                  type="button"
+                  onClick={() => speak(current.term)}
+                  aria-label="Nghe phát âm"
+                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm transition active:scale-95"
+                >
+                  <Volume2 className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={markMastered}
+                  className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white shadow-sm transition active:scale-95"
+                >
+                  <Check className="h-4 w-4 shrink-0" /> Thuộc
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between px-1">
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  className="inline-flex h-9 cursor-pointer items-center gap-0.5 rounded-full px-3 text-sm font-bold text-sky-600 transition active:bg-sky-50 dark:text-sky-400"
+                >
+                  <ChevronLeft className="h-4 w-4" /> Trước
+                </button>
+                <span className="text-xs font-bold tabular-nums text-[var(--muted)]">
+                  {idx + 1} / {cards.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  className="inline-flex h-9 cursor-pointer items-center gap-0.5 rounded-full px-3 text-sm font-bold text-sky-600 transition active:bg-sky-50 dark:text-sky-400"
+                >
+                  Tiếp <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
-            {/* Speaker */}
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => speak(current.term)}
-                aria-label="Nghe phát âm"
-                className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
-              >
-                <Volume2 className="h-5 w-5" />
-              </button>
-              <span className="hidden text-[10px] text-[var(--muted)] sm:block">
-                Ctrl+S
-              </span>
-            </div>
+            {/* Desktop layout (>= sm) */}
+            <div className="hidden grid-cols-5 items-start justify-items-center gap-2 text-center sm:grid">
+              {/* Prev */}
+              <div className="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => go(-1)}
+                  className="inline-flex h-11 cursor-pointer items-center gap-0.5 px-2 text-sm font-bold text-sky-500 transition hover:text-sky-600"
+                >
+                  <ChevronLeft className="h-4 w-4" /> Trước
+                </button>
+                <span className="text-[10px] text-[var(--muted)]">Ctrl+←</span>
+              </div>
 
-            {/* Quên */}
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                onClick={markForgot}
-                className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 sm:px-5"
-              >
-                <X className="h-4 w-4" /> Quên
-              </button>
-              <span className="hidden text-[10px] text-[var(--muted)] sm:block">
-                Ctrl+1 / X
-              </span>
-            </div>
+              {/* Speaker */}
+              <div className="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => speak(current.term)}
+                  aria-label="Nghe phát âm"
+                  className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
+                >
+                  <Volume2 className="h-5 w-5" />
+                </button>
+                <span className="text-[10px] text-[var(--muted)]">Ctrl+S</span>
+              </div>
 
-            {/* Thuộc */}
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                onClick={markMastered}
-                className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-emerald-600 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 sm:px-5"
-              >
-                <Check className="h-4 w-4" /> Thuộc
-              </button>
-              <span className="hidden text-[10px] text-[var(--muted)] sm:block">
-                Ctrl+2
-              </span>
-            </div>
+              {/* Quên */}
+              <div className="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={markForgot}
+                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-rose-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-rose-700 active:scale-95"
+                >
+                  <X className="h-4 w-4" /> Quên
+                </button>
+                <span className="text-[10px] text-[var(--muted)]">Ctrl+1 / X</span>
+              </div>
 
-            {/* Next */}
-            <div className="flex flex-col items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => go(1)}
-                className="inline-flex h-11 cursor-pointer items-center gap-0.5 px-2 text-sm font-bold text-sky-500 transition hover:text-sky-600"
-              >
-                Tiếp <ChevronRight className="h-4 w-4" />
-              </button>
-              <span className="hidden text-[10px] text-[var(--muted)] sm:block">
-                Ctrl+→
-              </span>
+              {/* Thuộc */}
+              <div className="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={markMastered}
+                  className="inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-emerald-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
+                >
+                  <Check className="h-4 w-4" /> Thuộc
+                </button>
+                <span className="text-[10px] text-[var(--muted)]">Ctrl+2</span>
+              </div>
+
+              {/* Next */}
+              <div className="flex flex-col items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => go(1)}
+                  className="inline-flex h-11 cursor-pointer items-center gap-0.5 px-2 text-sm font-bold text-sky-500 transition hover:text-sky-600"
+                >
+                  Tiếp <ChevronRight className="h-4 w-4" />
+                </button>
+                <span className="text-[10px] text-[var(--muted)]">Ctrl+→</span>
+              </div>
             </div>
           </div>
         </>
