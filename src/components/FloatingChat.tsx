@@ -112,19 +112,15 @@ export function FloatingChat() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-20 right-4 z-40 flex cursor-pointer items-center gap-2 rounded-full bg-red-800 px-4 py-2.5 text-sm font-bold text-white shadow-xl transition hover:scale-105 hover:bg-red-900 active:scale-95 md:bottom-5 md:right-5 md:z-50 md:py-3"
-        aria-label="Mở Gia sư AI"
+        className="fixed bottom-20 right-4 z-40 grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-red-800 text-amber-300 shadow-lg ring-2 ring-white/80 transition hover:scale-105 hover:bg-red-900 active:scale-95 dark:ring-[#1b1a1f] md:bottom-5 md:right-5 md:z-50 md:h-[52px] md:w-[52px]"
+        aria-label={open ? "Đóng Gia sư AI" : "Hỏi Gia sư AI"}
+        title={open ? "Đóng Gia sư AI" : "Hỏi Gia sư AI"}
       >
         {open ? (
-          <X className="h-4 w-4 md:h-5 md:w-5" />
+          <X className="h-5 w-5 text-white" />
         ) : (
-          <>
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.9)] md:hidden" />
-            <Sparkles className="hidden h-5 w-5 text-amber-300 md:block" />
-          </>
+          <Sparkles className="h-5 w-5 text-amber-300 md:h-6 md:w-6" />
         )}
-        <span className="md:hidden">{open ? "Đóng" : "Hỏi AI"}</span>
-        <span className="hidden md:inline">{open ? "Đóng AI" : "Hỏi AI giải bài"}</span>
       </button>
 
       {open && (
