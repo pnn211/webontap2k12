@@ -469,7 +469,10 @@ export default function HomePage() {
                 <p className="mt-3.5 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300 xl:text-[15px]">
                   Cổng ôn thi phi lợi nhuận dành cho <strong>{SITE_CONFIG.cohort}</strong>: Flashcard{" "}
                   {totalCards} từ vựng, {totalEngTests} đề chuyên đề và{" "}
-                  {REAL_ENGLISH_EXAMS.length} đề thực chiến bấm giờ 90 phút.
+                  {REAL_ENGLISH_EXAMS.length} đề thực chiến bấm giờ 90 phút.{" "}
+                  <span className="font-semibold text-red-800 dark:text-amber-300">
+                    (Cổng ôn hiện không có môn Ngữ văn.)
+                  </span>
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -653,6 +656,11 @@ export default function HomePage() {
                   <p className="mt-3 border-t border-black/5 pt-2.5 text-[11px] font-bold text-[var(--ink)]/75 dark:border-white/10">
                     Thang điểm 10 · Hệ số 1 · Lớp chuyên thi thêm môn chuyên (150p)
                   </p>
+                  {item.subject === "Ngữ văn" && (
+                    <span className="mt-2 inline-block rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      Cổng ôn không hỗ trợ môn Ngữ văn
+                    </span>
+                  )}
                 </div>
               );
             })}
