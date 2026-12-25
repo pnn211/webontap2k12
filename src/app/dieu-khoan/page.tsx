@@ -32,12 +32,12 @@ export default function DieuKhoanPage() {
           <section>
             <h2 className="font-extrabold text-[var(--ink)]">4. Thay đổi &amp; góp ý</h2>
             <p className="mt-1">
-              Nội dung câu hỏi và tính năng sẽ tiếp tục được cập nhật. Mọi góp ý vui lòng liên hệ{" "}
+              Nội dung câu hỏi và tính năng sẽ tiếp tục được cập nhật. Mọi góp ý vui lòng gửi tại mục{" "}
               <a
-                href={`mailto:${SITE_CONFIG.contactEmail}`}
+                href="/cong-dong"
                 className="font-bold text-red-800 underline dark:text-amber-300"
               >
-                {SITE_CONFIG.contactEmail}
+                Cộng đồng
               </a>
               .
             </p>

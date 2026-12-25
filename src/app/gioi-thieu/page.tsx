@@ -40,16 +40,17 @@ export default function GioiThieuPage() {
         <div className="flex items-start gap-3">
           <Mail className="mt-0.5 h-5 w-5 shrink-0 text-blue-700 dark:text-blue-400" />
           <div>
-            <h2 className="text-base font-extrabold">Liên hệ &amp; Góp ý</h2>
+            <h2 className="text-base font-extrabold">Góp ý &amp; Báo lỗi</h2>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              Phát hiện đáp án sai, lỗi hiển thị, hoặc muốn đóng góp thêm đề mới? Hãy gửi email về:
+              Phát hiện đáp án sai, lỗi hiển thị, hoặc muốn đóng góp thêm đề mới? Hãy để lại góp ý tại mục{" "}
+              <Link
+                href="/cong-dong"
+                className="font-bold text-red-800 underline dark:text-amber-300"
+              >
+                Cộng đồng
+              </Link>{" "}
+              (hỗ trợ đăng ẩn danh).
             </p>
-            <a
-              href={`mailto:${SITE_CONFIG.contactEmail}`}
-              className="mt-2 inline-block font-bold text-red-800 underline dark:text-amber-300"
-            >
-              {SITE_CONFIG.contactEmail}
-            </a>
             <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold">
               <Link href="/quyen-rieng-tu" className="text-[var(--muted)] hover:underline">
                 Chính sách quyền riêng tư →

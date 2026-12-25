@@ -67,12 +67,6 @@ export default function RootLayout({
                     <Link href="/dieu-khoan" className="hover:text-[var(--ink)] hover:underline">
                       Điều khoản
                     </Link>
-                    <a
-                      href={`mailto:${SITE_CONFIG.contactEmail}`}
-                      className="hover:text-[var(--ink)] hover:underline"
-                    >
-                      Liên hệ
-                    </a>
                   </div>
                 </div>
               </footer>

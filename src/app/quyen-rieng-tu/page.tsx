@@ -37,16 +37,16 @@ export default function QuyenRiengTuPage() {
           </section>
 
           <section>
-            <h2 className="font-extrabold text-[var(--ink)]">5. Liên hệ xóa dữ liệu</h2>
+            <h2 className="font-extrabold text-[var(--ink)]">5. Yêu cầu xóa dữ liệu</h2>
             <p className="mt-1">
-              Nếu bạn muốn xóa tài khoản hoặc toàn bộ dữ liệu học tập, vui lòng gửi email tới{" "}
+              Nếu bạn muốn xóa tài khoản hoặc toàn bộ dữ liệu học tập, vui lòng gửi yêu cầu (có thể đăng ẩn danh) tại mục{" "}
               <a
-                href={`mailto:${SITE_CONFIG.contactEmail}`}
+                href="/cong-dong"
                 className="font-bold text-red-800 underline dark:text-amber-300"
               >
-                {SITE_CONFIG.contactEmail}
-              </a>
-              .
+                Cộng đồng
+              </a>{" "}
+              để ban quản trị hỗ trợ.
             </p>
           </section>
         </div>
