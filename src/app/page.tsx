@@ -424,8 +424,8 @@ export default function HomePage() {
       {/* ==================== DESKTOP HOME (>= 768px) ==================== */}
       <div className="hidden space-y-7 md:block">
         {/* IPclass-inspired Hero Banner + Live Exam Countdown (01/06/2027) */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_286px] xl:grid-cols-[minmax(0,1fr)_316px]">
-          <section className="relative flex min-h-[390px] overflow-hidden rounded-3xl border border-sky-100 bg-gradient-to-br from-[#f8fbff] via-[#eef6ff] to-[#dff0ff] shadow-sm dark:border-[var(--line)] dark:from-[#1b1b20] dark:via-[#1c212a] dark:to-[#17202c] xl:min-h-[420px]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-[minmax(0,1fr)_310px]">
+          <section className="relative flex min-h-[460px] overflow-hidden rounded-3xl border border-sky-100 bg-gradient-to-br from-[#f8fbff] via-[#eef6ff] to-[#dff0ff] shadow-sm dark:border-[var(--line)] dark:from-[#1b1b20] dark:via-[#1c212a] dark:to-[#17202c] xl:min-h-[520px]">
             {/* Subtle academic blueprint grid + soft sunlit glows */}
             <div
               aria-hidden="true"
@@ -445,7 +445,7 @@ export default function HomePage() {
               className="pointer-events-none absolute -bottom-20 left-12 h-56 w-56 rounded-full bg-amber-200/25 blur-3xl dark:bg-amber-400/10"
             />
 
-            <div className="relative z-10 grid w-full grid-cols-1 items-center gap-6 px-7 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-4 xl:px-10 xl:py-9">
+            <div className="relative z-10 grid w-full grid-cols-1 items-center gap-6 px-8 py-9 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.18fr)] lg:gap-6 xl:px-12 xl:py-11">
               {/* Left Typography & CTAs */}
               <div className="flex flex-col justify-center">
                 <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-blue-700 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white shadow-xs">
@@ -453,12 +453,12 @@ export default function HomePage() {
                   Hành trình chinh phục
                 </span>
 
-                <h1 className="mt-3 text-3xl font-black uppercase leading-[1.12] tracking-tight text-blue-950 dark:text-sky-100 xl:text-[40px]">
+                <h1 className="mt-3 text-3xl font-black uppercase leading-[1.1] tracking-tight text-blue-950 dark:text-sky-100 xl:text-[44px]">
                   Tuyển sinh vào 10{" "}
                   <span className="text-red-800 dark:text-amber-300">TP.HCM</span>
                 </h1>
 
-                <div className="mt-3 inline-flex w-fit flex-wrap items-center gap-2 rounded-xl border-2 border-blue-600/20 bg-white/95 px-3.5 py-1.5 text-xs font-black tracking-wide shadow-xs dark:border-sky-400/30 dark:bg-[#141316]/90 sm:text-[13px]">
+                <div className="mt-3.5 inline-flex w-fit flex-wrap items-center gap-2 rounded-xl border-2 border-blue-600/20 bg-white/95 px-4 py-1.5 text-xs font-black tracking-wide shadow-xs dark:border-sky-400/30 dark:bg-[#141316]/90 sm:text-sm">
                   <span className="text-emerald-700 dark:text-emerald-300">TOÁN 9</span>
                   <span className="text-[var(--muted)]">·</span>
                   <span className="text-blue-700 dark:text-sky-300">NGỮ VĂN 9</span>
@@ -466,19 +466,19 @@ export default function HomePage() {
                   <span className="text-red-700 dark:text-rose-300">TIẾNG ANH 9</span>
                 </div>
 
-                <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="mt-3.5 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300 xl:text-[15px]">
                   Cổng ôn thi phi lợi nhuận dành cho <strong>{SITE_CONFIG.cohort}</strong>: Flashcard{" "}
                   {totalCards} từ vựng, {totalEngTests} đề chuyên đề và{" "}
                   {REAL_ENGLISH_EXAMS.length} đề thực chiến bấm giờ 90 phút.
                 </p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <div className="mt-6 flex flex-wrap items-center gap-2.5">
                   <Link
                     href="/de-thuc-chien"
                     className="inline-flex h-10 items-center gap-2 rounded-full bg-red-800 px-5 text-xs font-extrabold text-white shadow-sm transition hover:bg-red-900 active:scale-95 sm:text-sm"
                   >
                     <Timer className="h-4 w-4 text-amber-300" />
-                    Đề thực chiến ({REAL_ENGLISH_EXAMS.length} đề)
+                    Đề thực chiến ({REAL_ENGLISH_EXAMS.length})
                   </Link>
                   <Link
                     href="/tieng-anh"
@@ -507,10 +507,10 @@ export default function HomePage() {
               </div>
 
               {/* Right Real Grade 9 Textbook Showcase on 2 Oak Floating Shelves */}
-              <div className="flex flex-col items-center justify-center gap-5 select-none">
+              <div className="flex flex-col items-center justify-center gap-6 select-none">
                 {/* Top Shelf: Toán 9 Tập 1 & Tập 2 */}
                 <div className="relative flex flex-col items-center">
-                  <div className="relative z-10 flex items-end justify-center gap-4 px-5">
+                  <div className="relative z-10 flex items-end justify-center gap-5 px-6">
                     {[
                       { src: "/books/toan-9-tap-1.jpg", alt: "Toán 9 Tập một", href: "/toan" },
                       { src: "/books/toan-9-tap-2.jpg", alt: "Toán 9 Tập hai", href: "/toan" },
@@ -518,50 +518,50 @@ export default function HomePage() {
                       <Link
                         key={b.src}
                         href={b.href}
-                        className="group relative block overflow-hidden rounded-[6px] bg-white shadow-[0_10px_20px_rgba(15,23,42,0.22),4px_0_0_#e2e8f0,5px_0_0_#cbd5e1] ring-1 ring-black/10 transition duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.03]"
-                        style={{ width: 92, aspectRatio: "3 / 4.15" }}
+                        className="group relative block w-[116px] overflow-hidden rounded-[7px] bg-white shadow-[0_12px_24px_rgba(15,23,42,0.22),5px_0_0_#e2e8f0,6px_0_0_#cbd5e1] ring-1 ring-black/10 transition duration-300 ease-out hover:-translate-y-2 hover:scale-[1.03] xl:w-[132px]"
+                        style={{ aspectRatio: "3 / 4.15" }}
                       >
                         <img
                           src={b.src}
                           alt={b.alt}
                           className="h-full w-full object-cover"
                         />
-                        <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-r from-black/20 to-transparent" />
+                        <div className="pointer-events-none absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-black/20 to-transparent" />
                       </Link>
                     ))}
                   </div>
                   {/* Oak Shelf Plank */}
-                  <div className="-mt-0.5 h-3 w-[250px] rounded-full bg-gradient-to-b from-[#e8cfa8] via-[#d3b07c] to-[#b58c55] shadow-[0_8px_14px_rgba(15,23,42,0.18)]" />
+                  <div className="-mt-0.5 h-3.5 w-[310px] rounded-full bg-gradient-to-b from-[#e8cfa8] via-[#d3b07c] to-[#b58c55] shadow-[0_10px_18px_rgba(15,23,42,0.18)] xl:w-[356px]" />
                 </div>
 
                 {/* Bottom Shelf: Ngữ văn 9 Tập 1 · Tiếng Anh 9 Global Success · Ngữ văn 9 Tập 2 */}
                 <div className="relative flex flex-col items-center">
-                  <div className="relative z-10 flex items-end justify-center gap-3.5 px-4">
+                  <div className="relative z-10 flex items-end justify-center gap-4 px-5">
                     {[
-                      { src: "/books/van-9-tap-1.jpg", alt: "Ngữ văn 9 Tập một", href: "/tuyen-sinh", w: 84 },
-                      { src: "/books/tieng-anh-9.jpg", alt: "Tiếng Anh 9 Global Success", href: "/tieng-anh", w: 94 },
-                      { src: "/books/van-9-tap-2.jpg", alt: "Ngữ văn 9 Tập hai", href: "/tuyen-sinh", w: 84 },
+                      { src: "/books/van-9-tap-1.jpg", alt: "Ngữ văn 9 Tập một", href: "/tuyen-sinh", cls: "w-[104px] xl:w-[118px]" },
+                      { src: "/books/tieng-anh-9.jpg", alt: "Tiếng Anh 9 Global Success", href: "/tieng-anh", cls: "w-[116px] xl:w-[132px]" },
+                      { src: "/books/van-9-tap-2.jpg", alt: "Ngữ văn 9 Tập hai", href: "/tuyen-sinh", cls: "w-[104px] xl:w-[118px]" },
                     ].map((b) => (
                       <Link
                         key={b.src}
                         href={b.href}
-                        className="group relative block overflow-hidden rounded-[6px] bg-white shadow-[0_10px_20px_rgba(15,23,42,0.22),4px_0_0_#e2e8f0,5px_0_0_#cbd5e1] ring-1 ring-black/10 transition duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.03]"
-                        style={{ width: b.w, aspectRatio: "3 / 4.15" }}
+                        className={`group relative block overflow-hidden rounded-[7px] bg-white shadow-[0_12px_24px_rgba(15,23,42,0.22),5px_0_0_#e2e8f0,6px_0_0_#cbd5e1] ring-1 ring-black/10 transition duration-300 ease-out hover:-translate-y-2 hover:scale-[1.03] ${b.cls}`}
+                        style={{ aspectRatio: "3 / 4.15" }}
                       >
                         <img
                           src={b.src}
                           alt={b.alt}
                           className="h-full w-full object-cover"
                         />
-                        <div className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-r from-black/20 to-transparent" />
+                        <div className="pointer-events-none absolute inset-y-0 left-0 w-2 bg-gradient-to-r from-black/20 to-transparent" />
                       </Link>
                     ))}
                   </div>
                   {/* Oak Shelf Plank */}
-                  <div className="-mt-0.5 h-3 w-[320px] rounded-full bg-gradient-to-b from-[#e8cfa8] via-[#d3b07c] to-[#b58c55] shadow-[0_8px_14px_rgba(15,23,42,0.18)]" />
+                  <div className="-mt-0.5 h-3.5 w-[395px] rounded-full bg-gradient-to-b from-[#e8cfa8] via-[#d3b07c] to-[#b58c55] shadow-[0_10px_18px_rgba(15,23,42,0.18)] xl:w-[450px]" />
                 </div>
 
-                <span className="-mt-2 rounded-full border border-blue-200/80 bg-white/90 px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-900 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-black/45 dark:text-sky-200">
+                <span className="-mt-2 rounded-full border border-blue-200/80 bg-white/95 px-4 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-blue-900 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-black/45 dark:text-sky-200">
                   Bộ sách giáo khoa lớp 9 · Ôn thi vào 10
                 </span>
               </div>
