@@ -356,7 +356,7 @@ export default function TuyenSinhPage() {
       closeTimerRef.current = window.setTimeout(() => {
         setRenderedTab(null);
         closeTimerRef.current = null;
-      }, 360);
+      }, 520);
       return;
     }
 
