@@ -20,6 +20,7 @@ import {
   Sun,
   Timer,
   TrendingUp,
+  User,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -331,6 +332,16 @@ export function Navbar() {
             {menuOpen && (
               <div className="absolute bottom-full left-0 z-50 mb-2 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
                 <Link
+                  href="/ho-so"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onNavigate?.();
+                  }}
+                  className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold hover:bg-[var(--pill-bg)]"
+                >
+                  <User className="h-3.5 w-3.5" /> Hồ sơ tài khoản
+                </Link>
+                <Link
                   href="/tien-do"
                   onClick={() => {
                     setMenuOpen(false);
@@ -468,6 +479,13 @@ export function Navbar() {
                     </div>
                     <p className="truncate text-[11px] text-[var(--muted)]">{user.email}</p>
                   </div>
+                  <Link
+                    href="/ho-so"
+                    onClick={() => setMobileAccountOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold hover:bg-[var(--pill-bg)]"
+                  >
+                    <User className="h-3.5 w-3.5 text-red-800 dark:text-amber-300" /> Hồ sơ tài khoản
+                  </Link>
                   <Link
                     href="/tien-do"
                     onClick={() => setMobileAccountOpen(false)}
