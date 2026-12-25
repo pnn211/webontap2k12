@@ -111,41 +111,38 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
             type="button"
             onClick={toggleMode}
             title="Bấm để chuyển đổi Ngày ↔ Tháng / Tuần / Ngày"
-            className="relative flex min-w-[104px] shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-blue-200/80 bg-blue-50/70 py-2.5 text-center transition hover:border-blue-400 active:scale-95 dark:border-sky-800/70 dark:bg-blue-950/35"
+            className="block w-[108px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-blue-200/80 bg-blue-50/70 py-2.5 text-center transition hover:border-blue-400 active:scale-95 dark:border-sky-800/70 dark:bg-blue-950/35"
           >
-            <div
-              className="flex w-[200%] items-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={{ transform: mode === "days" ? "translateX(0%)" : "translateX(-50%)" }}
-            >
+            <div className="w-full overflow-hidden">
               <div
-                className={`flex w-1/2 shrink-0 flex-col items-center justify-center px-2 transition-opacity duration-500 ${
-                  mode === "days" ? "opacity-100" : "opacity-0"
-                }`}
+                className="flex w-[200%] items-center will-change-transform"
+                style={{
+                  transform: mode === "days" ? "translate3d(0, 0, 0)" : "translate3d(-50%, 0, 0)",
+                  transition: "transform 750ms cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
               >
-                <span className="block text-2xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
-                  {daysStr}
-                </span>
-                <span className="mt-1 block text-[9px] font-extrabold tracking-[0.14em] text-blue-700/80 dark:text-sky-300/80">
-                  NGÀY
-                </span>
-              </div>
+                <div className="flex w-1/2 shrink-0 flex-col items-center justify-center px-2">
+                  <span className="block text-2xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                    {daysStr}
+                  </span>
+                  <span className="mt-1 block text-[9px] font-extrabold tracking-[0.14em] text-blue-700/80 dark:text-sky-300/80">
+                    NGÀY
+                  </span>
+                </div>
 
-              <div
-                className={`flex w-1/2 shrink-0 items-center justify-center gap-1.5 px-1.5 text-blue-800 transition-opacity duration-500 dark:text-sky-300 ${
-                  mode === "mwd" ? "opacity-100" : "opacity-0"
-                }`}
-              >
-                <div>
-                  <span className="block text-sm font-black leading-none tabular-nums">{left?.months ?? "—"}</span>
-                  <span className="text-[7.5px] font-bold opacity-80">THG</span>
-                </div>
-                <div>
-                  <span className="block text-sm font-black leading-none tabular-nums">{left?.weeks ?? "—"}</span>
-                  <span className="text-[7.5px] font-bold opacity-80">TUẦN</span>
-                </div>
-                <div>
-                  <span className="block text-sm font-black leading-none tabular-nums">{left?.remDays ?? "—"}</span>
-                  <span className="text-[7.5px] font-bold opacity-80">NGÀY</span>
+                <div className="flex w-1/2 shrink-0 items-center justify-center gap-1.5 px-1.5 text-blue-800 dark:text-sky-300">
+                  <div>
+                    <span className="block text-sm font-black leading-none tabular-nums">{left?.months ?? "—"}</span>
+                    <span className="text-[7.5px] font-bold opacity-80">THG</span>
+                  </div>
+                  <div>
+                    <span className="block text-sm font-black leading-none tabular-nums">{left?.weeks ?? "—"}</span>
+                    <span className="text-[7.5px] font-bold opacity-80">TUẦN</span>
+                  </div>
+                  <div>
+                    <span className="block text-sm font-black leading-none tabular-nums">{left?.remDays ?? "—"}</span>
+                    <span className="text-[7.5px] font-bold opacity-80">NGÀY</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -202,63 +199,60 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
           type="button"
           onClick={toggleMode}
           title="Bấm để chuyển đổi Ngày ↔ Tháng / Tuần / Ngày"
-          className="relative flex min-h-[116px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-blue-200/80 bg-blue-50/70 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-blue-400 hover:bg-blue-50 active:scale-[0.98] dark:border-sky-800/70 dark:bg-blue-950/35 dark:hover:border-sky-500"
+          className="block min-h-[118px] w-full cursor-pointer overflow-hidden rounded-2xl border border-blue-200/80 bg-blue-50/70 py-5 text-center shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-blue-400 hover:bg-blue-50 active:scale-[0.98] dark:border-sky-800/70 dark:bg-blue-950/35 dark:hover:border-sky-500"
         >
-          <div
-            className="flex w-[200%] items-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{ transform: mode === "days" ? "translateX(0%)" : "translateX(-50%)" }}
-          >
-            {/* Slide 1: Total Days */}
+          <div className="w-full overflow-hidden">
             <div
-              className={`w-1/2 shrink-0 px-4 text-center transition-opacity duration-500 ${
-                mode === "days" ? "opacity-100" : "opacity-0"
-              }`}
+              className="flex w-[200%] items-center will-change-transform"
+              style={{
+                transform: mode === "days" ? "translate3d(0, 0, 0)" : "translate3d(-50%, 0, 0)",
+                transition: "transform 750ms cubic-bezier(0.22, 1, 0.36, 1)",
+              }}
             >
-              <span className="block text-5xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
-                {daysStr}
-              </span>
-              <span className="mt-1.5 block text-xs font-extrabold tracking-[0.18em] text-blue-700/80 dark:text-sky-300/80">
-                NGÀY
-              </span>
-            </div>
+              {/* Slide 1: Total Days */}
+              <div className="w-1/2 shrink-0 px-4 text-center">
+                <span className="block text-5xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                  {daysStr}
+                </span>
+                <span className="mt-1.5 block text-xs font-extrabold tracking-[0.18em] text-blue-700/80 dark:text-sky-300/80">
+                  NGÀY
+                </span>
+              </div>
 
-            {/* Slide 2: Months / Weeks / Days */}
-            <div
-              className={`w-1/2 shrink-0 px-4 text-center transition-opacity duration-500 ${
-                mode === "mwd" ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
-                    {left?.months ?? "—"}
-                  </span>
-                  <span className="mt-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700/80 dark:text-sky-300/80">
-                    THÁNG
-                  </span>
-                </div>
-                <div className="border-x border-blue-200/80 dark:border-sky-800/70">
-                  <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
-                    {left?.weeks ?? "—"}
-                  </span>
-                  <span className="mt-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700/80 dark:text-sky-300/80">
-                    TUẦN
-                  </span>
-                </div>
-                <div>
-                  <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
-                    {left?.remDays ?? "—"}
-                  </span>
-                  <span className="mt-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700/80 dark:text-sky-300/80">
-                    NGÀY
-                  </span>
+              {/* Slide 2: Months / Weeks / Days */}
+              <div className="w-1/2 shrink-0 px-4 text-center">
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                      {left?.months ?? "—"}
+                    </span>
+                    <span className="mt-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700/80 dark:text-sky-300/80">
+                      THÁNG
+                    </span>
+                  </div>
+                  <div className="border-x border-blue-200/80 dark:border-sky-800/70">
+                    <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                      {left?.weeks ?? "—"}
+                    </span>
+                    <span className="mt-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700/80 dark:text-sky-300/80">
+                      TUẦN
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                      {left?.remDays ?? "—"}
+                    </span>
+                    <span className="mt-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700/80 dark:text-sky-300/80">
+                      NGÀY
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Smooth morphing dot indicator */}
-          <span className="mt-2.5 inline-flex items-center gap-1.5">
+          <div className="mt-2.5 flex items-center justify-center gap-1.5">
             <span
               className={`h-1.5 rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 mode === "days"
@@ -273,7 +267,7 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
                   : "w-1.5 bg-blue-300 dark:bg-sky-800"
               }`}
             />
-          </span>
+          </div>
         </button>
 
         {/* Horizontal HH:MM:SS Row Underneath */}
