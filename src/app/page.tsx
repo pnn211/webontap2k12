@@ -225,200 +225,233 @@ export default function HomePage() {
 
   return (
     <div className="space-y-8">
-      {/* ==================== MOBILE APP HOME (< 768px) ==================== */}
+      {/* ==================== MOBILE APP HOME (< 768px) — SYNCED WITH DESKTOP ==================== */}
       <div className="space-y-4 md:hidden">
-        {/* Compact Brand Thumbnail Banner on Mobile */}
-        <section className="animate-card-rise relative overflow-hidden rounded-[26px] bg-gradient-to-br from-[#6b0f1a] via-[#991b1b] to-[#4c0519] px-5 py-6 text-center text-white shadow-lg">
+        {/* Mobile Hero Banner with Real Grade 9 Textbook Shelves */}
+        <section className="animate-card-rise relative overflow-hidden rounded-3xl border border-sky-100 bg-gradient-to-br from-[#f8fbff] via-[#eef6ff] to-[#dff0ff] p-5 shadow-sm dark:border-[var(--line)] dark:from-[#1b1b20] dark:via-[#1c212a] dark:to-[#17202c]">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-amber-300/20 blur-2xl"
+            className="pointer-events-none absolute inset-0 opacity-60 dark:opacity-20"
+            style={{
+              backgroundImage:
+                "linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px)",
+              backgroundSize: "26px 26px",
+            }}
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-14 -left-10 h-36 w-36 rounded-full bg-rose-400/20 blur-2xl"
-          />
-          <div className="relative space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-black/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">
-              <Sparkles className="h-3 w-3" />
-              Cổng ôn tập Toán &amp; Tiếng Anh
-            </div>
-            <h1 className="text-[22px] font-black leading-tight tracking-tight text-amber-300 drop-shadow">
-              {SITE_CONFIG.title.toUpperCase()}
+          <div className="relative z-10 flex flex-col items-center text-center">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-700 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white shadow-xs">
+              <Sparkles className="h-3 w-3 text-amber-300" />
+              Hành trình chinh phục
+            </span>
+
+            <h1 className="mt-2.5 text-[26px] font-black uppercase leading-[1.12] tracking-tight text-blue-950 dark:text-sky-100">
+              Tuyển sinh vào 10{" "}
+              <span className="text-red-800 dark:text-amber-300">TP.HCM</span>
             </h1>
-            <div className="mx-auto inline-block rounded-lg bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-red-950 shadow-sm">
-              {SITE_CONFIG.tagline}
-            </div>
-          </div>
-        </section>
 
-        {/* Welcome & Progress Card */}
-        <section
-          className="mobile-hero-surface animate-card-rise rounded-[26px] border border-red-100/80 bg-[var(--surface)] p-5 shadow-sm dark:border-red-900/40"
-          style={{ animationDelay: "40ms" }}
-        >
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-red-800 dark:text-amber-300">
-            ÔN THI VÀO 10 · {SITE_CONFIG.cohort} TP.HCM
-          </p>
-
-          <h2 className="mt-1.5 text-[24px] font-black leading-[1.2] tracking-tight text-[var(--ink)]">
-            Xin chào,{" "}
-            <span className="text-red-800 dark:text-amber-300">{displayName}</span>{" "}
-            <span aria-hidden="true">👋</span>
-          </h2>
-
-          <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--muted)]">
-            Chọn một mục bên dưới để bắt đầu ôn tập. Hiện có Toán, Tiếng Anh và {totalCards} từ vựng.
-          </p>
-
-          {/* Inner Progress Card */}
-          <div className="mt-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-4 shadow-xs">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="text-sm font-medium text-[var(--muted)]">
-                <span className="text-xl font-black text-red-800 dark:text-amber-300">
-                  {masteredCount}
-                </span>{" "}
-                / {totalCards} từ vựng đã thuộc
-              </p>
-              {user && (
-                <span className="text-xs font-bold text-red-800 dark:text-amber-300">
-                  {progressPct}%
-                </span>
-              )}
+            <div className="mt-2.5 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-xl border-2 border-blue-600/20 bg-white/95 px-3 py-1 text-[11px] font-black tracking-wide shadow-xs dark:border-sky-400/30 dark:bg-[#141316]/90">
+              <span className="text-emerald-700 dark:text-emerald-300">TOÁN 9</span>
+              <span className="text-[var(--muted)]">·</span>
+              <span className="text-blue-700 dark:text-sky-300">NGỮ VĂN 9</span>
+              <span className="text-[var(--muted)]">·</span>
+              <span className="text-red-700 dark:text-rose-300">TIẾNG ANH 9</span>
             </div>
 
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--pill-bg)]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-red-800 to-amber-400 transition-all duration-700 ease-out"
-                style={{ width: `${user ? Math.max(progressPct, masteredCount > 0 ? 4 : 0) : 0}%` }}
-              />
+            <p className="mt-2.5 max-w-xs text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              Cổng ôn thi phi lợi nhuận cho <strong>{SITE_CONFIG.cohort}</strong>: {totalCards} từ vựng,{" "}
+              {totalEngTests} đề chuyên đề &amp; {REAL_ENGLISH_EXAMS.length} đề thực chiến 90p.{" "}
+              <span className="font-semibold text-red-800 dark:text-amber-300">
+                (Cổng ôn hiện không có môn Ngữ văn.)
+              </span>
+            </p>
+
+            {/* Compact Real Grade 9 Textbook Showcase */}
+            <div className="mt-4 flex w-full flex-col items-center gap-3.5 select-none">
+              <div className="flex flex-col items-center">
+                <div className="relative z-10 flex items-end justify-center gap-3">
+                  {[
+                    { src: "/books/toan-9-tap-1.jpg", alt: "Toán 9 Tập một", href: "/toan" },
+                    { src: "/books/toan-9-tap-2.jpg", alt: "Toán 9 Tập hai", href: "/toan" },
+                  ].map((b) => (
+                    <Link
+                      key={b.src}
+                      href={b.href}
+                      className="block w-[74px] overflow-hidden rounded-[5px] bg-white shadow-[0_8px_16px_rgba(15,23,42,0.2),3px_0_0_#e2e8f0] ring-1 ring-black/10 transition active:scale-95"
+                      style={{ aspectRatio: "3 / 4.15" }}
+                    >
+                      <img src={b.src} alt={b.alt} className="h-full w-full object-cover" />
+                    </Link>
+                  ))}
+                </div>
+                <div className="-mt-0.5 h-2.5 w-[200px] rounded-full bg-gradient-to-b from-[#e8cfa8] via-[#d3b07c] to-[#b58c55] shadow-[0_6px_10px_rgba(15,23,42,0.16)]" />
+              </div>
+
+              <div className="flex flex-col items-center">
+                <div className="relative z-10 flex items-end justify-center gap-2.5">
+                  {[
+                    { src: "/books/van-9-tap-1.jpg", alt: "Ngữ văn 9 Tập một", href: "/tuyen-sinh", w: 66 },
+                    { src: "/books/tieng-anh-9.jpg", alt: "Tiếng Anh 9 Global Success", href: "/tieng-anh", w: 74 },
+                    { src: "/books/van-9-tap-2.jpg", alt: "Ngữ văn 9 Tập hai", href: "/tuyen-sinh", w: 66 },
+                  ].map((b) => (
+                    <Link
+                      key={b.src}
+                      href={b.href}
+                      className="block overflow-hidden rounded-[5px] bg-white shadow-[0_8px_16px_rgba(15,23,42,0.2),3px_0_0_#e2e8f0] ring-1 ring-black/10 transition active:scale-95"
+                      style={{ width: b.w, aspectRatio: "3 / 4.15" }}
+                    >
+                      <img src={b.src} alt={b.alt} className="h-full w-full object-cover" />
+                    </Link>
+                  ))}
+                </div>
+                <div className="-mt-0.5 h-2.5 w-[262px] rounded-full bg-gradient-to-b from-[#e8cfa8] via-[#d3b07c] to-[#b58c55] shadow-[0_6px_10px_rgba(15,23,42,0.16)]" />
+              </div>
+
+              <span className="-mt-1 rounded-full border border-blue-200/80 bg-white/95 px-3 py-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-blue-900 shadow-xs dark:border-white/10 dark:bg-black/45 dark:text-sky-200">
+                Bộ sách giáo khoa lớp 9 · Ôn thi vào 10
+              </span>
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-2">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               <Link
-                href={masteredCount > 0 ? "/flashcards" : "/kiem-tra-anh/multiple_choice"}
-                className="text-[13px] font-bold text-red-800 underline underline-offset-4 hover:text-red-900 dark:text-amber-300"
+                href="/de-thuc-chien"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-red-800 px-4 text-xs font-extrabold text-white shadow-sm active:scale-95"
               >
-                {masteredCount > 0
-                  ? "Học tiếp: Flashcard từ vựng"
-                  : "Làm thử: Đề trắc nghiệm Anh"}
+                <Timer className="h-3.5 w-3.5 text-amber-300" />
+                Đề thực chiến ({REAL_ENGLISH_EXAMS.length})
               </Link>
-              {!user && (
-                <Link
-                  href="/login"
-                  className="shrink-0 rounded-full bg-red-800 px-3 py-1 text-[11px] font-bold text-white transition active:scale-95"
-                >
-                  Đăng nhập
-                </Link>
-              )}
+              <Link
+                href="/tieng-anh"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-blue-200 bg-white/95 px-3.5 text-xs font-bold text-blue-900 shadow-xs active:scale-95 dark:border-sky-800 dark:bg-[#232227] dark:text-sky-200"
+              >
+                <BookOpenCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />
+                Ôn Tiếng Anh
+              </Link>
             </div>
           </div>
         </section>
 
         {/* Compact Live Exam Countdown on Mobile (01/06/2027) */}
-        <div className="animate-card-rise" style={{ animationDelay: "55ms" }}>
+        <div className="animate-card-rise" style={{ animationDelay: "50ms" }}>
           <ExamCountdownCard compact />
         </div>
 
-        {/* Search Input */}
-        <div
-          className="animate-card-rise relative"
-          style={{ animationDelay: "60ms" }}
-        >
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-red-800 dark:text-amber-300" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm bài học, chuyên đề, đề thi..."
-            aria-label="Tìm bài học, chuyên đề, đề thi"
-            className="h-12 w-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] pl-11 pr-10 text-sm shadow-xs outline-none transition focus:border-red-400 focus:ring-2 focus:ring-red-100 dark:focus:ring-red-950/60"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 grid h-7 w-7 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-[var(--muted)] hover:bg-[var(--pill-bg)]"
-              aria-label="Xóa từ khóa tìm kiếm"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-
-          {searchQuery.trim() && (
-            <div className="animate-sheet-up absolute inset-x-0 top-14 z-30 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-xl">
-              {searchResults.length > 0 ? (
-                <ul className="divide-y divide-[var(--line)]">
-                  {searchResults.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setSearchQuery("")}
-                        className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition hover:bg-[var(--pill-bg)] active:bg-[var(--pill-bg)]"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate font-bold text-[var(--ink)]">{item.title}</p>
-                          <p className="truncate text-xs text-[var(--muted)]">{item.meta}</p>
-                        </div>
-                        <ArrowRight className="h-4 w-4 shrink-0 text-red-800 dark:text-amber-300" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="px-4 py-4 text-center text-xs text-[var(--muted)]">
-                  Không tìm thấy nội dung phù hợp với “{searchQuery}”.
-                </p>
-              )}
-            </div>
-          )}
+        {/* Disclaimer */}
+        <div className="flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
+          <p>
+            <strong>Lưu ý:</strong> Thông tin kỳ thi và lịch thi dự kiến 2027–2028{" "}
+            <strong>chỉ mang tính chất tham khảo</strong>, chưa có xác nhận chính thức từ Sở GD&amp;ĐT TP.HCM.
+          </p>
         </div>
 
-        {/* 2-Column Pastel Feature Cards */}
-        <section className="grid grid-cols-2 gap-3">
-          {mobileCards.map(({ href, title, meta, desc, icon: Icon, surface, iconBg }, idx) => (
+        {/* 3 Official Exam Subjects */}
+        <section className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-black text-[var(--ink)]">
+              Thông tin kỳ thi vào 10 năm 2027
+            </h2>
             <Link
-              key={href}
-              href={href}
-              style={{ animationDelay: `${110 + idx * 45}ms` }}
-              className={`animate-card-rise flex flex-col justify-between rounded-[24px] border p-4 shadow-xs transition duration-200 active:scale-[0.97] ${surface}`}
+              href="/tuyen-sinh"
+              className="shrink-0 text-[11px] font-bold text-red-800 hover:underline dark:text-amber-300"
             >
-              <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${iconBg}`}>
-                <Icon className="h-5 w-5" />
-              </span>
-              <div className="mt-3.5">
-                <h2 className="text-[16px] font-extrabold leading-tight text-[var(--ink)]">
-                  {title}
-                </h2>
-                <p className="mt-1 text-xs font-semibold text-[var(--ink)]/75">{meta}</p>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[var(--muted)]">
-                  {desc}
-                </p>
-              </div>
+              Điểm chuẩn →
             </Link>
-          ))}
+          </div>
+
+          <div className="space-y-2.5">
+            {[
+              {
+                subject: "Ngữ văn",
+                time: "120 phút",
+                format: "Tự luận · Đọc hiểu & Làm văn (Nghị luận xã hội, Nghị luận văn học)",
+                accent: "border-blue-200 bg-blue-50/50 dark:border-blue-900/60 dark:bg-blue-950/25",
+                badge: "bg-blue-700 text-white",
+                icon: FileText,
+                iconCls: "text-blue-700 dark:text-sky-300",
+              },
+              {
+                subject: "Toán",
+                time: "120 phút",
+                format: "Tự luận · 7 bài (Parabol, Vi-ét, Xác suất, Thực tế & Hình học phẳng)",
+                accent: "border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/60 dark:bg-emerald-950/25",
+                badge: "bg-emerald-700 text-white",
+                icon: Calculator,
+                iconCls: "text-emerald-700 dark:text-emerald-300",
+              },
+              {
+                subject: "Ngoại ngữ (Tiếng Anh)",
+                time: "90 phút",
+                format: "40 câu · Trắc nghiệm, Biển báo, Đọc hiểu, Đục lỗ, Word Form, Từ điển & Viết câu",
+                accent: "border-red-200 bg-red-50/50 dark:border-red-900/60 dark:bg-red-950/25",
+                badge: "bg-red-800 text-white",
+                icon: BookOpenCheck,
+                iconCls: "text-red-800 dark:text-rose-300",
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.subject}
+                  className={`rounded-2xl border p-4 shadow-xs ${item.accent}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-sm font-black text-[var(--ink)]">
+                      <Icon className={`h-4 w-4 ${item.iconCls}`} />
+                      {item.subject}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${item.badge}`}
+                    >
+                      <Clock className="h-3 w-3" /> {item.time}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+                    {item.format}
+                  </p>
+                  {item.subject === "Ngữ văn" && (
+                    <span className="mt-2 inline-block rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                      Cổng ôn không hỗ trợ môn Ngữ văn
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </section>
 
-        {/* Compact Progress Shortcut on Mobile */}
-        <Link
-          href="/tien-do"
-          style={{ animationDelay: "380ms" }}
-          className="animate-card-rise flex items-center justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3.5 shadow-xs transition active:scale-[0.98]"
-        >
-          <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300">
-              <TrendingUp className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="text-sm font-extrabold">Tiến độ &amp; Điểm số</p>
-              <p className="text-xs text-[var(--muted)]">
-                {attempts.length > 0
-                  ? `${attempts.length} bài đã nộp · TB ${avgScore}`
-                  : "Xem lịch sử làm bài & từ đã thuộc"}
-              </p>
-            </div>
+        {/* Expected Schedule Card */}
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-xs">
+          <h3 className="flex items-center gap-1.5 text-sm font-black text-[var(--ink)]">
+            <CalendarDays className="h-4 w-4 text-red-800 dark:text-amber-300" />
+            Lịch thi dự kiến (năm 2027)
+          </h3>
+          <div className="mt-2.5 space-y-2">
+            {[
+              { date: "31/05/2027 (Sáng 9h30)", desc: "Sinh hoạt quy chế thi tại điểm thi" },
+              { date: "01/06/2027", desc: "Sáng: Ngữ văn (120p) · Chiều: Ngoại ngữ (90p)" },
+              { date: "02/06/2027", desc: "Sáng: Toán (120p) · Chiều: Môn chuyên (150p)" },
+            ].map((row) => (
+              <div
+                key={row.date}
+                className="rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5"
+              >
+                <p className="text-xs font-black text-blue-800 dark:text-sky-300">{row.date}</p>
+                <p className="mt-0.5 text-[11px] text-[var(--muted)]">{row.desc}</p>
+              </div>
+            ))}
           </div>
-          <ArrowRight className="h-4 w-4 text-red-800 dark:text-amber-300" />
-        </Link>
+          <p className="mt-2.5 text-[10px] text-[var(--muted)]">
+            Nguồn:{" "}
+            <a
+              href="https://thanhnien.vn/tuyen-sinh-lop-10-nam-2027-tai-tphcm-du-kien-ngay-thi-va-mon-thi-thu-3-185261223201730083.htm"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-blue-700 underline underline-offset-2 dark:text-sky-300"
+            >
+              Báo Thanh Niên — Tuyển sinh lớp 10 năm 2027 tại TP.HCM
+            </a>
+          </p>
+        </section>
       </div>
 
       {/* ==================== DESKTOP HOME (>= 768px) ==================== */}
