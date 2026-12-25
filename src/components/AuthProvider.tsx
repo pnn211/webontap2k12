@@ -23,6 +23,13 @@ interface AuthCtxValue {
 
 const AuthCtx = createContext<AuthCtxValue | null>(null);
 
+function normalizeLoginEmail(identifier: string) {
+  const clean = identifier.trim().toLowerCase();
+  if (!clean) return "";
+  if (clean.includes("@")) return clean;
+  return `${clean}@webontap2k12.app`;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -79,17 +86,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   async function loginWithEmail(email: string, password: string) {
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !password) return { error: "Vui lòng nhập đầy đủ Email và mật khẩu." };
+    const raw = email.trim().toLowerCase();
+    const cleanEmail = normalizeLoginEmail(email);
+    if (!cleanEmail || !password) return { error: "Vui lòng nhập đầy đủ Email/Tên đăng nhập và mật khẩu." };
 
     const sb = getSupabase();
     if (!sb) {
+      const displayName = raw.includes("@") ? raw.split("@")[0] : email.trim();
       const localUser: UserProfile = {
         id: `local-${cleanEmail}`,
         email: cleanEmail,
-        fullName: cleanEmail.split("@")[0],
+        fullName: displayName,
         className: "2K12",
-        role: cleanEmail.startsWith("admin") || cleanEmail.startsWith("gv") ? "teacher" : "student",
+        role:
+          cleanEmail.startsWith("admin") ||
+          cleanEmail.startsWith("gv") ||
+          cleanEmail === "ltkabc09@webontap2k12.app"
+            ? "teacher"
+            : "student",
         mode: "local",
       };
       saveUser(localUser);

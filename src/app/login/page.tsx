@@ -161,17 +161,21 @@ export default function LoginPage() {
 
           <div>
             <label htmlFor="auth-email" className="mb-1 block text-xs font-bold text-[var(--muted)]">
-              Email
+              {mode === "login" ? "Email / Tên đăng nhập" : "Email"}
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--muted)]" />
+              {mode === "login" ? (
+                <User className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--muted)]" />
+              ) : (
+                <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--muted)]" />
+              )}
               <input
                 id="auth-email"
-                type="email"
-                autoComplete="email"
+                type={mode === "login" ? "text" : "email"}
+                autoComplete={mode === "login" ? "username" : "email"}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="hocsinh@gmail.com"
+                placeholder={mode === "login" ? "Email hoặc tên đăng nhập" : "hocsinh@gmail.com"}
                 className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-sm outline-none focus:border-red-500"
               />
             </div>
