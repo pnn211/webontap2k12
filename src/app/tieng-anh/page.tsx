@@ -101,6 +101,11 @@ export default function TiengAnhPage() {
   const [attemptIds, setAttemptIds] = useState<string[]>([]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get("tab");
+    if (requested === "chuyen-de" || requested === "flashcard") {
+      setTab(requested);
+    }
     const load = () => {
       setMastered(getMasteredCards());
       setProgress(getEnglishProgress());

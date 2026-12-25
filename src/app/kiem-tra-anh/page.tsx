@@ -7,6 +7,7 @@ import {
   BookOpenText,
   FilePenLine,
   Headphones,
+  Layers,
   ListChecks,
   PenLine,
   Signpost,
@@ -14,7 +15,7 @@ import {
   Type,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { SAMPLE_QUESTIONS } from "@/data/sampleData";
+import { SAMPLE_DECKS, SAMPLE_QUESTIONS } from "@/data/sampleData";
 import { PRONUNCIATION_TESTS } from "@/data/engPronunciation";
 import { STRESS_TESTS } from "@/data/engStress";
 import { MCQ_TESTS } from "@/data/engMcq";
@@ -106,7 +107,7 @@ export default function KiemTraAnhIndexPage() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
+      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
         <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
           Tiếng Anh · {ENGLISH_SKILLS.length} chuyên đề ·{" "}
           {MCQ_TESTS.length +
@@ -120,12 +121,59 @@ export default function KiemTraAnhIndexPage() {
             REWRITE_TESTS.length}{" "}
           đề luyện
         </span>
-        <h1 className="mt-2 text-2xl font-black sm:text-3xl">
+        <h1 className="mt-2 text-xl font-black sm:text-3xl">
           Ôn tập theo chuyên đề
         </h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Bài tập được chia nhỏ thành từng <strong>đề ngắn gọn nhẹ</strong> với 2 chế độ: <strong>Luyện tập</strong> (không tính giờ, được hỏi AI) và <strong>Thực chiến 30 phút</strong> (tự lưu điểm vào Tiến độ).
+        <p className="mt-0.5 text-xs text-[var(--muted)] sm:text-sm">
+          Chọn <strong>Ôn từ vựng</strong> để học Flashcard hoặc luyện từng chuyên đề bên dưới.
         </p>
+
+        {/* 2 Compact Side-by-Side Switcher Cards (always keeps Flashcards accessible) */}
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5">
+          <Link
+            href="/tieng-anh?tab=flashcard"
+            className="group flex flex-col justify-between gap-2 rounded-2xl border-2 border-[var(--line)] bg-[var(--bg)] p-3 text-left text-[var(--ink)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-sm active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4"
+          >
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 sm:h-11 sm:w-11">
+                <Layers className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black leading-tight sm:text-base">
+                  Ôn từ vựng
+                </p>
+                <p className="mt-0.5 hidden truncate text-xs text-[var(--muted)] sm:block">
+                  Flashcard &amp; trắc nghiệm
+                </p>
+              </div>
+            </div>
+            <span className="w-fit shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+              {SAMPLE_DECKS.length} chủ đề
+            </span>
+          </Link>
+
+          <div
+            aria-current="page"
+            className="flex flex-col justify-between gap-2 rounded-2xl border-2 border-red-800 bg-gradient-to-br from-red-700 to-rose-800 p-3 text-left text-white shadow-md sm:flex-row sm:items-center sm:gap-3 sm:p-4"
+          >
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/20 text-white sm:h-11 sm:w-11">
+                <ListChecks className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black leading-tight sm:text-base">
+                  Chuyên đề
+                </p>
+                <p className="mt-0.5 hidden truncate text-xs text-white/85 sm:block">
+                  Đọc hiểu, ngữ pháp, viết
+                </p>
+              </div>
+            </div>
+            <span className="w-fit shrink-0 rounded-full bg-white/25 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+              {ENGLISH_SKILLS.length} phần
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
