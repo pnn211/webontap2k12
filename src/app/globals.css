@@ -18,15 +18,15 @@
 
 .dark {
   color-scheme: dark;
-  --brand: #dc6262;
+  --brand: #d86464;
   --brand-dark: #7f1d1d;
   --brand-gold: #e6be63;
-  --surface: #1d1c1f;
-  --bg: #141316;
-  --pill-bg: #27252a;
-  --line: #302e34;
-  --ink: #eceae4;
-  --muted: #9f9b95;
+  --surface: #1b1a1f;
+  --bg: #121215;
+  --pill-bg: #25242b;
+  --line: #2c2b33;
+  --ink: #e8e6e1;
+  --muted: #a29f9a;
 }
 
 html,
