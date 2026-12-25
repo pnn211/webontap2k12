@@ -880,9 +880,14 @@ export default function QuanTriPage() {
                             <p className="truncate text-sm font-black text-[var(--ink)]">
                               {st.fullName}
                             </p>
-                            <span className="rounded-full bg-[var(--pill-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--muted)]">
-                              {st.role === "teacher" ? "Quản trị" : st.className}
+                            <span className="rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 px-2 py-0.5 text-[10px] font-black leading-none tracking-wide text-white shadow-[0_2px_8px_rgba(245,158,11,0.4)] ring-1 ring-white/50">
+                              2K12
                             </span>
+                            {st.role === "teacher" && (
+                              <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-950/60 dark:text-amber-300">
+                                Quản trị
+                              </span>
+                            )}
                           </div>
                           <p className="truncate text-xs text-[var(--muted)]">
                             {st.email || "—"} · Truy cập gần nhất:{" "}

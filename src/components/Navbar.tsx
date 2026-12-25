@@ -318,7 +318,12 @@ export function Navbar() {
                 {initials}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-extrabold">{user.fullName}</p>
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate text-xs font-extrabold">{user.fullName}</p>
+                  <span className="shrink-0 rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 px-1.5 py-0.5 text-[9px] font-black leading-none tracking-wide text-white shadow-[0_2px_8px_rgba(245,158,11,0.45)] ring-1 ring-white/60">
+                    {SITE_CONFIG.cohort}
+                  </span>
+                </div>
                 <p className="truncate text-[10px] text-[var(--muted)]">{user.email}</p>
               </div>
             </button>
@@ -455,7 +460,12 @@ export function Navbar() {
               {mobileAccountOpen && (
                 <div className="animate-chat-pop absolute right-0 top-12 z-50 w-56 origin-top-right rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
                   <div className="mb-1.5 border-b border-[var(--line)] px-3 py-2">
-                    <p className="truncate text-xs font-extrabold text-[var(--ink)]">{user.fullName}</p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="truncate text-xs font-extrabold text-[var(--ink)]">{user.fullName}</p>
+                      <span className="shrink-0 rounded-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 px-1.5 py-0.5 text-[9px] font-black leading-none tracking-wide text-white shadow-[0_2px_8px_rgba(245,158,11,0.45)] ring-1 ring-white/60">
+                        {SITE_CONFIG.cohort}
+                      </span>
+                    </div>
                     <p className="truncate text-[11px] text-[var(--muted)]">{user.email}</p>
                   </div>
                   <Link
