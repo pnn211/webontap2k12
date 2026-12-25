@@ -17,6 +17,14 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { MATH_SETS, SAMPLE_DECKS, SAMPLE_QUESTIONS } from "@/data/sampleData";
+import { MCQ_TESTS } from "@/data/engMcq";
+import { PRONUNCIATION_TESTS } from "@/data/engPronunciation";
+import { STRESS_TESTS } from "@/data/engStress";
+import { SIGN_TESTS } from "@/data/engSigns";
+import { READING_TESTS } from "@/data/engReading";
+import { CLOZE_TESTS } from "@/data/engCloze";
+import { WORDFORM_TESTS } from "@/data/engWordform";
+import { ENGLISH_SKILLS } from "@/types";
 import { PROGRESS_SYNC_EVENT, getAttempts, getMasteredCards } from "@/lib/storage";
 import { SITE_CONFIG } from "@/lib/siteConfig";
 import type { ExamAttempt } from "@/types";
@@ -38,6 +46,15 @@ export default function HomePage() {
   }, []);
 
   const totalCards = SAMPLE_DECKS.reduce((sum, d) => sum + d.cards.length, 0);
+  const totalEngTests =
+    MCQ_TESTS.length +
+    PRONUNCIATION_TESTS.length +
+    STRESS_TESTS.length +
+    SIGN_TESTS.length +
+    READING_TESTS.length +
+    CLOZE_TESTS.length +
+    WORDFORM_TESTS.length;
+  const engSkillCount = ENGLISH_SKILLS.length;
   const toanCount = SAMPLE_QUESTIONS.filter((q) => q.subject === "toan").length;
   const progressPct = totalCards > 0 ? Math.min(100, Math.round((masteredCount / totalCards) * 100)) : 0;
   const avgScore = attempts.length
@@ -91,8 +108,8 @@ export default function HomePage() {
     {
       href: "/toan",
       title: "Toán",
-      meta: "Đang cập nhật",
-      desc: "Admin chưa cập nhật tài liệu",
+      meta: "Đang biên soạn",
+      desc: "Sẽ sớm ra mắt bộ đề chuẩn TP.HCM",
       icon: Calculator,
       surface: "bg-red-50/70 border-red-100 dark:bg-red-950/30 dark:border-red-900/50",
       iconBg: "bg-red-100/90 text-red-800 dark:bg-red-900/60 dark:text-red-200",
@@ -100,8 +117,8 @@ export default function HomePage() {
     {
       href: "/tieng-anh",
       title: "Tiếng Anh",
-      meta: `${SAMPLE_DECKS.length} chủ đề · 41 đề`,
-      desc: "Trắc nghiệm, Reading, Đục lỗ, Word Form",
+      meta: `${SAMPLE_DECKS.length} bộ từ · ${engSkillCount} chuyên đề`,
+      desc: `${totalEngTests} đề luyện tập đa dạng`,
       icon: BookOpenCheck,
       surface: "bg-emerald-50/70 border-emerald-100 dark:bg-emerald-950/30 dark:border-emerald-900/50",
       iconBg: "bg-emerald-100/90 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-200",
@@ -118,7 +135,7 @@ export default function HomePage() {
     {
       href: "/de-thuc-chien",
       title: "Đề thực chiến",
-      meta: "Chưa up tài liệu",
+      meta: "Đang biên soạn",
       desc: "Phòng thi bấm giờ 60 phút",
       icon: Timer,
       surface: "bg-indigo-50/70 border-indigo-100 dark:bg-indigo-950/30 dark:border-indigo-900/50",
@@ -148,8 +165,8 @@ export default function HomePage() {
     {
       href: "/toan",
       title: "Toán (Đề 1, Đề 2…)",
-      desc: "Admin chưa cập nhật tài liệu. Các bộ đề Toán theo cấu trúc tuyển sinh TP.HCM sẽ được đăng tải sớm.",
-      meta: "Đang cập nhật",
+      desc: "Các bộ đề Toán theo cấu trúc tuyển sinh TP.HCM đang được biên soạn và sẽ sớm ra mắt.",
+      meta: "Đang biên soạn",
       icon: Calculator,
       accent: "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-red-300",
     },
@@ -157,7 +174,7 @@ export default function HomePage() {
       href: "/tieng-anh",
       title: "Tiếng Anh toàn diện",
       desc: "Gộp Flashcard từ vựng theo chủ đề và chuyên đề Trắc nghiệm, Phát âm, Trọng âm, Biển báo, Reading, Đục lỗ, Word Form.",
-      meta: `${SAMPLE_DECKS.length} chủ đề · 41 đề luyện`,
+      meta: `${SAMPLE_DECKS.length} bộ từ · ${engSkillCount} chuyên đề · ${totalEngTests} đề`,
       icon: BookOpenCheck,
       accent: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
     },
@@ -165,7 +182,7 @@ export default function HomePage() {
       href: "/de-thuc-chien",
       title: "Đề thực chiến 60 phút",
       desc: "Phòng thi bấm giờ chuẩn 60 phút, tự động nộp khi hết giờ và lưu lịch sử điểm.",
-      meta: "Chưa up tài liệu",
+      meta: "Đang biên soạn",
       icon: Timer,
       accent: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
     },

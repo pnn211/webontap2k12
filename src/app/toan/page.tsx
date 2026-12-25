@@ -23,10 +23,10 @@ export default function ToanIndexPage() {
           <Clock className="h-7 w-7" />
         </span>
         <h2 className="mt-4 text-xl font-black text-[var(--ink)]">
-          Admin chưa cập nhật tài liệu
+          Đang biên soạn — sẽ sớm ra mắt
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--muted)]">
-          Các bộ đề và bài tập Toán đang được tổng hợp và kiểm duyệt trước khi đăng lên. Trong lúc chờ đợi, bạn có thể ôn trước môn{" "}
+          Các bộ đề và bài tập Toán đang được biên soạn và kiểm duyệt kỹ lưỡng trước khi đăng tải. Trong lúc chờ đợi, bạn có thể ôn trước môn{" "}
           <strong>Tiếng Anh</strong> hoặc hỏi bài trực tiếp với <strong>Gia sư AI</strong>.
         </p>
 

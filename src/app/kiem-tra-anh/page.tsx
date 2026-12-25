@@ -96,7 +96,15 @@ export default function KiemTraAnhIndexPage() {
     <div className="space-y-6">
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
         <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-          Tiếng Anh · {ENGLISH_SKILLS.length} chuyên đề
+          Tiếng Anh · {ENGLISH_SKILLS.length} chuyên đề ·{" "}
+          {MCQ_TESTS.length +
+            PRONUNCIATION_TESTS.length +
+            STRESS_TESTS.length +
+            SIGN_TESTS.length +
+            READING_TESTS.length +
+            CLOZE_TESTS.length +
+            WORDFORM_TESTS.length}{" "}
+          đề luyện
         </span>
         <h1 className="mt-2 text-2xl font-black sm:text-3xl">
           Ôn tập theo chuyên đề

@@ -21,10 +21,10 @@ export default function DeThucChienPage() {
           <Clock className="h-7 w-7" />
         </span>
         <h2 className="mt-4 text-xl font-black text-[var(--ink)]">
-          Chưa up tài liệu
+          Đang biên soạn — sẽ sớm ra mắt
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--muted)]">
-          Các bộ đề thực chiến bấm giờ 60 phút hiện chưa được cập nhật. Trong lúc chờ đợi, bạn có thể luyện tập ở chuyên mục{" "}
+          Các bộ đề thực chiến bấm giờ 60 phút đang được biên soạn. Trong lúc chờ đợi, bạn có thể luyện tập ở chuyên mục{" "}
           <strong>Tiếng Anh</strong> (có sẵn chế độ Thực chiến theo từng chuyên đề) hoặc hỏi <strong>Gia sư AI</strong>.
         </p>
 
