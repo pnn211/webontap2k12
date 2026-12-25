@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { ExamCountdownCard } from "@/components/ExamCountdownCard";
 import { MATH_SETS, SAMPLE_DECKS, SAMPLE_QUESTIONS } from "@/data/sampleData";
 import { MCQ_TESTS } from "@/data/engMcq";
 import { PRONUNCIATION_TESTS } from "@/data/engPronunciation";
@@ -309,6 +310,11 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Compact Live Exam Countdown on Mobile (01/06/2027) */}
+        <div className="animate-card-rise" style={{ animationDelay: "55ms" }}>
+          <ExamCountdownCard compact />
+        </div>
+
         {/* Search Input */}
         <div
           className="animate-card-rise relative"
@@ -412,64 +418,89 @@ export default function HomePage() {
       </div>
 
       {/* ==================== DESKTOP HOME (>= 768px) ==================== */}
-      <div className="hidden space-y-8 md:block">
-        {/* Hero Banner */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#6b0f1a] via-[#991b1b] to-[#4c0519] px-6 py-12 text-center text-white shadow-xl sm:px-12 sm:py-16">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-300/20 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-rose-400/20 blur-3xl"
-          />
+      <div className="hidden space-y-7 md:block">
+        {/* IPclass-inspired Hero Banner + Live Exam Countdown (01/06/2027) */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_286px] xl:grid-cols-[minmax(0,1fr)_316px]">
+          <section className="relative flex min-h-[370px] overflow-hidden rounded-3xl border border-sky-100/90 bg-gradient-to-br from-white via-sky-50 to-blue-50 shadow-sm dark:border-[var(--line)] dark:from-[#1d1c1f] dark:via-[#1e2229] dark:to-[#19202b] xl:min-h-[400px]">
+            {/* Clean 3D Math / Literature / English Bookshelf Artwork */}
+            <img
+              src="/hero-books-bg.jpg"
+              alt="Bộ sách ôn thi tuyển sinh vào 10: Toán, Ngữ văn, Tiếng Anh"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right select-none dark:opacity-55 dark:saturate-75"
+            />
+            {/* Soft left-side scrim for crisp typography */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-transparent dark:from-[#18171c]/95 dark:via-[#18171c]/82 dark:to-transparent"
+            />
 
-          <div className="relative mx-auto max-w-3xl space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-black/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-200">
-              <Sparkles className="h-3.5 w-3.5" />
-              Cổng ôn tập Toán &amp; Tiếng Anh
+            <div className="relative z-10 flex w-full flex-col justify-center px-8 py-9 lg:max-w-[56%] xl:px-11 xl:py-11">
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-blue-700 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white shadow-xs">
+                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                Hành trình chinh phục
+              </span>
+
+              <h1 className="mt-3 text-3xl font-black uppercase leading-[1.12] tracking-tight text-blue-900 dark:text-sky-200 xl:text-[42px]">
+                Tuyển sinh vào 10{" "}
+                <span className="text-red-800 dark:text-amber-300">TP.HCM</span>
+              </h1>
+
+              <div className="mt-3 inline-flex w-fit flex-wrap items-center gap-2 rounded-xl border-2 border-blue-600/25 bg-white/90 px-4 py-1.5 text-xs font-black tracking-wide text-blue-900 shadow-xs backdrop-blur-xs dark:border-sky-400/30 dark:bg-[#141316]/85 dark:text-sky-200 sm:text-sm">
+                <span className="text-emerald-700 dark:text-emerald-300">TOÁN</span>
+                <span className="text-[var(--muted)]">·</span>
+                <span className="text-blue-700 dark:text-sky-300">NGỮ VĂN</span>
+                <span className="text-[var(--muted)]">·</span>
+                <span className="text-red-700 dark:text-rose-300">TIẾNG ANH</span>
+              </div>
+
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Tổng hợp tài liệu, {totalCards} từ vựng Flashcard, {totalEngTests} đề chuyên đề và{" "}
+                {REAL_ENGLISH_EXAMS.length} đề thực chiến bấm giờ 90 phút hoàn toàn miễn phí cho{" "}
+                <strong>{SITE_CONFIG.cohort}</strong>.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <Link
+                  href="/de-thuc-chien"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-red-800 px-5 text-xs font-extrabold text-white shadow-sm transition hover:bg-red-900 active:scale-95 sm:text-sm"
+                >
+                  <Timer className="h-4 w-4 text-amber-300" />
+                  Đề thực chiến ({REAL_ENGLISH_EXAMS.length} đề)
+                </Link>
+                <Link
+                  href="/tieng-anh"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-blue-200 bg-white/95 px-4 text-xs font-bold text-blue-900 shadow-xs transition hover:border-blue-400 hover:bg-blue-50 active:scale-95 dark:border-sky-800 dark:bg-[#232227] dark:text-sky-200 sm:text-sm"
+                >
+                  <BookOpenCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                  Ôn Tiếng Anh
+                </Link>
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(
+                      new CustomEvent("ask-ai", {
+                        detail: {
+                          prompt: `Hãy gợi ý cho mình lộ trình ôn thi Toán, Ngữ văn và Tiếng Anh vào 10 TP.HCM hiệu quả nhất cho học sinh ${SITE_CONFIG.cohort}.`,
+                        },
+                      })
+                    )
+                  }
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/85 px-4 text-xs font-bold text-[var(--ink)] transition hover:border-amber-400 hover:bg-amber-50 active:scale-95 dark:bg-[#232227] sm:text-sm"
+                >
+                  <Sparkles className="h-4 w-4 text-amber-500" />
+                  Hỏi AI
+                </button>
+              </div>
             </div>
 
-            <h1 className="text-3xl font-black leading-tight tracking-tight text-amber-300 drop-shadow sm:text-5xl">
-              {SITE_CONFIG.title.toUpperCase()}
-            </h1>
-
-            <div className="mx-auto inline-block rounded-xl bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 px-5 py-2 text-sm font-extrabold uppercase tracking-wide text-red-950 shadow-md sm:text-base">
-              {SITE_CONFIG.tagline}
+            {/* Subtle label tucked under bookshelf on larger screens */}
+            <div className="pointer-events-none absolute bottom-4 right-5 hidden rounded-full border border-white/80 bg-white/85 px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-blue-900 shadow-xs backdrop-blur-xs dark:border-white/10 dark:bg-black/45 dark:text-sky-200 lg:inline-flex">
+              Bộ tài liệu ôn thi toàn diện
             </div>
+          </section>
 
-            <p className="mx-auto max-w-2xl text-sm leading-relaxed text-red-50/90 sm:text-base">
-              Tổng hợp bài tập Toán theo cấu trúc Bài 1 → Bài 7 kèm lời giải chi tiết,
-              Flashcard từ vựng Tiếng Anh, chuyên đề Trắc nghiệm, Phát âm, Trọng âm, Biển báo và Gia sư AI.
-            </p>
-
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link
-                href="/kiem-tra-anh/multiple_choice"
-                className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-6 py-3 text-sm font-extrabold text-red-950 shadow-lg transition hover:bg-amber-200"
-              >
-                <Timer className="h-4 w-4" />
-                Làm thử một đề
-              </Link>
-              <button
-                type="button"
-                onClick={() =>
-                  window.dispatchEvent(
-                    new CustomEvent("ask-ai", {
-                      detail: {
-                        prompt: `Hãy gợi ý cho mình lộ trình ôn thi Toán và Tiếng Anh vào 10 TP.HCM hiệu quả nhất cho học sinh ${SITE_CONFIG.cohort}.`,
-                      },
-                    })
-                  )
-                }
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/20"
-              >
-                <Sparkles className="h-4 w-4 text-amber-300" />
-                Hỏi Gia sư AI
-              </button>
-            </div>
-          </div>
-        </section>
+          <ExamCountdownCard />
+        </div>
 
         {/* Logged-in stats OR clean intro banner for guests */}
         {user ? (
