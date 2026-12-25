@@ -100,54 +100,54 @@ export default function DeThucChienPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-800 dark:bg-red-950/60 dark:text-amber-300">
-          <Timer className="h-3.5 w-3.5" /> Phòng thi thực chiến · Không có chế độ luyện tập
+      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-800 dark:bg-red-950/60 dark:text-amber-300">
+          <Timer className="h-3.5 w-3.5" /> Phòng thi thực chiến
         </span>
-        <h1 className="mt-2 text-2xl font-black sm:text-3xl">
-          Đề thực chiến tuyển sinh vào 10
+        <h1 className="mt-1.5 text-xl font-black sm:text-3xl">
+          Đề thực chiến vào 10
         </h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Đề thi chính thức các năm của TP.HCM, chia theo từng môn. Môn <strong>Tiếng Anh</strong> bấm giờ chuẩn <strong>90 phút / đề</strong>, thoát ra sẽ mất tiến trình đang làm và tự động nộp khi hết giờ.
+        <p className="mt-0.5 text-xs text-[var(--muted)] sm:text-sm">
+          Bấm giờ chuẩn · không luyện tập · không dùng AI.
         </p>
 
-        {/* Subject & History Tabs */}
-        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:max-w-2xl">
+        {/* Subject & History Tabs — horizontal row even on mobile */}
+        <div className="mt-3.5 grid grid-cols-3 gap-2 sm:max-w-xl">
           <button
             type="button"
             onClick={() => setSubject("anh")}
-            className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-sm font-extrabold transition active:scale-[0.98] ${
+            className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-2.5 text-xs font-extrabold transition active:scale-[0.98] sm:flex-row sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm ${
               subject === "anh"
-                ? "border-emerald-600 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md"
+                ? "border-emerald-600 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-sm"
                 : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-emerald-400"
             }`}
           >
             <BookOpenCheck className="h-4 w-4 shrink-0" />
-            <span>Tiếng Anh</span>
+            <span className="truncate">Tiếng Anh</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
                 subject === "anh"
                   ? "bg-white/20 text-white"
                   : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
               }`}
             >
-              {REAL_ENGLISH_EXAMS.length} đề
+              {REAL_ENGLISH_EXAMS.length}
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => setSubject("toan")}
-            className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-sm font-extrabold transition active:scale-[0.98] ${
+            className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-2.5 text-xs font-extrabold transition active:scale-[0.98] sm:flex-row sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm ${
               subject === "toan"
-                ? "border-red-700 bg-gradient-to-br from-red-800 to-rose-700 text-white shadow-md"
+                ? "border-red-700 bg-gradient-to-br from-red-800 to-rose-700 text-white shadow-sm"
                 : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-red-400"
             }`}
           >
             <Calculator className="h-4 w-4 shrink-0" />
-            <span>Toán</span>
+            <span className="truncate">Toán</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
                 subject === "toan"
                   ? "bg-white/20 text-white"
                   : "bg-[var(--pill-bg)] text-[var(--muted)]"
@@ -160,16 +160,16 @@ export default function DeThucChienPage() {
           <button
             type="button"
             onClick={() => setSubject("history")}
-            className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-sm font-extrabold transition active:scale-[0.98] ${
+            className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-2.5 text-xs font-extrabold transition active:scale-[0.98] sm:flex-row sm:gap-2 sm:px-3.5 sm:py-2.5 sm:text-sm ${
               subject === "history"
-                ? "border-indigo-600 bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-md"
+                ? "border-indigo-600 bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-sm"
                 : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-indigo-400"
             }`}
           >
             <History className="h-4 w-4 shrink-0" />
-            <span>Lịch sử làm bài</span>
+            <span className="truncate">Lịch sử</span>
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-black leading-none ${
                 subject === "history"
                   ? "bg-white/20 text-white"
                   : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
@@ -182,29 +182,29 @@ export default function DeThucChienPage() {
       </div>
 
       {subject === "anh" && (
-        <div key="eng-real" className="animate-panel-switch space-y-4">
-          {/* Exam rules banner */}
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-xs leading-relaxed text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+        <div key="eng-real" className="animate-panel-switch space-y-3.5">
+          {/* Concise Exam rules banner */}
+          <div className="flex items-center gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-[11px] leading-snug text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200 sm:text-xs">
+            <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
             <p>
-              <strong>Quy chế phòng thi:</strong> Mỗi đề gồm <strong>40 câu (90 phút)</strong>, thang điểm 10 (0,25đ/câu). <strong>Không có chế độ luyện tập</strong> và không dùng AI trong khi làm bài. Sau khi nộp, bài làm cùng điểm, số câu đúng/sai và đáp án chi tiết sẽ được lưu vào mục <strong>Lịch sử làm bài</strong>.
+              <strong>40 câu · 90 phút</strong> · Thang điểm 10 · Thoát giữa chừng sẽ hủy bài đang làm.
             </p>
           </div>
 
           {/* Exam category filter */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
                 { id: "all", label: `Tất cả (${REAL_ENGLISH_EXAMS.length})` },
-                { id: "official", label: `Đề chính thức (${officialCount})` },
-                { id: "vedich", label: `Bộ đề Về đích (${veDichCount})` },
+                { id: "official", label: `Chính thức (${officialCount})` },
+                { id: "vedich", label: `Về đích (${veDichCount})` },
               ] as const
             ).map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setEngFilter(f.id)}
-                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition ${
                   engFilter === f.id
                     ? "bg-emerald-700 text-white shadow-xs"
                     : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:border-emerald-400 hover:text-[var(--ink)]"
