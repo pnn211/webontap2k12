@@ -12,10 +12,24 @@ const KEYS = {
   user: "v10_user",
   mastered: "v10_flashcard_mastered",
   attempts: "v10_exam_attempts",
+  answerSnapshots: "v10_exam_answer_snapshots",
   bookmarks: "v10_bookmarks",
   posts: "v10_community_posts",
   engProgress: "v10_eng_quiz_progress",
 };
+
+interface AnswerSnapshot {
+  mcqAnswers?: Record<string, number>;
+  textAnswers?: Record<string, string>;
+}
+
+function readSnapshots(): Record<string, AnswerSnapshot> {
+  return readJSON<Record<string, AnswerSnapshot>>(KEYS.answerSnapshots, {});
+}
+
+function snapshotKey(examId: string, createdAt: string) {
+  return `${examId}::${createdAt.slice(0, 16)}`;
+}
 
 export const PROGRESS_SYNC_EVENT = "v10-progress-synced";
 
@@ -47,6 +61,7 @@ export function clearLocalProgress() {
   try {
     window.localStorage.removeItem(KEYS.mastered);
     window.localStorage.removeItem(KEYS.attempts);
+    window.localStorage.removeItem(KEYS.answerSnapshots);
     window.localStorage.removeItem(KEYS.bookmarks);
     window.localStorage.removeItem(KEYS.engProgress);
   } catch {}
@@ -111,20 +126,40 @@ export async function syncProgressFromCloud(userId: string): Promise<void> {
       .order("created_at", { ascending: false });
 
     if (Array.isArray(attemptRows)) {
-      const mapped: ExamAttempt[] = attemptRows.map((r) => ({
-        id: String(r.id),
-        examId: String(r.exam_id),
-        examTitle: String(r.exam_title),
-        subject: r.subject === "toan" ? "toan" : "anh",
-        score: Number(r.score),
-        correctCount: Number(r.correct_count),
-        totalCount: Number(r.total_count),
-        wrongQuestionIds: Array.isArray(r.wrong_question_ids)
-          ? r.wrong_question_ids.map(String)
-          : [],
-        durationSeconds: Number(r.duration_seconds || 0),
-        createdAt: String(r.created_at),
-      }));
+      const existingLocal = getAttempts();
+      const snapshots = readSnapshots();
+      const mapped: ExamAttempt[] = attemptRows.map((r) => {
+        const id = String(r.id);
+        const examId = String(r.exam_id);
+        const createdAt = String(r.created_at);
+        const localMatch = existingLocal.find(
+          (a) =>
+            a.id === id ||
+            (a.examId === examId &&
+              a.score === Number(r.score) &&
+              a.createdAt.slice(0, 16) === createdAt.slice(0, 16))
+        );
+        const snap =
+          snapshots[id] ||
+          (localMatch ? snapshots[localMatch.id] : undefined) ||
+          snapshots[snapshotKey(examId, createdAt)];
+        return {
+          id,
+          examId,
+          examTitle: String(r.exam_title),
+          subject: r.subject === "toan" ? "toan" : "anh",
+          score: Number(r.score),
+          correctCount: Number(r.correct_count),
+          totalCount: Number(r.total_count),
+          wrongQuestionIds: Array.isArray(r.wrong_question_ids)
+            ? r.wrong_question_ids.map(String)
+            : [],
+          durationSeconds: Number(r.duration_seconds || 0),
+          createdAt,
+          mcqAnswers: snap?.mcqAnswers ?? localMatch?.mcqAnswers,
+          textAnswers: snap?.textAnswers ?? localMatch?.textAnswers,
+        };
+      });
       writeJSON(KEYS.attempts, mapped);
     }
 
@@ -205,8 +240,19 @@ export function getAttempts(): ExamAttempt[] {
 }
 
 export function saveAttempt(attempt: ExamAttempt): ExamAttempt[] {
+  if (attempt.mcqAnswers || attempt.textAnswers) {
+    const snaps = readSnapshots();
+    const entry: AnswerSnapshot = {
+      mcqAnswers: attempt.mcqAnswers,
+      textAnswers: attempt.textAnswers,
+    };
+    snaps[attempt.id] = entry;
+    snaps[snapshotKey(attempt.examId, attempt.createdAt)] = entry;
+    writeJSON(KEYS.answerSnapshots, snaps);
+  }
   const next = [attempt, ...getAttempts()];
   writeJSON(KEYS.attempts, next);
+  notifySynced();
 
   // Sync to Supabase in background
   const sb = getSupabase();

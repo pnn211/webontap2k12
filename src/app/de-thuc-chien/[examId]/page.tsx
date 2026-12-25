@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   Clock,
   Flag,
+  History,
   RotateCcw,
   ShieldAlert,
   XCircle,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   REAL_ENGLISH_EXAMS,
   isRealAnswerCorrect,
@@ -22,7 +23,8 @@ import { SignCard } from "@/components/SignCard";
 import { DictionaryCard } from "@/components/DictionaryCard";
 import { HighlightablePassage } from "@/components/HighlightablePassage";
 import { MathText } from "@/components/MathText";
-import { saveAttempt } from "@/lib/storage";
+import { getAttempts, saveAttempt } from "@/lib/storage";
+import type { ExamAttempt } from "@/types";
 
 function renderUnderlined(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
@@ -46,9 +48,11 @@ function formatClock(sec: number) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export default function RealExamRoomPage() {
+function RealExamRoomInner() {
   const { examId } = useParams<{ examId: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const reviewId = searchParams.get("review");
   const exam = REAL_ENGLISH_EXAMS.find((e) => e.id === examId);
 
   const totalSec = (exam?.durationMinutes || 90) * 60;
@@ -57,8 +61,49 @@ export default function RealExamRoomPage() {
   const [textAnswers, setTextAnswers] = useState<Record<string, string>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [reviewAttempt, setReviewAttempt] = useState<ExamAttempt | null>(null);
   const [exitOpen, setExitOpen] = useState(false);
   const submittedRef = useRef(false);
+
+  // Load saved attempt when opening ?review=<attemptId>
+  useEffect(() => {
+    if (!exam || !reviewId) {
+      setReviewAttempt(null);
+      return;
+    }
+    const found = getAttempts().find(
+      (a) => a.id === reviewId && a.examId === exam.id
+    );
+    if (!found) return;
+    setReviewAttempt(found);
+    setMcqAnswers(found.mcqAnswers || {});
+    setTextAnswers(found.textAnswers || {});
+    setSecondsLeft(Math.max(0, totalSec - (found.durationSeconds || 0)));
+    submittedRef.current = true;
+    setSubmitted(true);
+  }, [exam, reviewId, totalSec]);
+
+  const hasSavedAnswers = useMemo(
+    () =>
+      !reviewAttempt ||
+      Boolean(
+        (reviewAttempt.mcqAnswers &&
+          Object.keys(reviewAttempt.mcqAnswers).length > 0) ||
+          (reviewAttempt.textAnswers &&
+            Object.keys(reviewAttempt.textAnswers).length > 0)
+      ),
+    [reviewAttempt]
+  );
+
+  const isQuestionCorrect = useCallback(
+    (q: RealExamQuestion) => {
+      if (reviewAttempt && !hasSavedAnswers) {
+        return !reviewAttempt.wrongQuestionIds.includes(q.id);
+      }
+      return isRealAnswerCorrect(q, mcqAnswers, textAnswers);
+    },
+    [reviewAttempt, hasSavedAnswers, mcqAnswers, textAnswers]
+  );
 
   const isAnswered = useCallback(
     (q: RealExamQuestion) =>
@@ -91,6 +136,8 @@ export default function RealExamRoomPage() {
       wrongQuestionIds: wrongIds,
       durationSeconds: Math.max(0, totalSec - secondsLeft),
       createdAt: new Date().toISOString(),
+      mcqAnswers,
+      textAnswers,
     });
     setSubmitted(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -126,11 +173,15 @@ export default function RealExamRoomPage() {
 
   const resetExam = () => {
     submittedRef.current = false;
+    setReviewAttempt(null);
     setMcqAnswers({});
     setTextAnswers({});
     setFlagged({});
     setSecondsLeft(totalSec);
     setSubmitted(false);
+    if (reviewId && exam) {
+      router.replace(`/de-thuc-chien/${exam.id}`);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -164,10 +215,18 @@ export default function RealExamRoomPage() {
   }
 
   const answeredCount = exam.questions.filter(isAnswered).length;
-  const correctCount = exam.questions.filter((q) =>
-    isRealAnswerCorrect(q, mcqAnswers, textAnswers)
-  ).length;
-  const scoreNum = Number(((correctCount / exam.questions.length) * 10).toFixed(2));
+  const correctCount =
+    reviewAttempt && !hasSavedAnswers
+      ? reviewAttempt.correctCount
+      : exam.questions.filter(isQuestionCorrect).length;
+  const wrongCount = Math.max(0, exam.questions.length - correctCount);
+  const scoreNum =
+    reviewAttempt && !hasSavedAnswers
+      ? reviewAttempt.score
+      : Number(((correctCount / exam.questions.length) * 10).toFixed(2));
+  const usedSeconds = reviewAttempt
+    ? reviewAttempt.durationSeconds
+    : Math.max(0, totalSec - secondsLeft);
   const isLowScore = scoreNum < 5;
   const isLowTime = secondsLeft <= 300 && !submitted;
 
@@ -240,9 +299,11 @@ export default function RealExamRoomPage() {
                 : "text-emerald-700 dark:text-emerald-300"
             }`}
           >
-            {isLowScore
+            {reviewAttempt
+              ? `Xem lại bài làm · ${new Date(reviewAttempt.createdAt).toLocaleString("vi-VN")}`
+              : isLowScore
               ? "Cảnh báo: Điểm dưới 5 — cần ôn tập thêm!"
-              : "Đã lưu điểm vào Tiến độ & Điểm số!"}
+              : "Đã lưu điểm & bài làm vào Lịch sử!"}
           </p>
           <p
             className={`mt-2 text-4xl font-black tabular-nums sm:text-5xl ${
@@ -253,16 +314,22 @@ export default function RealExamRoomPage() {
           >
             {scoreNum} / 10 điểm
           </p>
-          <p
-            className={`mt-1.5 text-sm font-semibold ${
-              isLowScore
-                ? "text-rose-900/80 dark:text-rose-200/85"
-                : "text-emerald-900/80 dark:text-emerald-200/80"
-            }`}
-          >
-            Đúng {correctCount}/{exam.questions.length} câu · Thời gian làm bài:{" "}
-            {formatClock(Math.max(0, totalSec - secondsLeft))}
-          </p>
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+              <CheckCircle2 className="h-3.5 w-3.5" /> {correctCount} câu đúng
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-3 py-1 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+              <XCircle className="h-3.5 w-3.5" /> {wrongCount} câu sai
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-3 py-1 text-[var(--ink)] dark:bg-black/25">
+              <Clock className="h-3.5 w-3.5" /> {formatClock(usedSeconds)}
+            </span>
+          </div>
+          {reviewAttempt && !hasSavedAnswers && (
+            <p className="mx-auto mt-2.5 max-w-md text-[11px] font-semibold text-[var(--muted)]">
+              Bài làm cũ chỉ lưu kết quả đúng/sai (chưa lưu từng lựa chọn). Bạn vẫn xem được đầy đủ đáp án đúng và giải thích bên dưới.
+            </p>
+          )}
           {isLowScore && (
             <p className="mx-auto mt-2 max-w-md text-xs font-semibold text-rose-700 dark:text-rose-300">
               Hãy xem kỹ đáp án và lời giải từng câu bên dưới, sau đó ôn thêm ở mục Tiếng Anh nhé!
@@ -280,7 +347,7 @@ export default function RealExamRoomPage() {
               href="/de-thuc-chien"
               className="inline-flex h-10 items-center gap-1.5 rounded-full bg-red-800 px-5 text-xs font-bold text-white"
             >
-              Chọn đề khác
+              <History className="h-3.5 w-3.5" /> Về danh sách &amp; lịch sử
             </Link>
           </div>
         </div>
@@ -290,7 +357,7 @@ export default function RealExamRoomPage() {
       <div className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)] p-2 lg:hidden">
         {exam.questions.map((q) => {
           const done = isAnswered(q);
-          const ok = isRealAnswerCorrect(q, mcqAnswers, textAnswers);
+          const ok = isQuestionCorrect(q);
           let cls = "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]";
           if (submitted) {
             cls = ok
@@ -349,7 +416,7 @@ export default function RealExamRoomPage() {
                   {secQuestions.map((q) => {
                     const picked = mcqAnswers[q.id];
                     const typed = textAnswers[q.id] || "";
-                    const ok = isRealAnswerCorrect(q, mcqAnswers, textAnswers);
+                    const ok = isQuestionCorrect(q);
                     const isFlag = Boolean(flagged[q.id]);
 
                     return (
@@ -565,7 +632,7 @@ export default function RealExamRoomPage() {
             <div className="grid grid-cols-5 gap-1.5">
               {exam.questions.map((q) => {
                 const done = isAnswered(q);
-                const ok = isRealAnswerCorrect(q, mcqAnswers, textAnswers);
+                const ok = isQuestionCorrect(q);
                 let cls =
                   "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:border-blue-400";
                 if (submitted) {
@@ -645,5 +712,19 @@ export default function RealExamRoomPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function RealExamRoomPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-3xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center text-sm font-semibold text-[var(--muted)]">
+          Đang tải phòng thi…
+        </div>
+      }
+    >
+      <RealExamRoomInner />
+    </Suspense>
   );
 }

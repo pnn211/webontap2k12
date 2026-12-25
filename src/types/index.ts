@@ -105,6 +105,8 @@ export interface ExamAttempt {
   wrongQuestionIds: string[];
   durationSeconds: number;
   createdAt: string;
+  mcqAnswers?: Record<string, number>;
+  textAnswers?: Record<string, string>;
 }
 
 export interface CommunityComment {
