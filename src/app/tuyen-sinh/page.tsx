@@ -924,8 +924,8 @@ export default function TuyenSinhPage() {
             )}
           </div>
 
-          {/* Mobile Card List (no horizontal scrolling) */}
-          <div className="space-y-2.5 md:hidden">
+          {/* Mobile Card List (inner scroll box like desktop table) */}
+          <div className="max-h-[60vh] space-y-2.5 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2.5 md:hidden">
             {filteredSchools.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center text-sm text-[var(--muted)]">
                 Không tìm thấy trường phù hợp với bộ lọc hiện tại.
@@ -1227,8 +1227,8 @@ export default function TuyenSinhPage() {
             )}
           </div>
 
-          {/* Mobile Card List (no horizontal scrolling) */}
-          <div className="space-y-2.5 md:hidden">
+          {/* Mobile Card List (inner scroll box like desktop table) */}
+          <div className="max-h-[60vh] space-y-2.5 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2.5 md:hidden">
             {filteredRatios.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center text-sm text-[var(--muted)]">
                 Không tìm thấy trường phù hợp.
