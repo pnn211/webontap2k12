@@ -32,6 +32,30 @@ function normalizeVi(text: string): string {
     .trim();
 }
 
+function schoolMatchKey(name: string): string {
+  return normalizeVi(name)
+    .replace(/\b(truong|thpt|thcs|tieu hoc|ptth|pt|va)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+const RATIO_BY_SCHOOL_KEY = new Map<string, (typeof COMPETITION_RATIO_2026)[number]>();
+for (const item of COMPETITION_RATIO_2026) {
+  RATIO_BY_SCHOOL_KEY.set(schoolMatchKey(item.name), item);
+}
+
+function getRatioBadgeClass(ratio: number): string {
+  if (ratio >= 2) {
+    return "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300";
+  }
+  if (ratio >= 1.5) {
+    return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300";
+  }
+  if (ratio >= 1) {
+    return "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300";
+  }
+  return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300";
+}
+
 type TabId = "thong-tin" | "diem-chuan" | "ti-le-choi";
 
 const EXAM_SCHEDULE = [
@@ -963,16 +987,30 @@ export default function TuyenSinhPage() {
                 Không tìm thấy trường phù hợp với bộ lọc hiện tại.
               </div>
             ) : (
-              filteredSchools.map((s) => (
+              filteredSchools.map((s) => {
+                const ratioItem = RATIO_BY_SCHOOL_KEY.get(schoolMatchKey(s.name));
+                return (
                 <div
                   key={s.code}
                   className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/60 p-3.5 shadow-xs transition"
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-extrabold leading-snug text-[var(--ink)]">
-                        {s.name}
-                      </h3>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="text-sm font-extrabold leading-snug text-[var(--ink)]">
+                          {s.name}
+                        </h3>
+                        {ratioItem && (
+                          <span
+                            title={`Tỉ lệ chọi 2026: ${ratioItem.ratio.toFixed(2).replace(".", ",")} (Chỉ tiêu ${ratioItem.quota} · NV1 ${ratioItem.nv1Applicants})`}
+                            className={`inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 text-[10px] font-black tabular-nums ${getRatioBadgeClass(
+                              ratioItem.ratio
+                            )}`}
+                          >
+                            1:{ratioItem.ratio.toFixed(2).replace(".", ",")}
+                          </span>
+                        )}
+                      </div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--muted)]">
                         <span className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono font-semibold text-[var(--ink)]/80">
                           {s.code}
@@ -1042,7 +1080,8 @@ export default function TuyenSinhPage() {
                     </div>
                   </div>
                 </div>
-              ))
+                );
+              })
             )}
           </div>
 
@@ -1082,7 +1121,9 @@ export default function TuyenSinhPage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredSchools.map((s) => (
+                  filteredSchools.map((s) => {
+                    const ratioItem = RATIO_BY_SCHOOL_KEY.get(schoolMatchKey(s.name));
+                    return (
                     <tr
                       key={s.code}
                       className="border-b border-[var(--line)] transition-colors last:border-b-0 hover:bg-[var(--bg)]"
@@ -1091,7 +1132,19 @@ export default function TuyenSinhPage() {
                         {s.code}
                       </td>
                       <td className="border-r border-[var(--line)] px-3 py-2 font-bold text-[var(--ink)]">
-                        {s.name}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span>{s.name}</span>
+                          {ratioItem && (
+                            <span
+                              title={`Tỉ lệ chọi 2026: ${ratioItem.ratio.toFixed(2).replace(".", ",")} (Chỉ tiêu ${ratioItem.quota} · NV1 ${ratioItem.nv1Applicants})`}
+                              className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-[11px] font-black tabular-nums ${getRatioBadgeClass(
+                                ratioItem.ratio
+                              )}`}
+                            >
+                              1:{ratioItem.ratio.toFixed(2).replace(".", ",")}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="border-r border-[var(--line)] px-3 py-2 text-[var(--muted)] whitespace-nowrap">
                         {s.ward}
@@ -1133,7 +1186,8 @@ export default function TuyenSinhPage() {
                         </div>
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
                 )}
               </tbody>
             </table>
