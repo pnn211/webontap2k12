@@ -62,6 +62,7 @@ function calcTimeLeft(): TimeLeft {
 
 export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
   const [left, setLeft] = useState<TimeLeft | null>(null);
+  const [mode, setMode] = useState<"days" | "mwd">("days");
 
   useEffect(() => {
     setLeft(calcTimeLeft());
@@ -72,12 +73,10 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
   }, []);
 
   const daysStr = left ? String(left.days) : "—";
-  const mwdLabel = left
-    ? `${left.months} tháng · ${left.weeks} tuần · ${left.remDays} ngày`
-    : "—";
   const hoursStr = left ? String(left.hours).padStart(2, "0") : "--";
   const minsStr = left ? String(left.minutes).padStart(2, "0") : "--";
   const secsStr = left ? String(left.seconds).padStart(2, "0") : "--";
+  const toggleMode = () => setMode((m) => (m === "days" ? "mwd" : "days"));
 
   if (compact) {
     return (
@@ -100,16 +99,40 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
           </Link>
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-3">
-          {/* Big Days Tile */}
-          <div className="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-2.5 text-center dark:border-sky-800/70 dark:bg-blue-950/35">
-            <span className="text-2xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
-              {daysStr}
-            </span>
-            <span className="mt-1 text-[9px] font-extrabold tracking-[0.14em] text-blue-700/80 dark:text-sky-300/80">
-              NGÀY
-            </span>
-          </div>
+        <div className="mt-3 flex items-stretch justify-between gap-2.5">
+          {/* Interactive Days <-> Months/Weeks/Days Tile */}
+          <button
+            type="button"
+            onClick={toggleMode}
+            title="Bấm để chuyển đổi Ngày ↔ Tháng / Tuần / Ngày"
+            className="flex min-w-[96px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50/70 px-3 py-2.5 text-center transition hover:border-blue-400 active:scale-95 dark:border-sky-800/70 dark:bg-blue-950/35"
+          >
+            {mode === "days" ? (
+              <div key="m-days" className="animate-panel-switch">
+                <span className="block text-2xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                  {daysStr}
+                </span>
+                <span className="mt-1 block text-[9px] font-extrabold tracking-[0.14em] text-blue-700/80 dark:text-sky-300/80">
+                  NGÀY ↻
+                </span>
+              </div>
+            ) : (
+              <div key="m-mwd" className="animate-panel-switch flex items-center gap-1.5 text-blue-800 dark:text-sky-300">
+                <div>
+                  <span className="block text-base font-black leading-none tabular-nums">{left?.months ?? "—"}</span>
+                  <span className="text-[8px] font-bold opacity-80">THG</span>
+                </div>
+                <div>
+                  <span className="block text-base font-black leading-none tabular-nums">{left?.weeks ?? "—"}</span>
+                  <span className="text-[8px] font-bold opacity-80">TUẦN</span>
+                </div>
+                <div>
+                  <span className="block text-base font-black leading-none tabular-nums">{left?.remDays ?? "—"}</span>
+                  <span className="text-[8px] font-bold opacity-80">NGÀY</span>
+                </div>
+              </div>
+            )}
+          </button>
 
           {/* Horizontal HH:MM:SS Row */}
           <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-3 py-2.5">
@@ -127,9 +150,6 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
             </div>
           </div>
         </div>
-        <p className="mt-2 text-center text-[11px] font-semibold text-blue-800/80 dark:text-sky-300/80">
-          {mwdLabel}
-        </p>
       </section>
     );
   }
@@ -160,18 +180,59 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className="space-y-3">
-        {/* Big Days Box on Top */}
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-sky-800/70 dark:bg-blue-950/35">
-          <span className="text-5xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
-            {daysStr}
-          </span>
-          <span className="mt-1.5 text-xs font-extrabold tracking-[0.18em] text-blue-700/80 dark:text-sky-300/80">
-            NGÀY
-          </span>
-          <span className="mt-2 rounded-full bg-white/85 px-3 py-0.5 text-[11px] font-bold text-blue-800 shadow-2xs dark:bg-black/30 dark:text-sky-200">
-            {mwdLabel}
-          </span>
-        </div>
+        {/* Interactive Big Days <-> Months/Weeks/Days Box on Top */}
+        <button
+          type="button"
+          onClick={toggleMode}
+          title="Bấm để chuyển đổi Ngày ↔ Tháng / Tuần / Ngày"
+          className="flex min-h-[112px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-blue-400 hover:bg-blue-50 active:scale-[0.98] dark:border-sky-800/70 dark:bg-blue-950/35 dark:hover:border-sky-500"
+        >
+          {mode === "days" ? (
+            <div key="d-days" className="animate-panel-switch text-center">
+              <span className="block text-5xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                {daysStr}
+              </span>
+              <span className="mt-1.5 block text-xs font-extrabold tracking-[0.18em] text-blue-700/80 dark:text-sky-300/80">
+                NGÀY
+              </span>
+              <span className="mt-1.5 block text-[10px] font-semibold text-blue-700/60 dark:text-sky-300/60">
+                Bấm để xem tháng / tuần
+              </span>
+            </div>
+          ) : (
+            <div key="d-mwd" className="animate-panel-switch w-full text-center">
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                    {left?.months ?? "—"}
+                  </span>
+                  <span className="mt-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700/80 dark:text-sky-300/80">
+                    THÁNG
+                  </span>
+                </div>
+                <div className="border-x border-blue-200/80 dark:border-sky-800/70">
+                  <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                    {left?.weeks ?? "—"}
+                  </span>
+                  <span className="mt-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700/80 dark:text-sky-300/80">
+                    TUẦN
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
+                    {left?.remDays ?? "—"}
+                  </span>
+                  <span className="mt-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700/80 dark:text-sky-300/80">
+                    NGÀY
+                  </span>
+                </div>
+              </div>
+              <span className="mt-2 block text-[10px] font-semibold text-blue-700/60 dark:text-sky-300/60">
+                Bấm để về tổng số ngày
+              </span>
+            </div>
+          )}
+        </button>
 
         {/* Horizontal HH:MM:SS Row Underneath */}
         <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--bg)]/80 px-4 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
