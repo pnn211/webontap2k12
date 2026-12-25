@@ -9,6 +9,9 @@ const EXAM_TARGET_MS = new Date("2027-06-01T08:00:00+07:00").getTime();
 
 interface TimeLeft {
   days: number;
+  months: number;
+  weeks: number;
+  remDays: number;
   hours: number;
   minutes: number;
   seconds: number;
@@ -16,15 +19,45 @@ interface TimeLeft {
 }
 
 function calcTimeLeft(): TimeLeft {
-  const diff = EXAM_TARGET_MS - Date.now();
+  const now = new Date();
+  const diff = EXAM_TARGET_MS - now.getTime();
   if (diff <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, ended: true };
+    return {
+      days: 0,
+      months: 0,
+      weeks: 0,
+      remDays: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      ended: true,
+    };
   }
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
   const minutes = Math.floor((diff / (1000 * 60)) % 60);
   const seconds = Math.floor((diff / 1000) % 60);
-  return { days, hours, minutes, seconds, ended: false };
+
+  // Calendar breakdown: months / weeks / remaining days
+  const target = new Date(EXAM_TARGET_MS);
+  const startDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const endDay = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+  let months =
+    (endDay.getFullYear() - startDay.getFullYear()) * 12 +
+    (endDay.getMonth() - startDay.getMonth());
+  const anchor = new Date(startDay.getFullYear(), startDay.getMonth() + months, startDay.getDate());
+  if (anchor.getTime() > endDay.getTime()) {
+    months -= 1;
+    anchor.setMonth(anchor.getMonth() - 1);
+  }
+  const leftoverDays = Math.max(
+    0,
+    Math.round((endDay.getTime() - anchor.getTime()) / (1000 * 60 * 60 * 24))
+  );
+  const weeks = Math.floor(leftoverDays / 7);
+  const remDays = leftoverDays % 7;
+
+  return { days, months: Math.max(0, months), weeks, remDays, hours, minutes, seconds, ended: false };
 }
 
 export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
@@ -39,6 +72,9 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
   }, []);
 
   const daysStr = left ? String(left.days) : "—";
+  const mwdLabel = left
+    ? `${left.months} tháng · ${left.weeks} tuần · ${left.remDays} ngày`
+    : "—";
   const hoursStr = left ? String(left.hours).padStart(2, "0") : "--";
   const minsStr = left ? String(left.minutes).padStart(2, "0") : "--";
   const secsStr = left ? String(left.seconds).padStart(2, "0") : "--";
@@ -91,6 +127,9 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
             </div>
           </div>
         </div>
+        <p className="mt-2 text-center text-[11px] font-semibold text-blue-800/80 dark:text-sky-300/80">
+          {mwdLabel}
+        </p>
       </section>
     );
   }
@@ -128,6 +167,9 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
           </span>
           <span className="mt-1.5 text-xs font-extrabold tracking-[0.18em] text-blue-700/80 dark:text-sky-300/80">
             NGÀY
+          </span>
+          <span className="mt-2 rounded-full bg-white/85 px-3 py-0.5 text-[11px] font-bold text-blue-800 shadow-2xs dark:bg-black/30 dark:text-sky-200">
+            {mwdLabel}
           </span>
         </div>
 
