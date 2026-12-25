@@ -4,6 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --brand: #991b1b;
   --brand-dark: #7f1d1d;
   --brand-gold: #f5c542;
@@ -16,15 +17,16 @@
 }
 
 .dark {
-  --brand: #ef4444;
-  --brand-dark: #991b1b;
-  --brand-gold: #fbbf24;
-  --surface: #111827;
-  --bg: #0b1120;
-  --pill-bg: #1e293b;
-  --line: #1f2937;
-  --ink: #f1f5f9;
-  --muted: #94a3b8;
+  color-scheme: dark;
+  --brand: #dc6262;
+  --brand-dark: #7f1d1d;
+  --brand-gold: #e6be63;
+  --surface: #1d1c1f;
+  --bg: #141316;
+  --pill-bg: #27252a;
+  --line: #302e34;
+  --ink: #eceae4;
+  --muted: #9f9b95;
 }
 
 html,
@@ -130,11 +132,27 @@ body {
 
 .dark .mobile-hero-surface {
   background-image:
-    radial-gradient(circle at 8% 12%, rgba(251, 191, 36, 0.16), transparent 46%),
-    radial-gradient(circle at 92% 88%, rgba(239, 68, 68, 0.16), transparent 52%),
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    radial-gradient(circle at 8% 12%, rgba(230, 190, 99, 0.1), transparent 48%),
+    radial-gradient(circle at 92% 88%, rgba(220, 98, 98, 0.1), transparent 52%),
+    linear-gradient(rgba(236, 234, 228, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 234, 228, 0.03) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+}
+
+/* Soft active nav pill transition */
+.nav-sliding-pill {
+  will-change: transform, height, width;
+  transition:
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-sliding-pill {
+    transition: none !important;
+  }
 }
 
 /* Smooth app-like page & interactive transitions */

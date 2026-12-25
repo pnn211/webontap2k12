@@ -21,7 +21,7 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
 import { SITE_CONFIG } from "@/lib/siteConfig";
 
@@ -39,6 +39,110 @@ const TABS = [
   { href: "/tuyen-sinh", label: "Tuyển sinh", icon: School, match: ["/tuyen-sinh"] },
   { href: "/tien-do", label: "Tiến độ", icon: TrendingUp, match: ["/tien-do"] },
 ];
+
+const MOBILE_BOTTOM_TABS = [
+  { href: "/", label: "Trang chủ", icon: Home, match: ["/"] },
+  {
+    href: "/tieng-anh",
+    label: "Tiếng Anh",
+    icon: BookOpenCheck,
+    match: ["/tieng-anh", "/flashcards", "/kiem-tra-anh"],
+  },
+  { href: "/tuyen-sinh", label: "Tuyển sinh", icon: School, match: ["/tuyen-sinh"] },
+  { href: "/cong-dong", label: "Cộng đồng", icon: MessageSquare, match: ["/cong-dong"] },
+];
+
+function SlidingSidebarNav({
+  isActive,
+  onNavigate,
+}: {
+  isActive: (match: string[]) => boolean;
+  onNavigate?: () => void;
+}) {
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const activeIndex = TABS.findIndex(({ match }) => isActive(match));
+  const [pill, setPill] = useState<{ top: number; height: number; ready: boolean }>({
+    top: 0,
+    height: 40,
+    ready: false,
+  });
+  const hasMeasuredRef = useRef(false);
+
+  const measure = useCallback(() => {
+    const el = activeIndex >= 0 ? itemRefs.current[activeIndex] : null;
+    if (!el) {
+      setPill((prev) => ({ ...prev, ready: false }));
+      return;
+    }
+    setPill({
+      top: el.offsetTop,
+      height: el.offsetHeight,
+      ready: true,
+    });
+    if (!hasMeasuredRef.current) {
+      requestAnimationFrame(() => {
+        hasMeasuredRef.current = true;
+      });
+    }
+  }, [activeIndex]);
+
+  useLayoutEffect(() => {
+    measure();
+  }, [measure]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measure());
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [measure]);
+
+  return (
+    <nav ref={navRef} aria-label="Điều hướng chính" className="relative space-y-1">
+      {/* Sliding active highlight pill */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 rounded-xl bg-red-50 shadow-xs ring-1 ring-red-100/90 dark:bg-[#2c2123] dark:shadow-none dark:ring-red-300/15 ${
+          hasMeasuredRef.current ? "nav-sliding-pill" : ""
+        } ${pill.ready ? "opacity-100" : "opacity-0"}`}
+        style={{
+          transform: `translate3d(0, ${pill.top}px, 0)`,
+          height: `${pill.height}px`,
+        }}
+      >
+        <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-red-700 dark:bg-[#e6be63]" />
+      </span>
+
+      {TABS.map(({ href, label, icon: Icon, match }, idx) => {
+        const active = isActive(match);
+        return (
+          <Link
+            key={href}
+            ref={(node) => {
+              itemRefs.current[idx] = node;
+            }}
+            href={href}
+            onClick={onNavigate}
+            className={`relative z-10 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200 ${
+              active
+                ? "text-red-800 dark:text-[#f0cf82]"
+                : "text-[var(--muted)] hover:bg-[var(--pill-bg)]/70 hover:text-[var(--ink)]"
+            }`}
+          >
+            <Icon
+              className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                active ? "scale-105 text-amber-500 dark:text-[#e6be63]" : ""
+              }`}
+            />
+            <span className="truncate">{label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 export function Navbar() {
   const pathname = usePathname();
@@ -73,6 +177,54 @@ export function Navbar() {
 
   const isActive = (match: string[]) =>
     match.some((p) => (p === "/" ? pathname === "/" : pathname.startsWith(p)));
+
+  const mobileNavRef = useRef<HTMLElement>(null);
+  const mobileItemRefs = useRef<(HTMLElement | null)[]>([]);
+  const [mobilePill, setMobilePill] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+  const mobileMeasuredRef = useRef(false);
+
+  const mobileActiveIndex = (() => {
+    const idx = MOBILE_BOTTOM_TABS.findIndex(({ match }) => isActive(match));
+    if (idx >= 0) return idx;
+    if (mobileOpen || isActive(["/toan", "/de-thuc-chien", "/tien-do", "/login", "/gioi-thieu"])) {
+      return MOBILE_BOTTOM_TABS.length;
+    }
+    return -1;
+  })();
+
+  const measureMobile = useCallback(() => {
+    const el = mobileActiveIndex >= 0 ? mobileItemRefs.current[mobileActiveIndex] : null;
+    if (!el) {
+      setMobilePill((prev) => ({ ...prev, ready: false }));
+      return;
+    }
+    setMobilePill({
+      left: el.offsetLeft,
+      width: el.offsetWidth,
+      ready: true,
+    });
+    if (!mobileMeasuredRef.current) {
+      requestAnimationFrame(() => {
+        mobileMeasuredRef.current = true;
+      });
+    }
+  }, [mobileActiveIndex]);
+
+  useLayoutEffect(() => {
+    measureMobile();
+  }, [measureMobile]);
+
+  useEffect(() => {
+    const nav = mobileNavRef.current;
+    if (!nav || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => measureMobile());
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [measureMobile]);
 
   const initials = user?.fullName
     ? user.fullName.trim().split(/\s+/).slice(-1)[0][0].toUpperCase()
@@ -118,26 +270,7 @@ export function Navbar() {
           )}
         </div>
 
-        <nav aria-label="Điều hướng chính" className="space-y-1">
-          {TABS.map(({ href, label, icon: Icon, match }) => {
-            const active = isActive(match);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={onNavigate}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-150 ${
-                  active
-                    ? "bg-red-50 text-red-800 shadow-xs dark:bg-red-950/60 dark:text-amber-300"
-                    : "text-[var(--muted)] hover:bg-[var(--pill-bg)] hover:text-[var(--ink)]"
-                }`}
-              >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? "text-amber-500" : ""}`} />
-                <span className="truncate">{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+        <SlidingSidebarNav isActive={isActive} onNavigate={onNavigate} />
       </div>
 
       {/* Bottom: Utilities & Account */}
@@ -208,7 +341,7 @@ export function Navbar() {
                   }}
                   className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold hover:bg-[var(--pill-bg)]"
                 >
-                  <BookOpen className="h-3.5 w-3.5" /> Đề thực chiến 60p
+                  <BookOpen className="h-3.5 w-3.5" /> Đề thực chiến
                 </Link>
                 <Link
                   href="/doi-mat-khau"
@@ -323,7 +456,7 @@ export function Navbar() {
                     onClick={() => setMobileAccountOpen(false)}
                     className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold hover:bg-[var(--pill-bg)]"
                   >
-                    <BookOpen className="h-3.5 w-3.5 text-red-800 dark:text-amber-300" /> Đề thực chiến 60p
+                    <BookOpen className="h-3.5 w-3.5 text-red-800 dark:text-amber-300" /> Đề thực chiến
                   </Link>
                   <Link
                     href="/doi-mat-khau"
@@ -358,28 +491,34 @@ export function Navbar() {
 
       {/* Mobile Fixed Bottom Navigation Bar (< 768px) */}
       <nav
+        ref={mobileNavRef}
         aria-label="Điều hướng dưới cùng"
         className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-[var(--line)] bg-[var(--surface)]/95 px-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-md md:hidden"
       >
-        {[
-          { href: "/", label: "Trang chủ", icon: Home, match: ["/"] },
-          {
-            href: "/tieng-anh",
-            label: "Tiếng Anh",
-            icon: BookOpenCheck,
-            match: ["/tieng-anh", "/flashcards", "/kiem-tra-anh"],
-          },
-          { href: "/tuyen-sinh", label: "Tuyển sinh", icon: School, match: ["/tuyen-sinh"] },
-          { href: "/cong-dong", label: "Cộng đồng", icon: MessageSquare, match: ["/cong-dong"] },
-        ].map(({ href, label, icon: Icon, match }) => {
+        {/* Sliding active highlight pill */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute left-0 top-1.5 bottom-[max(0.4rem,env(safe-area-inset-bottom))] rounded-2xl bg-red-50 ring-1 ring-red-100/80 dark:bg-[#2c2123] dark:ring-red-300/15 ${
+            mobileMeasuredRef.current ? "nav-sliding-pill" : ""
+          } ${mobilePill.ready ? "opacity-100" : "opacity-0"}`}
+          style={{
+            transform: `translate3d(${mobilePill.left}px, 0, 0)`,
+            width: `${mobilePill.width}px`,
+          }}
+        />
+
+        {MOBILE_BOTTOM_TABS.map(({ href, label, icon: Icon, match }, idx) => {
           const active = isActive(match);
           return (
             <Link
               key={href}
+              ref={(node) => {
+                mobileItemRefs.current[idx] = node;
+              }}
               href={href}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
+              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-colors duration-200 active:scale-95 ${
                 active
-                  ? "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300"
+                  ? "text-red-800 dark:text-[#f0cf82]"
                   : "text-[var(--muted)] hover:text-[var(--ink)]"
               }`}
             >
@@ -391,10 +530,13 @@ export function Navbar() {
 
         <button
           type="button"
+          ref={(node) => {
+            mobileItemRefs.current[MOBILE_BOTTOM_TABS.length] = node;
+          }}
           onClick={() => setMobileOpen(true)}
-          className={`flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
-            mobileOpen || isActive(["/toan", "/de-thuc-chien", "/tien-do", "/login", "/gioi-thieu"])
-              ? "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300"
+          className={`relative z-10 flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-colors duration-200 active:scale-95 ${
+            mobileActiveIndex === MOBILE_BOTTOM_TABS.length
+              ? "text-red-800 dark:text-[#f0cf82]"
               : "text-[var(--muted)] hover:text-[var(--ink)]"
           }`}
           aria-label="Mở tất cả mục"
