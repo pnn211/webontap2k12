@@ -343,12 +343,12 @@ export default function TuyenSinhPage() {
       return (
         <div
           key="panel-thong-tin"
-          className="animate-card-rise space-y-4 md:order-4 md:col-span-3 sm:space-y-5"
+          className="animate-card-rise min-w-0 w-full space-y-4 sm:space-y-5 md:order-4 md:col-span-3"
         >
           {/* Prominent Disclaimer Banner */}
           <div
             role="alert"
-            className="flex items-start gap-3.5 rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 text-amber-950 shadow-sm dark:border-amber-600 dark:bg-amber-950/50 dark:text-amber-100"
+            className="flex min-w-0 items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950 shadow-sm dark:border-amber-600 dark:bg-amber-950/50 dark:text-amber-100 sm:gap-3.5 sm:p-5"
           >
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-400/30 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
               <AlertTriangle className="h-5 w-5" />
@@ -367,7 +367,7 @@ export default function TuyenSinhPage() {
             </div>
           </div>
 
-          <section className="space-y-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
+          <section className="min-w-0 space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:space-y-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-800 dark:bg-red-950/60 dark:text-amber-300">
@@ -444,7 +444,7 @@ export default function TuyenSinhPage() {
             </div>
           </section>
 
-          <section className="space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
+          <section className="min-w-0 space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-lg font-black sm:text-xl">
                 <CalendarDays className="h-5 w-5 text-red-800 dark:text-amber-300" />
@@ -455,7 +455,7 @@ export default function TuyenSinhPage() {
               </span>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-[var(--line)]">
+            <div className="w-full min-w-0 max-w-full overflow-x-auto rounded-xl border border-[var(--line)]">
               <table className="w-full min-w-[640px] border-collapse text-left text-xs sm:text-sm">
                 <thead>
                   <tr className="bg-[var(--pill-bg)] text-[var(--ink)]">
@@ -565,7 +565,7 @@ export default function TuyenSinhPage() {
         <section
           key="panel-diem-chuan"
           id="diem-chuan"
-          className="animate-card-rise space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-6 md:order-4 md:col-span-3"
+          className="animate-card-rise min-w-0 w-full space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-6 md:order-4 md:col-span-3"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -1113,7 +1113,7 @@ export default function TuyenSinhPage() {
     return (
       <section
         key="panel-ti-le-choi"
-        className="animate-card-rise space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-6 md:order-4 md:col-span-3"
+        className="animate-card-rise min-w-0 w-full space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-6 md:order-4 md:col-span-3"
       >
           {/* Disclaimer Banner */}
           <div
@@ -1387,9 +1387,9 @@ export default function TuyenSinhPage() {
     };
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="w-full min-w-0 space-y-5 sm:space-y-6">
       {/* Header */}
-      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
+      <div className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
           <School className="h-3.5 w-3.5" /> Tuyển sinh lớp 10 TP.HCM
         </span>
@@ -1402,7 +1402,7 @@ export default function TuyenSinhPage() {
       </div>
 
       {/* 3 Tab Cards with Inline Mobile Accordion & Desktop Grid */}
-      <div className="grid gap-4 md:grid-cols-3 md:gap-5">
+      <div className="grid w-full min-w-0 grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
         {TABS.map(({ id, title, desc, badge, icon: Icon, color }, index) => {
           const isOpen = activeTab === id;
           const orderCls =
@@ -1413,7 +1413,7 @@ export default function TuyenSinhPage() {
                 type="button"
                 onClick={() => toggleTab(id)}
                 aria-expanded={isOpen}
-                className={`group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left shadow-sm transition duration-200 active:scale-[0.99] ${orderCls} ${
+                className={`group flex h-full w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left shadow-sm transition duration-200 active:scale-[0.99] ${orderCls} ${
                   isOpen
                     ? "border-red-500 ring-2 ring-red-200 dark:border-amber-400 dark:ring-amber-900/50"
                     : "border-[var(--line)] hover:-translate-y-0.5 hover:shadow-md"
