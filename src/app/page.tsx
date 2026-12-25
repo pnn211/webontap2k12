@@ -25,6 +25,7 @@ import { READING_TESTS } from "@/data/engReading";
 import { CLOZE_TESTS } from "@/data/engCloze";
 import { WORDFORM_TESTS } from "@/data/engWordform";
 import { DICTIONARY_TESTS } from "@/data/engDictionary";
+import { REAL_ENGLISH_EXAMS } from "@/data/engRealExams";
 import { ENGLISH_SKILLS } from "@/types";
 import { PROGRESS_SYNC_EVENT, getAttempts, getMasteredCards } from "@/lib/storage";
 import { SITE_CONFIG } from "@/lib/siteConfig";
@@ -156,8 +157,8 @@ export default function HomePage() {
     {
       href: "/de-thuc-chien",
       title: "Đề thực chiến",
-      meta: "Đang biên soạn",
-      desc: "Phòng thi bấm giờ 60 phút",
+      meta: `${REAL_ENGLISH_EXAMS.length} đề Anh · 90 phút`,
+      desc: "Đề thi chính thức các năm",
       icon: Timer,
       surface: "bg-indigo-50/70 border-indigo-100 dark:bg-indigo-950/30 dark:border-indigo-900/50",
       iconBg: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200",
@@ -199,9 +200,9 @@ export default function HomePage() {
     },
     {
       href: "/de-thuc-chien",
-      title: "Đề thực chiến 60 phút",
-      desc: "Phòng thi bấm giờ chuẩn 60 phút, tự động nộp khi hết giờ và lưu lịch sử điểm.",
-      meta: "Đang biên soạn",
+      title: "Đề thực chiến (90 phút)",
+      desc: "Đề thi chính thức các năm TP.HCM chia theo môn. Tiếng Anh bấm giờ chuẩn 90 phút, không có chế độ luyện tập.",
+      meta: `${REAL_ENGLISH_EXAMS.length} đề Tiếng Anh · 90p`,
       icon: Timer,
       accent: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
     },
