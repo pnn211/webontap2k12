@@ -215,7 +215,7 @@ export default function DeThucChienPage() {
             ))}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 lg:grid-cols-3 xl:grid-cols-5">
             {visibleEnglishExams.map((exam) => {
               const best = getBestAttempt(exam.id);
               const latest = getLatestAttempt(exam.id);
@@ -227,7 +227,7 @@ export default function DeThucChienPage() {
                   className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-0.5 hover:border-red-300 hover:shadow-md dark:hover:border-red-700"
                 >
                   <div
-                    className={`p-5 text-white ${
+                    className={`p-3 text-white sm:p-4 ${
                       isLatest
                         ? "bg-gradient-to-br from-red-800 via-red-700 to-rose-700"
                         : isVeDich
@@ -235,66 +235,58 @@ export default function DeThucChienPage() {
                         : "bg-gradient-to-br from-emerald-700 to-teal-700"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-xs">
-                        {exam.badge}
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="truncate rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold backdrop-blur-xs">
+                        {isVeDich ? "Về đích" : "Chính thức"}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-200">
-                        <Clock className="h-3.5 w-3.5" /> {exam.durationMinutes}p
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-extrabold text-amber-200">
+                        <Clock className="h-3 w-3" /> {exam.durationMinutes}p
                       </span>
                     </div>
-                    <h2 className="mt-3 text-lg font-black leading-snug">
+                    <h2 className="mt-2 truncate text-sm font-black leading-snug sm:text-base">
                       {exam.yearLabel}
                     </h2>
-                    <p className="mt-0.5 text-xs font-medium text-white/90">
-                      Môn Tiếng Anh · Tuyển sinh 10 TP.HCM
+                    <p className="mt-0.5 hidden truncate text-[11px] font-medium text-white/90 sm:block">
+                      Tiếng Anh · TS10 TP.HCM
                     </p>
                   </div>
 
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div className="space-y-2.5">
-                      <p className="text-xs leading-relaxed text-[var(--muted)]">
-                        {exam.subtitle}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                        <span className="rounded-full bg-[var(--pill-bg)] px-2.5 py-0.5 text-[var(--ink)]">
-                          {exam.questions.length} câu
+                  <div className="flex flex-1 flex-col justify-between p-3 sm:p-3.5">
+                    <div className="flex flex-wrap gap-1 text-[10px] font-bold sm:text-[11px]">
+                      <span className="rounded-full bg-[var(--pill-bg)] px-2 py-0.5 text-[var(--ink)]">
+                        {exam.questions.length} câu
+                      </span>
+                      {best && (
+                        <span
+                          className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 ${
+                            best.score < 5
+                              ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                              : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          }`}
+                        >
+                          {best.score < 5 ? (
+                            <Trophy className="h-3 w-3" />
+                          ) : (
+                            <CheckCircle2 className="h-3 w-3" />
+                          )}
+                          {best.score}/10
                         </span>
-                        <span className="rounded-full bg-[var(--pill-bg)] px-2.5 py-0.5 text-[var(--ink)]">
-                          7 phần chuẩn đề thi
-                        </span>
-                        {best && (
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 ${
-                              best.score < 5
-                                ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                                : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                            }`}
-                          >
-                            {best.score < 5 ? (
-                              <Trophy className="h-3 w-3" />
-                            ) : (
-                              <CheckCircle2 className="h-3 w-3" />
-                            )}
-                            Cao nhất: {best.score}/10
-                          </span>
-                        )}
-                      </div>
+                      )}
                     </div>
 
-                    <div className="mt-4 flex flex-col gap-2">
+                    <div className="mt-2.5 flex flex-col gap-1.5">
                       <Link
                         href={`/de-thuc-chien/${exam.id}`}
-                        className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-red-800 px-4 text-xs font-extrabold text-white transition hover:bg-red-900 active:scale-[0.98]"
+                        className="inline-flex h-8 w-full items-center justify-center gap-1 rounded-xl bg-red-800 px-2.5 text-[11px] font-extrabold text-white transition hover:bg-red-900 active:scale-[0.98] sm:h-9 sm:text-xs"
                       >
-                        Vào phòng thi 90 phút <ArrowRight className="h-3.5 w-3.5" />
+                        Làm bài <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                       {latest && (
                         <Link
                           href={`/de-thuc-chien/${exam.id}?review=${encodeURIComponent(latest.id)}`}
-                          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-xs font-bold text-[var(--ink)] transition hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
+                          className="inline-flex h-7 w-full items-center justify-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-2 text-[10px] font-bold text-[var(--ink)] transition hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 sm:h-8 sm:text-[11px]"
                         >
-                          <Eye className="h-3.5 w-3.5" /> Xem lại lần làm gần nhất ({latest.correctCount}/{latest.totalCount} đúng)
+                          <Eye className="h-3 w-3" /> Xem lại
                         </Link>
                       )}
                     </div>

@@ -222,7 +222,7 @@ export default function TiengAnhPage() {
       </div>
 
       {tab === "flashcard" ? (
-        <div key="flashcard" className="animate-panel-switch grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div key="flashcard" className="animate-panel-switch grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
           {SAMPLE_DECKS.map((deck, idx) => {
             const done = deck.cards.filter((c) => mastered.includes(c.id)).length;
             const pct = deck.cards.length ? Math.round((done / deck.cards.length) * 100) : 0;
@@ -231,28 +231,32 @@ export default function TiengAnhPage() {
               <Link
                 key={deck.id}
                 href={`/flashcards/${deck.id}`}
-                style={{ animationDelay: `${idx * 55}ms` }}
-                className="animate-card-rise group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.985]"
+                style={{ animationDelay: `${idx * 45}ms` }}
+                className="animate-card-rise group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
               >
-                <div className={`bg-gradient-to-br ${deck.color} p-5 text-white`}>
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">
+                <div className={`bg-gradient-to-br ${deck.color} p-3 text-white sm:p-4`}>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                       {deck.topic}
                     </span>
-                    <Layers className="h-5 w-5 opacity-80" />
+                    <Layers className="h-4 w-4 shrink-0 opacity-85" />
                   </div>
-                  <h2 className="mt-4 text-lg font-extrabold leading-snug">{deck.title}</h2>
+                  <h2 className="mt-2 line-clamp-2 text-sm font-extrabold leading-snug sm:mt-2.5 sm:text-base">
+                    {deck.title}
+                  </h2>
                 </div>
 
-                <div className="p-5">
-                  <p className="text-sm text-[var(--muted)]">{deck.description}</p>
+                <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
+                  <p className="hidden text-xs text-[var(--muted)] sm:line-clamp-2 sm:block">
+                    {deck.description}
+                  </p>
 
-                  <div className="mt-4">
-                    <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
-                      <span>Đã thuộc {done}/{deck.cards.length} từ</span>
+                  <div className="sm:mt-3">
+                    <div className="mb-1 flex items-center justify-between text-[11px] font-bold">
+                      <span className="truncate">{done}/{deck.cards.length} từ</span>
                       <span className="text-emerald-700 dark:text-emerald-400">{pct}%</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-[var(--pill-bg)]">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--pill-bg)]">
                       <div
                         className="h-full rounded-full bg-emerald-500 transition-all"
                         style={{ width: `${pct}%` }}
@@ -260,8 +264,8 @@ export default function TiengAnhPage() {
                     </div>
                   </div>
 
-                  <div className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-red-800 group-hover:underline dark:text-amber-300">
-                    Bắt đầu học <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  <div className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-red-800 group-hover:underline dark:text-amber-300">
+                    Học ngay <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </div>
                 </div>
               </Link>
@@ -269,7 +273,7 @@ export default function TiengAnhPage() {
           })}
         </div>
       ) : (
-        <div key="chuyen-de" className="animate-panel-switch grid gap-5 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4">
+        <div key="chuyen-de" className="animate-panel-switch grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
           {ENGLISH_SKILLS.map((sk, idx) => {
             const tests =
               sk.id === "multiple_choice"
@@ -324,51 +328,51 @@ export default function TiengAnhPage() {
                 style={{ animationDelay: `${idx * 60}ms` }}
                 className="animate-card-rise group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.985]"
               >
-                <div className={`bg-gradient-to-br ${meta.color} p-5 text-white`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-white/25 px-3 py-0.5 text-xs font-extrabold uppercase tracking-wider">
+                <div className={`bg-gradient-to-br ${meta.color} p-3 text-white sm:p-4`}>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
                       {isTestSkill ? `${tests.length} ĐỀ` : meta.badge}
                     </span>
-                    <Icon className="h-5 w-5 opacity-85" />
+                    <Icon className="h-4 w-4 shrink-0 opacity-85" />
                   </div>
-                  <h2 className="mt-4 text-xl font-extrabold leading-snug">{sk.label}</h2>
+                  <h2 className="mt-2 line-clamp-2 text-sm font-extrabold leading-snug sm:text-base">
+                    {sk.label}
+                  </h2>
                   {isTestSkill && (
-                    <p className="mt-1 text-xs font-semibold text-white/85">
-                      {tests.length} đề ngắn · ~{perTest} câu/đề · Thực chiến {tests[0].durationMinutes}p
+                    <p className="mt-0.5 hidden text-[11px] font-semibold text-white/85 sm:block">
+                      ~{perTest} câu/đề · {tests[0].durationMinutes}p
                     </p>
                   )}
                 </div>
 
-                <div className="p-5">
-                  <p className="min-h-[38px] text-xs leading-relaxed text-[var(--muted)]">
+                <div className="p-3 sm:p-4">
+                  <p className="hidden min-h-[32px] text-[11px] leading-relaxed text-[var(--muted)] sm:line-clamp-2 sm:block">
                     {sk.desc}
                   </p>
 
-                  <div className="mt-4">
-                    <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
-                      <span>
-                        {isTestSkill
-                          ? `Hoàn thành: ${mockDone}/${tests.length} đề`
-                          : `Đúng ${simpleCorrect}/${qs.length} câu`}
+                  <div className="sm:mt-2.5">
+                    <div className="mb-1 flex items-center justify-between text-[11px] font-bold">
+                      <span className="truncate">
+                        {isTestSkill ? `${mockDone}/${tests.length} đề` : `${simpleCorrect}/${qs.length} câu`}
                       </span>
                       <span className="text-emerald-700 dark:text-emerald-400">{barPct}%</span>
                     </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-[var(--pill-bg)]">
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--pill-bg)]">
                       <div
                         className="h-full rounded-full bg-emerald-500 transition-all"
                         style={{ width: `${barPct}%` }}
                       />
                     </div>
                     {isTestSkill && (
-                      <p className="mt-1.5 text-[11px] font-semibold text-[var(--muted)]">
-                        Luyện tập xong: {practicedDone}/{tests.length} đề
+                      <p className="mt-1 hidden text-[10px] font-semibold text-[var(--muted)] sm:block">
+                        Luyện xong: {practicedDone}/{tests.length} đề
                       </p>
                     )}
                   </div>
 
-                  <div className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-red-800 group-hover:underline dark:text-amber-300">
-                    {isTestSkill ? `Xem ${tests.length} đề` : "Mở chuyên đề"}{" "}
-                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  <div className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-red-800 group-hover:underline dark:text-amber-300">
+                    {isTestSkill ? `Mở (${tests.length})` : "Mở"}{" "}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </div>
                 </div>
               </Link>

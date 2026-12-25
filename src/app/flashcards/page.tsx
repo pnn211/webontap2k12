@@ -28,7 +28,7 @@ export default function FlashcardsIndexPage() {
         </p>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
         {SAMPLE_DECKS.map((deck) => {
           const done = deck.cards.filter((c) => mastered.includes(c.id)).length;
           const pct = deck.cards.length ? Math.round((done / deck.cards.length) * 100) : 0;
@@ -37,27 +37,31 @@ export default function FlashcardsIndexPage() {
             <Link
               key={deck.id}
               href={`/flashcards/${deck.id}`}
-              className="group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
             >
-              <div className={`bg-gradient-to-br ${deck.color} p-5 text-white`}>
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider">
+              <div className={`bg-gradient-to-br ${deck.color} p-3 text-white sm:p-4`}>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                     {deck.topic}
                   </span>
-                  <Layers className="h-5 w-5 opacity-80" />
+                  <Layers className="h-4 w-4 shrink-0 opacity-85" />
                 </div>
-                <h2 className="mt-4 text-lg font-extrabold leading-snug">{deck.title}</h2>
+                <h2 className="mt-2 line-clamp-2 text-sm font-extrabold leading-snug sm:mt-2.5 sm:text-base">
+                  {deck.title}
+                </h2>
               </div>
 
-              <div className="p-5">
-                <p className="text-sm text-[var(--muted)]">{deck.description}</p>
+              <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
+                <p className="hidden text-xs text-[var(--muted)] sm:line-clamp-2 sm:block">
+                  {deck.description}
+                </p>
 
-                <div className="mt-4">
-                  <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
-                    <span>Đã thuộc {done}/{deck.cards.length} từ</span>
+                <div className="sm:mt-3">
+                  <div className="mb-1 flex items-center justify-between text-[11px] font-bold">
+                    <span className="truncate">{done}/{deck.cards.length} từ</span>
                     <span className="text-emerald-700 dark:text-emerald-400">{pct}%</span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-[var(--pill-bg)]">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-[var(--pill-bg)]">
                     <div
                       className="h-full rounded-full bg-emerald-500 transition-all"
                       style={{ width: `${pct}%` }}
@@ -65,8 +69,8 @@ export default function FlashcardsIndexPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-red-800 group-hover:underline dark:text-amber-300">
-                  Bắt đầu học <ArrowRight className="h-4 w-4" />
+                <div className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-red-800 group-hover:underline dark:text-amber-300">
+                  Học ngay <ArrowRight className="h-3.5 w-3.5" />
                 </div>
               </div>
             </Link>
