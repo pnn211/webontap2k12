@@ -49,6 +49,7 @@ const MOBILE_BOTTOM_TABS = [
     icon: BookOpenCheck,
     match: ["/tieng-anh", "/flashcards", "/kiem-tra-anh"],
   },
+  { href: "/de-thuc-chien", label: "Đề thi", icon: Timer, match: ["/de-thuc-chien"] },
   { href: "/tuyen-sinh", label: "Tuyển sinh", icon: School, match: ["/tuyen-sinh"] },
   { href: "/cong-dong", label: "Cộng đồng", icon: MessageSquare, match: ["/cong-dong"] },
 ];
@@ -191,7 +192,7 @@ export function Navbar() {
   const mobileActiveIndex = (() => {
     const idx = MOBILE_BOTTOM_TABS.findIndex(({ match }) => isActive(match));
     if (idx >= 0) return idx;
-    if (mobileOpen || isActive(["/toan", "/de-thuc-chien", "/tien-do", "/login", "/gioi-thieu"])) {
+    if (mobileOpen || isActive(["/toan", "/tien-do", "/quan-tri", "/login", "/gioi-thieu"])) {
       return MOBILE_BOTTOM_TABS.length;
     }
     return -1;
@@ -464,6 +465,15 @@ export function Navbar() {
                   >
                     <TrendingUp className="h-3.5 w-3.5 text-red-800 dark:text-amber-300" /> Tiến độ &amp; điểm số
                   </Link>
+                  {isAdminUser(user) && (
+                    <Link
+                      href="/quan-tri"
+                      onClick={() => setMobileAccountOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 dark:text-amber-300 dark:hover:bg-red-950/40"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" /> Quản trị hệ thống
+                    </Link>
+                  )}
                   <Link
                     href="/de-thuc-chien"
                     onClick={() => setMobileAccountOpen(false)}
@@ -529,14 +539,14 @@ export function Navbar() {
                 mobileItemRefs.current[idx] = node;
               }}
               href={href}
-              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-colors duration-200 active:scale-95 ${
+              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[10px] font-bold transition-colors duration-200 active:scale-95 ${
                 active
                   ? "text-red-800 dark:text-[#f0cf82]"
                   : "text-[var(--muted)] hover:text-[var(--ink)]"
               }`}
             >
-              <Icon className={`h-5 w-5 transition-transform duration-200 ${active ? "scale-105" : ""}`} />
-              <span className="truncate">{label}</span>
+              <Icon className={`h-4.5 w-4.5 transition-transform duration-200 ${active ? "scale-105" : ""}`} />
+              <span className="max-w-full truncate">{label}</span>
             </Link>
           );
         })}
@@ -547,15 +557,15 @@ export function Navbar() {
             mobileItemRefs.current[MOBILE_BOTTOM_TABS.length] = node;
           }}
           onClick={() => setMobileOpen(true)}
-          className={`relative z-10 flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-colors duration-200 active:scale-95 ${
+          className={`relative z-10 flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[10px] font-bold transition-colors duration-200 active:scale-95 ${
             mobileActiveIndex === MOBILE_BOTTOM_TABS.length
               ? "text-red-800 dark:text-[#f0cf82]"
               : "text-[var(--muted)] hover:text-[var(--ink)]"
           }`}
           aria-label="Mở tất cả mục"
         >
-          <Menu className="h-5 w-5" />
-          <span className="truncate">Tất cả</span>
+          <Menu className="h-4.5 w-4.5" />
+          <span className="max-w-full truncate">Tất cả</span>
         </button>
       </nav>
 
