@@ -338,67 +338,13 @@ export default function TuyenSinhPage() {
     setActiveTab((prev) => (prev === id ? null : id));
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-          <School className="h-3.5 w-3.5" /> Tuyển sinh lớp 10 TP.HCM
-        </span>
-        <h1 className="mt-2 text-2xl font-black sm:text-3xl">
-          Thông tin Tuyển sinh, Điểm chuẩn &amp; Tỉ lệ chọi
-        </h1>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Bấm vào từng mục bên dưới để mở xem chi tiết.
-        </p>
-      </div>
-
-      {/* 3 Collapsed Tab Cards */}
-      <div className="grid gap-5 md:grid-cols-3">
-        {TABS.map(({ id, title, desc, badge, icon: Icon, color }) => {
-          const isOpen = activeTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => toggleTab(id)}
-              aria-expanded={isOpen}
-              className={`group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left shadow-sm transition duration-200 active:scale-[0.99] ${
-                isOpen
-                  ? "border-red-500 ring-2 ring-red-200 dark:border-amber-400 dark:ring-amber-900/50"
-                  : "border-[var(--line)] hover:-translate-y-0.5 hover:shadow-md"
-              }`}
-            >
-              <div className={`bg-gradient-to-br ${color} p-5 text-white`}>
-                <div className="flex items-center justify-between">
-                  <Icon className="h-6 w-6 opacity-90" />
-                  <ChevronDown
-                    className={`h-5 w-5 transition-transform duration-200 ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </div>
-                <h2 className="mt-3 text-lg font-extrabold leading-snug">{title}</h2>
-              </div>
-              <div className="flex flex-1 flex-col justify-between p-5">
-                <p className="text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
-                <div className="mt-4 flex items-center justify-between gap-2">
-                  <span className="inline-block rounded-full bg-[var(--pill-bg)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
-                    {badge}
-                  </span>
-                  <span className="text-xs font-extrabold text-red-800 dark:text-amber-300">
-                    {isOpen ? "Thu gọn" : "Xem chi tiết"}
-                  </span>
-                </div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Expanded Panel 1: Thông tin & lịch tuyển sinh 2027-2028 */}
-      {activeTab === "thong-tin" && (
-        <div className="animate-card-rise space-y-5">
+  const renderPanel = (id: TabId) => {
+    if (id === "thong-tin") {
+      return (
+        <div
+          key="panel-thong-tin"
+          className="animate-card-rise space-y-4 md:order-4 md:col-span-3 sm:space-y-5"
+        >
           {/* Prominent Disclaimer Banner */}
           <div
             role="alert"
@@ -611,13 +557,15 @@ export default function TuyenSinhPage() {
             </div>
           </section>
         </div>
-      )}
+      );
+    }
 
-      {/* Expanded Panel 2: Điểm chuẩn các trường THPT 2026-2027 */}
-      {activeTab === "diem-chuan" && (
+    if (id === "diem-chuan") {
+      return (
         <section
+          key="panel-diem-chuan"
           id="diem-chuan"
-          className="animate-card-rise space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6"
+          className="animate-card-rise space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-6 md:order-4 md:col-span-3"
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -976,8 +924,98 @@ export default function TuyenSinhPage() {
             )}
           </div>
 
-          {/* Responsive Table */}
-          <div className="max-h-[540px] overflow-auto rounded-xl border border-[var(--line)]">
+          {/* Mobile Card List (no horizontal scrolling) */}
+          <div className="space-y-2.5 md:hidden">
+            {filteredSchools.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center text-sm text-[var(--muted)]">
+                Không tìm thấy trường phù hợp với bộ lọc hiện tại.
+              </div>
+            ) : (
+              filteredSchools.map((s) => (
+                <div
+                  key={s.code}
+                  className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/60 p-3.5 shadow-xs transition"
+                >
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-extrabold leading-snug text-[var(--ink)]">
+                        {s.name}
+                      </h3>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--muted)]">
+                        <span className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-1.5 py-0.5 font-mono font-semibold text-[var(--ink)]/80">
+                          {s.code}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 truncate">
+                          <MapPin className="h-3 w-3 shrink-0 text-red-700/80 dark:text-amber-300/80" />
+                          {s.ward}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--muted)]">
+                        Chọn NV
+                      </span>
+                      <div className="inline-flex items-center gap-1">
+                        {(["nv1", "nv2", "nv3"] as WishKey[]).map((slot, idx) => {
+                          const selected = wishes[slot] === s.code;
+                          return (
+                            <button
+                              key={slot}
+                              type="button"
+                              onClick={() => assignWish(slot, s.code)}
+                              aria-label={`Chọn ${s.name} làm nguyện vọng ${idx + 1}`}
+                              className={`grid h-7 w-7 cursor-pointer place-items-center rounded-lg border text-[11px] font-extrabold transition active:scale-90 ${
+                                selected
+                                  ? idx === 0
+                                    ? "border-red-800 bg-red-800 text-white"
+                                    : idx === 1
+                                    ? "border-amber-500 bg-amber-400 text-red-950"
+                                    : "border-blue-600 bg-blue-600 text-white"
+                                  : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
+                              }`}
+                            >
+                              {idx + 1}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="rounded-xl border border-red-200/80 bg-red-50/70 px-2 py-1.5 text-center dark:border-red-900/50 dark:bg-red-950/30">
+                      <div className="text-[10px] font-bold uppercase text-red-800/80 dark:text-amber-300/80">
+                        NV1
+                      </div>
+                      <div className="text-sm font-black tabular-nums text-red-800 dark:text-amber-300">
+                        {s.nv1}
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-center">
+                      <div className="text-[10px] font-bold uppercase text-[var(--muted)]">
+                        NV2
+                      </div>
+                      <div className="text-sm font-bold tabular-nums text-[var(--ink)]">
+                        {s.nv2}
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-center">
+                      <div className="text-[10px] font-bold uppercase text-[var(--muted)]">
+                        NV3
+                      </div>
+                      <div className="text-sm font-bold tabular-nums text-[var(--ink)]">
+                        {s.nv3}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden max-h-[540px] overflow-auto rounded-xl border border-[var(--line)] md:block">
             <table className="w-full min-w-[620px] border-collapse text-left text-xs sm:text-sm">
               <thead className="sticky top-0 z-10 bg-[var(--pill-bg)] text-[var(--ink)] shadow-xs">
                 <tr>
@@ -1069,11 +1107,14 @@ export default function TuyenSinhPage() {
             </table>
           </div>
         </section>
-      )}
+      );
+    }
 
-      {/* Expanded Panel 3: Chỉ tiêu & tỉ lệ chọi năm 2026 (Tham khảo, đã bỏ trường chuyên) */}
-      {activeTab === "ti-le-choi" && (
-        <section className="animate-card-rise space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
+    return (
+      <section
+        key="panel-ti-le-choi"
+        className="animate-card-rise space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-6 md:order-4 md:col-span-3"
+      >
           {/* Disclaimer Banner */}
           <div
             role="alert"
@@ -1107,7 +1148,7 @@ export default function TuyenSinhPage() {
                 type="search"
                 value={ratioSearch}
                 onChange={(e) => setRatioSearch(e.target.value)}
-                placeholder="Tìm tên trường (hỗ trợ gõ không dấu)..."
+                placeholder="Tìm tên trường (không dấu)..."
                 aria-label="Tìm tên trường trong bảng tỉ lệ chọi"
                 className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-8 text-sm outline-none focus:border-emerald-500"
               />
@@ -1186,8 +1227,92 @@ export default function TuyenSinhPage() {
             )}
           </div>
 
-          {/* Responsive Table */}
-          <div className="max-h-[540px] overflow-auto rounded-xl border border-[var(--line)]">
+          {/* Mobile Card List (no horizontal scrolling) */}
+          <div className="space-y-2.5 md:hidden">
+            {filteredRatios.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center text-sm text-[var(--muted)]">
+                Không tìm thấy trường phù hợp.
+              </div>
+            ) : (
+              filteredRatios.map((r, idx) => {
+                const badgeCls =
+                  r.ratio >= 2
+                    ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/50"
+                    : r.ratio >= 1.5
+                    ? "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900/50"
+                    : r.ratio >= 1
+                    ? "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900/50"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-900/50";
+                const barCls =
+                  r.ratio >= 2
+                    ? "bg-rose-500"
+                    : r.ratio >= 1.5
+                    ? "bg-amber-500"
+                    : r.ratio >= 1
+                    ? "bg-blue-500"
+                    : "bg-emerald-500";
+                const barPct = maxRatio ? Math.min(100, Math.round((r.ratio / maxRatio) * 100)) : 0;
+
+                return (
+                  <div
+                    key={r.rank}
+                    className="rounded-2xl border border-[var(--line)] bg-[var(--bg)]/60 p-3.5 shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex min-w-0 flex-1 items-start gap-2">
+                        <span className="mt-0.5 inline-flex h-5 min-w-6 shrink-0 items-center justify-center rounded-md border border-[var(--line)] bg-[var(--surface)] px-1 font-mono text-[10px] font-bold text-[var(--muted)]">
+                          {idx + 1}
+                        </span>
+                        <h3 className="text-sm font-extrabold leading-snug text-[var(--ink)]">
+                          {r.name}
+                        </h3>
+                      </div>
+
+                      <div
+                        className={`shrink-0 rounded-xl border px-2.5 py-1 text-center ${badgeCls}`}
+                      >
+                        <div className="text-[9px] font-bold uppercase opacity-80">
+                          Tỉ lệ chọi
+                        </div>
+                        <div className="text-sm font-black tabular-nums leading-tight">
+                          1/{r.ratio.toFixed(2).replace(".", ",")}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--line)]/60">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${barCls}`}
+                        style={{ width: `${barPct}%` }}
+                      />
+                    </div>
+
+                    <div className="mt-2.5 grid grid-cols-2 gap-2">
+                      <div className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5">
+                        <span className="text-[11px] font-semibold text-[var(--muted)]">
+                          Chỉ tiêu
+                        </span>
+                        <span className="text-xs font-black tabular-nums text-[var(--ink)]">
+                          {r.quota.toLocaleString("vi-VN")}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5">
+                        <span className="text-[11px] font-semibold text-[var(--muted)]">
+                          Số NV1
+                        </span>
+                        <span className="text-xs font-black tabular-nums text-[var(--ink)]">
+                          {r.nv1Applicants.toLocaleString("vi-VN")}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden max-h-[540px] overflow-auto rounded-xl border border-[var(--line)] md:block">
             <table className="w-full min-w-[560px] border-collapse text-left text-xs sm:text-sm">
               <thead className="sticky top-0 z-10 bg-[var(--pill-bg)] text-[var(--ink)] shadow-xs">
                 <tr>
@@ -1258,7 +1383,70 @@ export default function TuyenSinhPage() {
             </table>
           </div>
         </section>
-      )}
+      );
+    };
+
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      {/* Header */}
+      <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+          <School className="h-3.5 w-3.5" /> Tuyển sinh lớp 10 TP.HCM
+        </span>
+        <h1 className="mt-2 text-2xl font-black sm:text-3xl">
+          Thông tin Tuyển sinh, Điểm chuẩn &amp; Tỉ lệ chọi
+        </h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Bấm vào từng mục bên dưới để mở xem chi tiết.
+        </p>
+      </div>
+
+      {/* 3 Tab Cards with Inline Mobile Accordion & Desktop Grid */}
+      <div className="grid gap-4 md:grid-cols-3 md:gap-5">
+        {TABS.map(({ id, title, desc, badge, icon: Icon, color }, index) => {
+          const isOpen = activeTab === id;
+          const orderCls =
+            index === 0 ? "md:order-1" : index === 1 ? "md:order-2" : "md:order-3";
+          return (
+            <div key={id} className="contents">
+              <button
+                type="button"
+                onClick={() => toggleTab(id)}
+                aria-expanded={isOpen}
+                className={`group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left shadow-sm transition duration-200 active:scale-[0.99] ${orderCls} ${
+                  isOpen
+                    ? "border-red-500 ring-2 ring-red-200 dark:border-amber-400 dark:ring-amber-900/50"
+                    : "border-[var(--line)] hover:-translate-y-0.5 hover:shadow-md"
+                }`}
+              >
+                <div className={`bg-gradient-to-br ${color} p-5 text-white`}>
+                  <div className="flex items-center justify-between">
+                    <Icon className="h-6 w-6 opacity-90" />
+                    <ChevronDown
+                      className={`h-5 w-5 transition-transform duration-200 ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </div>
+                  <h2 className="mt-3 text-lg font-extrabold leading-snug">{title}</h2>
+                </div>
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <p className="text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
+                  <div className="mt-4 flex items-center justify-between gap-2">
+                    <span className="inline-block rounded-full bg-[var(--pill-bg)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
+                      {badge}
+                    </span>
+                    <span className="text-xs font-extrabold text-red-800 dark:text-amber-300">
+                      {isOpen ? "Thu gọn" : "Xem chi tiết"}
+                    </span>
+                  </div>
+                </div>
+              </button>
+              {isOpen && renderPanel(id)}
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
