@@ -66,10 +66,16 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     setLeft(calcTimeLeft());
-    const id = window.setInterval(() => {
+    const tickId = window.setInterval(() => {
       setLeft(calcTimeLeft());
     }, 1000);
-    return () => window.clearInterval(id);
+    const modeId = window.setInterval(() => {
+      setMode((m) => (m === "days" ? "mwd" : "days"));
+    }, 5000);
+    return () => {
+      window.clearInterval(tickId);
+      window.clearInterval(modeId);
+    };
   }, []);
 
   const daysStr = left ? String(left.days) : "—";
@@ -113,7 +119,7 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
                   {daysStr}
                 </span>
                 <span className="mt-1 block text-[9px] font-extrabold tracking-[0.14em] text-blue-700/80 dark:text-sky-300/80">
-                  NGÀY ↻
+                  NGÀY
                 </span>
               </div>
             ) : (
@@ -195,8 +201,9 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
               <span className="mt-1.5 block text-xs font-extrabold tracking-[0.18em] text-blue-700/80 dark:text-sky-300/80">
                 NGÀY
               </span>
-              <span className="mt-1.5 block text-[10px] font-semibold text-blue-700/60 dark:text-sky-300/60">
-                Bấm để xem tháng / tuần
+              <span className="mt-2 inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-3.5 rounded-full bg-blue-600 transition-all dark:bg-sky-400" />
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-300 transition-all dark:bg-sky-800" />
               </span>
             </div>
           ) : (
@@ -227,8 +234,9 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
                   </span>
                 </div>
               </div>
-              <span className="mt-2 block text-[10px] font-semibold text-blue-700/60 dark:text-sky-300/60">
-                Bấm để về tổng số ngày
+              <span className="mt-2 inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-300 transition-all dark:bg-sky-800" />
+                <span className="h-1.5 w-3.5 rounded-full bg-blue-600 transition-all dark:bg-sky-400" />
               </span>
             </div>
           )}
