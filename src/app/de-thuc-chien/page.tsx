@@ -39,6 +39,7 @@ function formatDateTime(iso: string) {
 
 export default function DeThucChienPage() {
   const [subject, setSubject] = useState<"anh" | "toan" | "history">("anh");
+  const [engFilter, setEngFilter] = useState<"all" | "official" | "vedich">("all");
   const [historyFilter, setHistoryFilter] = useState<"all" | "low" | "pass">("all");
   const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
 
@@ -58,6 +59,25 @@ export default function DeThucChienPage() {
     () => attempts.filter((a) => realExamIds.has(a.examId)),
     [attempts, realExamIds]
   );
+
+  const officialCount = useMemo(
+    () => REAL_ENGLISH_EXAMS.filter((e) => !e.id.startsWith("anh-vd-")).length,
+    []
+  );
+  const veDichCount = useMemo(
+    () => REAL_ENGLISH_EXAMS.filter((e) => e.id.startsWith("anh-vd-")).length,
+    []
+  );
+
+  const visibleEnglishExams = useMemo(() => {
+    if (engFilter === "official") {
+      return REAL_ENGLISH_EXAMS.filter((e) => !e.id.startsWith("anh-vd-"));
+    }
+    if (engFilter === "vedich") {
+      return REAL_ENGLISH_EXAMS.filter((e) => e.id.startsWith("anh-vd-"));
+    }
+    return REAL_ENGLISH_EXAMS;
+  }, [engFilter]);
 
   const filteredHistory = useMemo(() => {
     if (historyFilter === "low") return realAttempts.filter((a) => a.score < 5);
@@ -171,11 +191,36 @@ export default function DeThucChienPage() {
             </p>
           </div>
 
+          {/* Exam category filter */}
+          <div className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                { id: "all", label: `Tất cả (${REAL_ENGLISH_EXAMS.length})` },
+                { id: "official", label: `Đề chính thức (${officialCount})` },
+                { id: "vedich", label: `Bộ đề Về đích (${veDichCount})` },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setEngFilter(f.id)}
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  engFilter === f.id
+                    ? "bg-emerald-700 text-white shadow-xs"
+                    : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:border-emerald-400 hover:text-[var(--ink)]"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {REAL_ENGLISH_EXAMS.map((exam) => {
+            {visibleEnglishExams.map((exam) => {
               const best = getBestAttempt(exam.id);
               const latest = getLatestAttempt(exam.id);
               const isLatest = exam.id === "anh-ts10-2026";
+              const isVeDich = exam.id.startsWith("anh-vd-");
               return (
                 <article
                   key={exam.id}
@@ -185,6 +230,8 @@ export default function DeThucChienPage() {
                     className={`p-5 text-white ${
                       isLatest
                         ? "bg-gradient-to-br from-red-800 via-red-700 to-rose-700"
+                        : isVeDich
+                        ? "bg-gradient-to-br from-indigo-700 to-blue-700"
                         : "bg-gradient-to-br from-emerald-700 to-teal-700"
                     }`}
                   >
@@ -271,7 +318,7 @@ export default function DeThucChienPage() {
             Đang biên soạn — sẽ sớm ra mắt
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--muted)]">
-            Các bộ đề thực chiến môn <strong>Toán</strong> đang được biên soạn và kiểm duyệt kỹ lưỡng. Trong lúc chờ đợi, bạn có thể thử sức với <strong>5 đề Tiếng Anh chính thức</strong> các năm!
+            Các bộ đề thực chiến môn <strong>Toán</strong> đang được biên soạn và kiểm duyệt kỹ lưỡng. Trong lúc chờ đợi, bạn có thể thử sức với <strong>{REAL_ENGLISH_EXAMS.length} đề Tiếng Anh</strong> (đề chính thức &amp; bộ đề Về đích)!
           </p>
           <button
             type="button"

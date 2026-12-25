@@ -1,4 +1,6 @@
 import type { DictionaryEntry } from "@/types";
+import { VE_DICH_1_TO_5 } from "./engVeDich1to5";
+import { VE_DICH_6_TO_10 } from "./engVeDich6to10";
 
 export interface RealExamQuestion {
   id: string;
@@ -485,4 +487,6 @@ export const REAL_ENGLISH_EXAMS: RealEnglishExam[] = [
   EXAM_2024,
   EXAM_2023,
   EXAM_2022,
+  ...VE_DICH_1_TO_5,
+  ...VE_DICH_6_TO_10,
 ];
