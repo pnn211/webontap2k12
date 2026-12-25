@@ -30,6 +30,30 @@ function normalizeLoginEmail(identifier: string) {
   return `${clean}@webontap2k12.app`;
 }
 
+async function trackVisit(
+  sb: NonNullable<ReturnType<typeof getSupabase>>,
+  userId: string,
+  force = false
+) {
+  if (typeof window === "undefined" || !userId) return;
+  const flagKey = `v10_visit_recorded_${userId}`;
+  if (!force) {
+    try {
+      if (window.sessionStorage.getItem(flagKey) === "1") return;
+      window.sessionStorage.setItem(flagKey, "1");
+    } catch {}
+  } else {
+    try {
+      window.sessionStorage.setItem(flagKey, "1");
+    } catch {}
+  }
+  try {
+    await sb.rpc("record_my_visit");
+  } catch {
+    // RPC not migrated yet — fail silently so login is never blocked
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -59,6 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           mode: "supabase",
         });
         await syncProgressFromCloud(u.id);
+        void trackVisit(sb, u.id);
       }
       setLoading(false);
     });
@@ -131,6 +156,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         mode: "supabase",
       });
       void syncProgressFromCloud(data.user.id);
+      void trackVisit(sb, data.user.id, true);
     }
     return {};
   }
@@ -178,6 +204,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         role: "student",
         mode: "supabase",
       });
+      void trackVisit(sb, data.user.id, true);
     }
     return {};
   }

@@ -37,6 +37,8 @@ interface StudentRow {
   className: string;
   role: "student" | "teacher";
   createdAt: string;
+  visitCount: number;
+  lastSeenAt: string | null;
   examCount: number;
   englishCount: number;
   mathCount: number;
@@ -50,7 +52,7 @@ interface StudentRow {
 
 type AdminTab = "posts" | "students";
 type PostFilter = "pending" | "reported" | "approved" | "rejected" | "all";
-type StudentSort = "exams" | "avg" | "recent" | "name";
+type StudentSort = "exams" | "visits" | "avg" | "recent" | "name";
 
 function formatDateTime(iso: string | null): string {
   if (!iso) return "Chưa hoạt động";
@@ -90,6 +92,7 @@ export default function QuanTriPage() {
   const [studentsError, setStudentsError] = useState("");
   const [dataSource, setDataSource] = useState<"supabase" | "local">("local");
   const [flashcardBlocked, setFlashcardBlocked] = useState(false);
+  const [visitColumnsMissing, setVisitColumnsMissing] = useState(false);
   const [studentSearch, setStudentSearch] = useState("");
   const [studentSort, setStudentSort] = useState<StudentSort>("exams");
   const [expandedStudentId, setExpandedStudentId] = useState<string | null>(null);
@@ -110,6 +113,7 @@ export default function QuanTriPage() {
     setStudentsLoading(true);
     setStudentsError("");
     setFlashcardBlocked(false);
+    setVisitColumnsMissing(false);
 
     const sb = getSupabase();
     if (!sb) {
@@ -123,6 +127,8 @@ export default function QuanTriPage() {
         className: user.className || "2K12",
         role: user.role,
         createdAt: new Date().toISOString(),
+        visitCount: 1,
+        lastSeenAt: new Date().toISOString(),
         examCount: localAttempts.length,
         englishCount: localAttempts.filter((a) => a.subject === "anh").length,
         mathCount: localAttempts.filter((a) => a.subject === "toan").length,
@@ -144,8 +150,18 @@ export default function QuanTriPage() {
     }
 
     try {
-      const [profilesRes, attemptsRes, fcRes] = await Promise.all([
-        sb.from("profiles").select("id, email, full_name, class_name, role, created_at"),
+      let profilesRes = await sb
+        .from("profiles")
+        .select("id, email, full_name, class_name, role, created_at, visit_count, last_seen_at");
+
+      if (profilesRes.error && /visit_count|last_seen_at/i.test(profilesRes.error.message)) {
+        setVisitColumnsMissing(true);
+        profilesRes = (await sb
+          .from("profiles")
+          .select("id, email, full_name, class_name, role, created_at")) as typeof profilesRes;
+      }
+
+      const [attemptsRes, fcRes] = await Promise.all([
         sb.from("exam_attempts").select("*").order("created_at", { ascending: false }),
         sb.from("flashcard_progress").select("user_id, status").eq("status", "mastered"),
       ]);
@@ -197,16 +213,26 @@ export default function QuanTriPage() {
 
       const profRows = Array.isArray(profilesRes.data) ? profilesRes.data : [];
       const mapped: StudentRow[] = profRows.map((p) => {
-        const id = String(p.id);
+        const row = p as Record<string, unknown>;
+        const id = String(row.id);
         const list = attemptMap.get(id) || [];
         const scores = list.map((a) => a.score);
+        const lastSeenAt = row.last_seen_at ? String(row.last_seen_at) : null;
+        const createdAt = String(row.created_at || "");
+        const lastAttemptAt = list[0]?.createdAt || null;
+        const candidates = [lastSeenAt, lastAttemptAt, createdAt].filter(Boolean) as string[];
+        const latest = candidates.sort(
+          (a, b) => new Date(b).getTime() - new Date(a).getTime()
+        )[0] || null;
         return {
           id,
-          fullName: String(p.full_name || p.email?.split("@")[0] || "Học sinh"),
-          email: String(p.email || ""),
-          className: String(p.class_name || "2K12"),
-          role: p.role === "teacher" ? "teacher" : "student",
-          createdAt: String(p.created_at || ""),
+          fullName: String(row.full_name || String(row.email || "").split("@")[0] || "Học sinh"),
+          email: String(row.email || ""),
+          className: String(row.class_name || "2K12"),
+          role: row.role === "teacher" ? "teacher" : "student",
+          createdAt,
+          visitCount: Number(row.visit_count || 0),
+          lastSeenAt,
           examCount: list.length,
           englishCount: list.filter((a) => a.subject === "anh").length,
           mathCount: list.filter((a) => a.subject === "toan").length,
@@ -218,7 +244,7 @@ export default function QuanTriPage() {
             : null,
           bestScore: scores.length ? Math.max(...scores) : null,
           masteredCards: fcMap.get(id) || 0,
-          lastActiveAt: list[0]?.createdAt || p.created_at || null,
+          lastActiveAt: latest,
           attempts: list,
         };
       });
@@ -339,6 +365,11 @@ export default function QuanTriPage() {
     [students]
   );
 
+  const totalVisitsAll = useMemo(
+    () => students.reduce((sum, s) => sum + s.visitCount, 0),
+    [students]
+  );
+
   const overallAvgScore = useMemo(() => {
     const allScores = students.flatMap((s) => s.attempts.map((a) => a.score));
     if (!allScores.length) return null;
@@ -357,6 +388,7 @@ export default function QuanTriPage() {
     });
     return [...list].sort((a, b) => {
       if (studentSort === "exams") return b.examCount - a.examCount;
+      if (studentSort === "visits") return b.visitCount - a.visitCount;
       if (studentSort === "avg") return (b.avgScore ?? -1) - (a.avgScore ?? -1);
       if (studentSort === "recent") {
         const ta = a.lastActiveAt ? new Date(a.lastActiveAt).getTime() : 0;
@@ -458,7 +490,7 @@ export default function QuanTriPage() {
               {studentOnlyRows.length}
             </p>
             <p className="text-[11px] text-[var(--muted)]">
-              Tổng {students.length} tài khoản
+              Tổng {totalVisitsAll} lượt truy cập
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
@@ -751,6 +783,18 @@ export default function QuanTriPage() {
             </div>
           )}
 
+          {visitColumnsMissing && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <p>
+                Chưa có cột <code>visit_count</code> / <code>last_seen_at</code> trên bảng{" "}
+                <code>profiles</code>. Hãy chạy đoạn SQL cập nhật trong{" "}
+                <code>supabase/schema.sql</code> để bắt đầu ghi nhận lượt truy cập &amp; thời gian
+                truy cập của từng tài khoản.
+              </p>
+            </div>
+          )}
+
           {flashcardBlocked && (
             <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
@@ -778,6 +822,7 @@ export default function QuanTriPage() {
               {(
                 [
                   { id: "exams", label: "Nhiều bài nhất" },
+                  { id: "visits", label: "Truy cập nhiều nhất" },
                   { id: "avg", label: "Điểm TB cao" },
                   { id: "recent", label: "Mới hoạt động" },
                   { id: "name", label: "Tên A–Z" },
@@ -840,12 +885,16 @@ export default function QuanTriPage() {
                             </span>
                           </div>
                           <p className="truncate text-xs text-[var(--muted)]">
-                            {st.email || "—"} · Hoạt động: {formatDateTime(st.lastActiveAt)}
+                            {st.email || "—"} · Truy cập gần nhất:{" "}
+                            {formatDateTime(st.lastSeenAt || st.lastActiveAt)}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2.5 py-1 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300">
+                          <Eye className="h-3 w-3" /> {st.visitCount} lượt
+                        </span>
                         <span className="rounded-full bg-blue-50 px-2.5 py-1 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
                           {st.examCount} bài đã làm
                         </span>

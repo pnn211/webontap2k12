@@ -7,8 +7,14 @@ create table if not exists profiles (
   full_name text not null,
   class_name text default '10C09',
   role text not null default 'student' check (role in ('student', 'teacher')),
+  visit_count int not null default 0,
+  last_seen_at timestamptz,
   created_at timestamptz default now()
 );
+
+-- Migration an toàn cho bảng profiles đã tạo trước đó
+alter table profiles add column if not exists visit_count int not null default 0;
+alter table profiles add column if not exists last_seen_at timestamptz;
 
 create table if not exists decks (
   id text primary key,
@@ -118,6 +124,14 @@ alter table community_comments enable row level security;
 -- Helper check teacher
 create or replace function is_teacher() returns boolean as $$
   select exists (select 1 from profiles where id = auth.uid() and role = 'teacher');
+$$ language sql security definer;
+
+-- Ghi nhận lượt truy cập & thời gian truy cập gần nhất cho tài khoản đang đăng nhập
+create or replace function record_my_visit() returns void as $$
+  update profiles
+  set visit_count = coalesce(visit_count, 0) + 1,
+      last_seen_at = now()
+  where id = auth.uid();
 $$ language sql security definer;
 
 -- Policies

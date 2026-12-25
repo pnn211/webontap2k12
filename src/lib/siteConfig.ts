@@ -9,7 +9,7 @@ export const SITE_CONFIG = {
   contactEmail: "phannghia211022@gmail.com",
   authorName: "Phan Ngọc Nghĩa",
   aiDailyLimit: 25,
-  adminEmails: ["ltkabc09@webontap2k12.app"],
+  adminEmails: ["phannghia211022@gmail.com", "ltkabc09@webontap2k12.app"],
 } as const;
 
 export function isAdminUser(
