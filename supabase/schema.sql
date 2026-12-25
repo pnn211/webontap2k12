@@ -82,11 +82,16 @@ create table if not exists community_posts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete set null,
   author_name text not null,
+  author_email text,
+  anonymous boolean default false,
   title text not null,
   body text not null,
   tag text not null default 'Toán',
   likes_count int default 0,
   pinned boolean default false,
+  hidden boolean default false,
+  reported boolean default false,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   created_at timestamptz default now()
 );
 
@@ -131,6 +136,8 @@ create policy "Teacher manages flashcards" on flashcards for all using (is_teach
 
 create policy "Own flashcard progress" on flashcard_progress
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "Teacher views all flashcard progress" on flashcard_progress
+  for select using (is_teacher());
 
 create policy "Anyone can read questions" on questions for select using (true);
 create policy "Teacher manages questions" on questions for all using (is_teacher());
@@ -143,8 +150,13 @@ create policy "Users view own attempts or teacher views all" on exam_attempts
 create policy "Users insert own attempts" on exam_attempts
   for insert with check (user_id = auth.uid());
 
-create policy "Anyone can read community posts" on community_posts for select using (true);
+create policy "Anyone can read approved community posts" on community_posts
+  for select using (status = 'approved' and not hidden or user_id = auth.uid() or is_teacher());
 create policy "Auth users create posts" on community_posts for insert with check (auth.uid() is not null);
+create policy "Teacher manages community posts" on community_posts
+  for update using (is_teacher()) with check (is_teacher());
+create policy "Teacher deletes community posts" on community_posts
+  for delete using (is_teacher());
 
 create policy "Anyone can read comments" on community_comments for select using (true);
 create policy "Auth users create comments" on community_comments for insert with check (auth.uid() is not null);

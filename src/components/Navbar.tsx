@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Moon,
   School,
+  ShieldCheck,
   Sun,
   Timer,
   TrendingUp,
@@ -23,7 +24,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAuth } from "./AuthProvider";
-import { SITE_CONFIG } from "@/lib/siteConfig";
+import { SITE_CONFIG, isAdminUser } from "@/lib/siteConfig";
 
 const TABS = [
   { href: "/", label: "Trang chủ", icon: Home, match: ["/"] },
@@ -333,6 +334,18 @@ export function Navbar() {
                 >
                   <TrendingUp className="h-3.5 w-3.5" /> Tiến độ &amp; điểm số
                 </Link>
+                {isAdminUser(user) && (
+                  <Link
+                    href="/quan-tri"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onNavigate?.();
+                    }}
+                    className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 dark:text-amber-300 dark:hover:bg-red-950/40"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" /> Quản trị hệ thống
+                  </Link>
+                )}
                 <Link
                   href="/de-thuc-chien"
                   onClick={() => {

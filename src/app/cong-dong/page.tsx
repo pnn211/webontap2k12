@@ -33,7 +33,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { getCommunityPosts, saveCommunityPosts } from "@/lib/storage";
-import { SITE_CONFIG } from "@/lib/siteConfig";
+import { SITE_CONFIG, isAdminUser } from "@/lib/siteConfig";
 import type { CommunityPost } from "@/types";
 
 const TAGS: CommunityPost["tag"][] = ["Hỏi bài", "Toán", "Tiếng Anh", "Mẹo ôn thi"];
@@ -150,13 +150,7 @@ const FEED_TABS: { id: FeedTab; label: string }[] = [
 
 export default function CongDongPage() {
   const { user } = useAuth();
-  const isAdmin = Boolean(
-    user &&
-      (user.role === "teacher" ||
-        SITE_CONFIG.adminEmails.includes(
-          user.email.toLowerCase() as (typeof SITE_CONFIG.adminEmails)[number]
-        ))
-  );
+  const isAdmin = isAdminUser(user);
 
   const [posts, setPosts] = useState<ExtendedPost[]>([]);
   const [activeTab, setActiveTab] = useState<FeedTab>("all");
@@ -244,6 +238,7 @@ export default function CongDongPage() {
       body: body.trim(),
       tag,
       likesCount: 0,
+      status: isAdmin ? "approved" : "pending",
       createdAt: new Date().toISOString(),
       comments: [],
     };
@@ -255,7 +250,11 @@ export default function CongDongPage() {
     setAnonymous(false);
     setComposerOpen(false);
     setActiveTab("all");
-    flash("Đã đăng bài lên cộng đồng!");
+    flash(
+      isAdmin
+        ? "Đã đăng bài lên cộng đồng!"
+        : "Đã gửi bài! Bài sẽ hiển thị công khai sau khi quản trị viên duyệt."
+    );
   }
 
   function toggleLike(id: string) {
@@ -354,9 +353,19 @@ export default function CongDongPage() {
     [posts, isAdmin]
   );
 
+  const pendingCount = useMemo(
+    () => posts.filter((p) => p.status === "pending").length,
+    [posts]
+  );
+
   const visiblePosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = posts.filter((p) => {
+      const effectiveStatus = p.status || "approved";
+      const isOwnPost = Boolean(
+        user?.email && p.authorEmail?.toLowerCase() === user.email.toLowerCase()
+      );
+      if (effectiveStatus !== "approved" && !isAdmin && !isOwnPost) return false;
       if (p.hidden && !isAdmin) return false;
       if (activeTab === "pinned" && !p.pinned) return false;
       if (activeTab !== "all" && activeTab !== "pinned" && p.tag !== activeTab) return false;
@@ -382,12 +391,29 @@ export default function CongDongPage() {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
     return sorted;
-  }, [posts, activeTab, sortMode, searchQuery, isAdmin]);
+  }, [posts, activeTab, sortMode, searchQuery, isAdmin, user?.email]);
 
   const userInitial = (user?.fullName || user?.email || "B").trim().charAt(0).toUpperCase();
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
+      {/* Admin quick link for post approval */}
+      {isAdmin && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 shadow-xs dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+          <p className="font-semibold">
+            {pendingCount > 0
+              ? `Có ${pendingCount} bài viết đang chờ quản trị viên duyệt.`
+              : "Tất cả bài viết cộng đồng đã được duyệt."}
+          </p>
+          <Link
+            href="/quan-tri"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full bg-red-800 px-3.5 text-xs font-bold text-white transition hover:bg-red-900"
+          >
+            Mở trang Quản trị →
+          </Link>
+        </div>
+      )}
+
       {/* Facebook Group Header Card */}
       <section className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm">
         {/* Cover Banner */}

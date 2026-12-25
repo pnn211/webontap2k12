@@ -1,0 +1,943 @@
+"use client";
+
+import Link from "next/link";
+import {
+  AlertTriangle,
+  BarChart3,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Eye,
+  EyeOff,
+  FileCheck2,
+  Flag,
+  Layers,
+  Lock,
+  Pin,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Trash2,
+  Users,
+  XCircle,
+} from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/components/AuthProvider";
+import { getSupabase } from "@/lib/supabase";
+import { isAdminUser } from "@/lib/siteConfig";
+import { getAttempts, getCommunityPosts, getMasteredCards, saveCommunityPosts } from "@/lib/storage";
+import type { CommunityPost, ExamAttempt, PostModerationStatus } from "@/types";
+
+interface StudentRow {
+  id: string;
+  fullName: string;
+  email: string;
+  className: string;
+  role: "student" | "teacher";
+  createdAt: string;
+  examCount: number;
+  englishCount: number;
+  mathCount: number;
+  realExamCount: number;
+  avgScore: number | null;
+  bestScore: number | null;
+  masteredCards: number;
+  lastActiveAt: string | null;
+  attempts: ExamAttempt[];
+}
+
+type AdminTab = "posts" | "students";
+type PostFilter = "pending" | "reported" | "approved" | "rejected" | "all";
+type StudentSort = "exams" | "avg" | "recent" | "name";
+
+function formatDateTime(iso: string | null): string {
+  if (!iso) return "Chưa hoạt động";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatClock(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function effectiveStatus(post: CommunityPost): PostModerationStatus {
+  return post.status || "approved";
+}
+
+export default function QuanTriPage() {
+  const { user, loading: authLoading } = useAuth();
+  const isAdmin = isAdminUser(user);
+
+  const [tab, setTab] = useState<AdminTab>("posts");
+  const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [postFilter, setPostFilter] = useState<PostFilter>("pending");
+  const [postSearch, setPostSearch] = useState("");
+  const [toast, setToast] = useState("");
+
+  const [students, setStudents] = useState<StudentRow[]>([]);
+  const [studentsLoading, setStudentsLoading] = useState(false);
+  const [studentsError, setStudentsError] = useState("");
+  const [dataSource, setDataSource] = useState<"supabase" | "local">("local");
+  const [flashcardBlocked, setFlashcardBlocked] = useState(false);
+  const [studentSearch, setStudentSearch] = useState("");
+  const [studentSort, setStudentSort] = useState<StudentSort>("exams");
+  const [expandedStudentId, setExpandedStudentId] = useState<string | null>(null);
+
+  const flash = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((prev) => (prev === msg ? "" : prev)), 3200);
+  }, []);
+
+  // Load community posts (localStorage source used by /cong-dong)
+  const loadPosts = useCallback(() => {
+    setPosts(getCommunityPosts());
+  }, []);
+
+  // Load students & progress from Supabase (with local fallback)
+  const loadStudents = useCallback(async () => {
+    if (!user || !isAdmin) return;
+    setStudentsLoading(true);
+    setStudentsError("");
+    setFlashcardBlocked(false);
+
+    const sb = getSupabase();
+    if (!sb) {
+      const localAttempts = getAttempts();
+      const localMastered = getMasteredCards().length;
+      const scores = localAttempts.map((a) => a.score);
+      const row: StudentRow = {
+        id: user.id,
+        fullName: user.fullName || "Tài khoản hiện tại",
+        email: user.email,
+        className: user.className || "2K12",
+        role: user.role,
+        createdAt: new Date().toISOString(),
+        examCount: localAttempts.length,
+        englishCount: localAttempts.filter((a) => a.subject === "anh").length,
+        mathCount: localAttempts.filter((a) => a.subject === "toan").length,
+        realExamCount: localAttempts.filter(
+          (a) => a.examId.startsWith("anh-ts10-") || a.examId.startsWith("anh-vd-")
+        ).length,
+        avgScore: scores.length
+          ? Math.round((scores.reduce((s, n) => s + n, 0) / scores.length) * 100) / 100
+          : null,
+        bestScore: scores.length ? Math.max(...scores) : null,
+        masteredCards: localMastered,
+        lastActiveAt: localAttempts[0]?.createdAt || null,
+        attempts: localAttempts,
+      };
+      setStudents([row]);
+      setDataSource("local");
+      setStudentsLoading(false);
+      return;
+    }
+
+    try {
+      const [profilesRes, attemptsRes, fcRes] = await Promise.all([
+        sb.from("profiles").select("id, email, full_name, class_name, role, created_at"),
+        sb.from("exam_attempts").select("*").order("created_at", { ascending: false }),
+        sb.from("flashcard_progress").select("user_id, status").eq("status", "mastered"),
+      ]);
+
+      if (profilesRes.error) {
+        setStudentsError(
+          `Không thể đọc danh sách học sinh từ Supabase: ${profilesRes.error.message}. Hãy chắc chắn tài khoản hiện tại có role = 'teacher' trong bảng profiles.`
+        );
+        setStudentsLoading(false);
+        return;
+      }
+
+      if (fcRes.error) {
+        setFlashcardBlocked(true);
+      }
+
+      const attemptMap = new Map<string, ExamAttempt[]>();
+      const attemptRows = Array.isArray(attemptsRes.data) ? attemptsRes.data : [];
+      for (const r of attemptRows) {
+        const uid = String(r.user_id || "");
+        if (!uid) continue;
+        const item: ExamAttempt = {
+          id: String(r.id),
+          examId: String(r.exam_id),
+          examTitle: String(r.exam_title),
+          subject: r.subject === "toan" ? "toan" : "anh",
+          score: Number(r.score),
+          correctCount: Number(r.correct_count),
+          totalCount: Number(r.total_count),
+          wrongQuestionIds: Array.isArray(r.wrong_question_ids)
+            ? r.wrong_question_ids.map(String)
+            : [],
+          durationSeconds: Number(r.duration_seconds || 0),
+          createdAt: String(r.created_at),
+        };
+        const arr = attemptMap.get(uid) || [];
+        arr.push(item);
+        attemptMap.set(uid, arr);
+      }
+
+      const fcMap = new Map<string, number>();
+      if (Array.isArray(fcRes.data)) {
+        for (const r of fcRes.data) {
+          const uid = String(r.user_id || "");
+          if (!uid) continue;
+          fcMap.set(uid, (fcMap.get(uid) || 0) + 1);
+        }
+      }
+
+      const profRows = Array.isArray(profilesRes.data) ? profilesRes.data : [];
+      const mapped: StudentRow[] = profRows.map((p) => {
+        const id = String(p.id);
+        const list = attemptMap.get(id) || [];
+        const scores = list.map((a) => a.score);
+        return {
+          id,
+          fullName: String(p.full_name || p.email?.split("@")[0] || "Học sinh"),
+          email: String(p.email || ""),
+          className: String(p.class_name || "2K12"),
+          role: p.role === "teacher" ? "teacher" : "student",
+          createdAt: String(p.created_at || ""),
+          examCount: list.length,
+          englishCount: list.filter((a) => a.subject === "anh").length,
+          mathCount: list.filter((a) => a.subject === "toan").length,
+          realExamCount: list.filter(
+            (a) => a.examId.startsWith("anh-ts10-") || a.examId.startsWith("anh-vd-")
+          ).length,
+          avgScore: scores.length
+            ? Math.round((scores.reduce((s, n) => s + n, 0) / scores.length) * 100) / 100
+            : null,
+          bestScore: scores.length ? Math.max(...scores) : null,
+          masteredCards: fcMap.get(id) || 0,
+          lastActiveAt: list[0]?.createdAt || p.created_at || null,
+          attempts: list,
+        };
+      });
+
+      // Also alert if admin only sees 1 row (own profile) due to RLS
+      if (mapped.length <= 1 && attemptsRes.error) {
+        setStudentsError(
+          `Không thể đọc lịch sử làm bài: ${attemptsRes.error.message}`
+        );
+      }
+
+      setStudents(mapped);
+      setDataSource("supabase");
+    } catch (err) {
+      setStudentsError(err instanceof Error ? err.message : "Đã có lỗi khi tải dữ liệu.");
+    } finally {
+      setStudentsLoading(false);
+    }
+  }, [user, isAdmin]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    loadPosts();
+    void loadStudents();
+  }, [isAdmin, loadPosts, loadStudents]);
+
+  function persistPosts(next: CommunityPost[]) {
+    setPosts(next);
+    saveCommunityPosts(next);
+  }
+
+  function setPostStatus(id: string, status: PostModerationStatus) {
+    persistPosts(
+      posts.map((p) =>
+        p.id === id
+          ? {
+              ...p,
+              status,
+              hidden: status === "rejected" ? true : false,
+              reported: status === "approved" ? false : p.reported,
+            }
+          : p
+      )
+    );
+    flash(
+      status === "approved"
+        ? "Đã duyệt bài viết — hiện công khai trên Cộng đồng."
+        : status === "rejected"
+        ? "Đã từ chối và ẩn bài viết."
+        : "Đã chuyển bài viết về trạng thái chờ duyệt."
+    );
+  }
+
+  function togglePin(id: string) {
+    persistPosts(posts.map((p) => (p.id === id ? { ...p, pinned: !p.pinned } : p)));
+    flash("Đã cập nhật trạng thái ghim.");
+  }
+
+  function toggleHide(id: string) {
+    persistPosts(posts.map((p) => (p.id === id ? { ...p, hidden: !p.hidden } : p)));
+    flash("Đã cập nhật hiển thị bài viết.");
+  }
+
+  function clearReport(id: string) {
+    persistPosts(posts.map((p) => (p.id === id ? { ...p, reported: false } : p)));
+    flash("Đã bỏ đánh dấu báo cáo.");
+  }
+
+  function deletePost(id: string) {
+    persistPosts(posts.filter((p) => p.id !== id));
+    flash("Đã xóa vĩnh viễn bài viết.");
+  }
+
+  const pendingCount = useMemo(
+    () => posts.filter((p) => effectiveStatus(p) === "pending").length,
+    [posts]
+  );
+  const reportedCount = useMemo(
+    () => posts.filter((p) => Boolean(p.reported)).length,
+    [posts]
+  );
+  const approvedCount = useMemo(
+    () => posts.filter((p) => effectiveStatus(p) === "approved").length,
+    [posts]
+  );
+  const rejectedCount = useMemo(
+    () => posts.filter((p) => effectiveStatus(p) === "rejected").length,
+    [posts]
+  );
+
+  const filteredPosts = useMemo(() => {
+    const q = postSearch.trim().toLowerCase();
+    return posts
+      .filter((p) => {
+        const st = effectiveStatus(p);
+        if (postFilter === "pending" && st !== "pending") return false;
+        if (postFilter === "reported" && !p.reported) return false;
+        if (postFilter === "approved" && st !== "approved") return false;
+        if (postFilter === "rejected" && st !== "rejected") return false;
+        if (!q) return true;
+        return (
+          p.title.toLowerCase().includes(q) ||
+          p.body.toLowerCase().includes(q) ||
+          p.authorName.toLowerCase().includes(q) ||
+          (p.authorEmail || "").toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [posts, postFilter, postSearch]);
+
+  const studentOnlyRows = useMemo(
+    () => students.filter((s) => s.role !== "teacher"),
+    [students]
+  );
+
+  const totalAttemptsAll = useMemo(
+    () => students.reduce((sum, s) => sum + s.examCount, 0),
+    [students]
+  );
+
+  const overallAvgScore = useMemo(() => {
+    const allScores = students.flatMap((s) => s.attempts.map((a) => a.score));
+    if (!allScores.length) return null;
+    return Math.round((allScores.reduce((s, n) => s + n, 0) / allScores.length) * 100) / 100;
+  }, [students]);
+
+  const filteredStudents = useMemo(() => {
+    const q = studentSearch.trim().toLowerCase();
+    const list = students.filter((s) => {
+      if (!q) return true;
+      return (
+        s.fullName.toLowerCase().includes(q) ||
+        s.email.toLowerCase().includes(q) ||
+        s.className.toLowerCase().includes(q)
+      );
+    });
+    return [...list].sort((a, b) => {
+      if (studentSort === "exams") return b.examCount - a.examCount;
+      if (studentSort === "avg") return (b.avgScore ?? -1) - (a.avgScore ?? -1);
+      if (studentSort === "recent") {
+        const ta = a.lastActiveAt ? new Date(a.lastActiveAt).getTime() : 0;
+        const tb = b.lastActiveAt ? new Date(b.lastActiveAt).getTime() : 0;
+        return tb - ta;
+      }
+      return a.fullName.localeCompare(b.fullName, "vi");
+    });
+  }, [students, studentSearch, studentSort]);
+
+  if (authLoading) {
+    return (
+      <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-10 text-center text-sm text-[var(--muted)]">
+        Đang kiểm tra quyền quản trị...
+      </div>
+    );
+  }
+
+  if (!user || !isAdmin) {
+    return (
+      <div className="mx-auto max-w-lg rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center shadow-sm">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300">
+          <Lock className="h-7 w-7" />
+        </span>
+        <h1 className="mt-4 text-xl font-black text-[var(--ink)]">
+          Khu vực dành riêng cho Quản trị viên
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+          {user
+            ? "Tài khoản hiện tại không có quyền truy cập trang quản trị."
+            : "Vui lòng đăng nhập bằng tài khoản quản trị để duyệt bài đăng và xem tiến độ học sinh."}
+        </p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+          <Link
+            href={user ? "/" : "/login"}
+            className="inline-flex h-10 items-center justify-center rounded-xl bg-red-800 px-5 text-sm font-bold text-white transition hover:bg-red-900"
+          >
+            {user ? "Về trang chủ" : "Đăng nhập ngay"}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {toast && (
+        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white shadow-lg dark:bg-amber-400 dark:text-slate-950 md:bottom-6">
+          {toast}
+        </div>
+      )}
+
+      {/* Header */}
+      <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-800 dark:bg-red-950/60 dark:text-amber-300">
+              <ShieldCheck className="h-3.5 w-3.5" /> Bảng điều khiển Quản trị
+            </span>
+            <h1 className="mt-2 text-2xl font-black sm:text-3xl">
+              Quản trị hệ thống &amp; Theo dõi học sinh
+            </h1>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Duyệt bài đăng cộng đồng, xem tiến độ học tập, số bài đã làm và lịch sử điểm của các học sinh.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              loadPosts();
+              void loadStudents();
+              flash("Đã làm mới dữ liệu.");
+            }}
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 text-xs font-bold text-[var(--ink)] transition hover:border-red-300"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${studentsLoading ? "animate-spin" : ""}`} />
+            Làm mới
+          </button>
+        </div>
+
+        {/* Summary KPIs */}
+        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--muted)]">
+              <FileCheck2 className="h-4 w-4 text-amber-500" /> Chờ duyệt
+            </div>
+            <p className="mt-1.5 text-2xl font-black text-amber-600 dark:text-amber-300">
+              {pendingCount}
+            </p>
+            <p className="text-[11px] text-[var(--muted)]">
+              {reportedCount > 0 ? `${reportedCount} bài bị báo cáo` : "Không có báo cáo mới"}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--muted)]">
+              <Users className="h-4 w-4 text-blue-600" /> Học sinh
+            </div>
+            <p className="mt-1.5 text-2xl font-black text-blue-700 dark:text-blue-300">
+              {studentOnlyRows.length}
+            </p>
+            <p className="text-[11px] text-[var(--muted)]">
+              Tổng {students.length} tài khoản
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--muted)]">
+              <BookOpen className="h-4 w-4 text-emerald-600" /> Lượt làm bài
+            </div>
+            <p className="mt-1.5 text-2xl font-black text-emerald-700 dark:text-emerald-300">
+              {totalAttemptsAll}
+            </p>
+            <p className="text-[11px] text-[var(--muted)]">
+              {dataSource === "supabase" ? "Đồng bộ Supabase" : "Dữ liệu cục bộ"}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4">
+            <div className="flex items-center gap-2 text-xs font-bold text-[var(--muted)]">
+              <BarChart3 className="h-4 w-4 text-red-700" /> Điểm TB chung
+            </div>
+            <p className="mt-1.5 text-2xl font-black text-red-800 dark:text-rose-300">
+              {overallAvgScore !== null ? `${overallAvgScore}/10` : "—"}
+            </p>
+            <p className="text-[11px] text-[var(--muted)]">
+              Tính trên mọi lượt nộp
+            </p>
+          </div>
+        </div>
+
+        {/* Main tabs */}
+        <div className="mt-5 grid grid-cols-1 gap-2.5 sm:max-w-lg sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={() => setTab("posts")}
+            className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-sm font-extrabold transition ${
+              tab === "posts"
+                ? "border-red-800 bg-gradient-to-br from-red-800 to-rose-700 text-white shadow-md"
+                : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-red-300"
+            }`}
+          >
+            <FileCheck2 className="h-4 w-4" />
+            <span>Duyệt bài đăng</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+                tab === "posts"
+                  ? "bg-white/20 text-white"
+                  : pendingCount > 0
+                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                  : "bg-[var(--pill-bg)] text-[var(--muted)]"
+              }`}
+            >
+              {pendingCount}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab("students")}
+            className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-sm font-extrabold transition ${
+              tab === "students"
+                ? "border-indigo-600 bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-md"
+                : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-indigo-400"
+            }`}
+          >
+            <Users className="h-4 w-4" />
+            <span>Học sinh &amp; Tiến độ</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-[11px] font-black ${
+                tab === "students"
+                  ? "bg-white/20 text-white"
+                  : "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+              }`}
+            >
+              {studentOnlyRows.length}
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* ==================== TAB 1: DUYỆT BÀI ĐĂNG ==================== */}
+      {tab === "posts" && (
+        <section key="tab-posts" className="animate-panel-switch space-y-4">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: "pending", label: `Chờ duyệt (${pendingCount})` },
+                  { id: "reported", label: `Bị báo cáo (${reportedCount})` },
+                  { id: "approved", label: `Đã duyệt (${approvedCount})` },
+                  { id: "rejected", label: `Đã từ chối (${rejectedCount})` },
+                  { id: "all", label: `Tất cả (${posts.length})` },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setPostFilter(f.id)}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                    postFilter === f.id
+                      ? "bg-red-800 text-white"
+                      : "bg-[var(--pill-bg)] text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
+              <input
+                type="text"
+                value={postSearch}
+                onChange={(e) => setPostSearch(e.target.value)}
+                placeholder="Tìm tiêu đề, tác giả..."
+                className="h-9 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-xs text-[var(--ink)] outline-none focus:border-red-400"
+              />
+            </div>
+          </div>
+
+          {filteredPosts.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-500" />
+              <h3 className="mt-3 text-base font-black text-[var(--ink)]">
+                Không có bài viết nào trong mục này
+              </h3>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                Khi học sinh đăng bài mới trên tab Cộng đồng, bài viết sẽ xuất hiện ở mục Chờ duyệt để bạn kiểm tra.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredPosts.map((post) => {
+                const st = effectiveStatus(post);
+                return (
+                  <article
+                    key={post.id}
+                    className={`rounded-2xl border bg-[var(--surface)] p-4 shadow-xs sm:p-5 ${
+                      st === "pending"
+                        ? "border-amber-300 dark:border-amber-700/70"
+                        : post.reported
+                        ? "border-rose-300 dark:border-rose-700/70"
+                        : "border-[var(--line)]"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-bold ${
+                            st === "pending"
+                              ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                              : st === "rejected"
+                              ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                              : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          }`}
+                        >
+                          {st === "pending"
+                            ? "Chờ duyệt"
+                            : st === "rejected"
+                            ? "Đã từ chối"
+                            : "Đã duyệt"}
+                        </span>
+                        <span className="rounded-full bg-[var(--pill-bg)] px-2.5 py-0.5 font-bold text-[var(--ink)]">
+                          {post.tag}
+                        </span>
+                        {post.pinned && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 font-bold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                            <Pin className="h-3 w-3" /> Đã ghim
+                          </span>
+                        )}
+                        {post.hidden && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-200 px-2.5 py-0.5 font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                            <EyeOff className="h-3 w-3" /> Đang ẩn
+                          </span>
+                        )}
+                        {post.reported && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 font-bold text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                            <Flag className="h-3 w-3" /> Bị báo cáo
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-[var(--muted)]">
+                        {formatDateTime(post.createdAt)}
+                      </span>
+                    </div>
+
+                    <div className="mt-3">
+                      <p className="text-xs font-semibold text-[var(--muted)]">
+                        Tác giả: <strong className="text-[var(--ink)]">{post.authorName}</strong>
+                        {post.authorEmail && (
+                          <span className="ml-1.5 opacity-80">({post.authorEmail})</span>
+                        )}
+                        {post.anonymous && (
+                          <span className="ml-1.5 rounded bg-[var(--pill-bg)] px-1.5 py-0.5 text-[10px]">
+                            Ẩn danh
+                          </span>
+                        )}
+                      </p>
+                      {post.title && (
+                        <h3 className="mt-1.5 text-base font-black text-[var(--ink)]">
+                          {post.title}
+                        </h3>
+                      )}
+                      <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-[var(--ink)]/90">
+                        {post.body}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3">
+                      {st !== "approved" && (
+                        <button
+                          type="button"
+                          onClick={() => setPostStatus(post.id, "approved")}
+                          className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl bg-emerald-700 px-3 text-xs font-bold text-white transition hover:bg-emerald-800"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" /> Duyệt đăng
+                        </button>
+                      )}
+                      {st !== "rejected" && (
+                        <button
+                          type="button"
+                          onClick={() => setPostStatus(post.id, "rejected")}
+                          className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl bg-amber-600 px-3 text-xs font-bold text-white transition hover:bg-amber-700"
+                        >
+                          <XCircle className="h-3.5 w-3.5" /> Từ chối
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => togglePin(post.id)}
+                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-xs font-bold text-[var(--ink)] hover:border-indigo-400"
+                      >
+                        <Pin className="h-3.5 w-3.5" /> {post.pinned ? "Bỏ ghim" : "Ghim"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleHide(post.id)}
+                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-xs font-bold text-[var(--ink)] hover:border-slate-400"
+                      >
+                        {post.hidden ? (
+                          <>
+                            <Eye className="h-3.5 w-3.5" /> Hiện lại
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff className="h-3.5 w-3.5" /> Ẩn bài
+                          </>
+                        )}
+                      </button>
+                      {post.reported && (
+                        <button
+                          type="button"
+                          onClick={() => clearReport(post.id)}
+                          className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                        >
+                          Bỏ báo cáo
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => deletePost(post.id)}
+                        className="ml-auto inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Xóa
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ==================== TAB 2: HỌC SINH & TIẾN ĐỘ ==================== */}
+      {tab === "students" && (
+        <section key="tab-students" className="animate-panel-switch space-y-4">
+          {dataSource === "local" && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <p>
+                Đang chạy chế độ cục bộ (chưa kết nối Supabase). Khi kết nối Supabase và chạy file{" "}
+                <code>supabase/schema.sql</code>, bảng này sẽ tự động hiển thị tiến độ của{" "}
+                <strong>toàn bộ học sinh</strong>.
+              </p>
+            </div>
+          )}
+
+          {studentsError && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900 dark:border-rose-700 dark:bg-rose-950/40 dark:text-rose-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <p>{studentsError}</p>
+            </div>
+          )}
+
+          {flashcardBlocked && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <p>
+                Chưa bật quyền cho giáo viên đọc bảng <code>flashcard_progress</code>. Hãy chạy policy{" "}
+                <code>&quot;Teacher views all flashcard progress&quot;</code> trong file{" "}
+                <code>supabase/schema.sql</code> để xem số từ đã thuộc của từng học sinh.
+              </p>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
+              <input
+                type="text"
+                value={studentSearch}
+                onChange={(e) => setStudentSearch(e.target.value)}
+                placeholder="Tìm tên, email hoặc lớp..."
+                className="h-9 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-xs text-[var(--ink)] outline-none focus:border-indigo-400"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  { id: "exams", label: "Nhiều bài nhất" },
+                  { id: "avg", label: "Điểm TB cao" },
+                  { id: "recent", label: "Mới hoạt động" },
+                  { id: "name", label: "Tên A–Z" },
+                ] as const
+              ).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setStudentSort(s.id)}
+                  className={`cursor-pointer rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                    studentSort === s.id
+                      ? "bg-indigo-600 text-white"
+                      : "bg-[var(--pill-bg)] text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {studentsLoading ? (
+            <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-10 text-center text-sm text-[var(--muted)]">
+              Đang tải dữ liệu học sinh...
+            </div>
+          ) : filteredStudents.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center text-sm text-[var(--muted)]">
+              Không tìm thấy học sinh phù hợp.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredStudents.map((st) => {
+                const isExpanded = expandedStudentId === st.id;
+                const lowAvg = st.avgScore !== null && st.avgScore < 5;
+                return (
+                  <article
+                    key={st.id}
+                    className="overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setExpandedStudentId(isExpanded ? null : st.id)}
+                      className="flex w-full cursor-pointer flex-col gap-3 p-4 text-left transition hover:bg-[var(--bg)]/60 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-black text-white ${
+                            st.role === "teacher" ? "bg-red-800" : "bg-indigo-600"
+                          }`}
+                        >
+                          {st.fullName.trim().charAt(0).toUpperCase() || "H"}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="truncate text-sm font-black text-[var(--ink)]">
+                              {st.fullName}
+                            </p>
+                            <span className="rounded-full bg-[var(--pill-bg)] px-2 py-0.5 text-[10px] font-bold text-[var(--muted)]">
+                              {st.role === "teacher" ? "Quản trị" : st.className}
+                            </span>
+                          </div>
+                          <p className="truncate text-xs text-[var(--muted)]">
+                            {st.email || "—"} · Hoạt động: {formatDateTime(st.lastActiveAt)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                          {st.examCount} bài đã làm
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-1 tabular-nums ${
+                            st.avgScore === null
+                              ? "bg-[var(--pill-bg)] text-[var(--muted)]"
+                              : lowAvg
+                              ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                              : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          }`}
+                        >
+                          TB: {st.avgScore !== null ? `${st.avgScore}/10` : "—"}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+                          <Layers className="h-3 w-3" /> {st.masteredCards} từ
+                        </span>
+                        {isExpanded ? (
+                          <ChevronUp className="h-4 w-4 text-[var(--muted)]" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4 text-[var(--muted)]" />
+                        )}
+                      </div>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="border-t border-[var(--line)] bg-[var(--bg)]/60 p-4 sm:p-5">
+                        <div className="mb-3 flex flex-wrap gap-2 text-xs font-semibold text-[var(--muted)]">
+                          <span>Tiếng Anh: <strong className="text-[var(--ink)]">{st.englishCount}</strong></span>
+                          <span>·</span>
+                          <span>Toán: <strong className="text-[var(--ink)]">{st.mathCount}</strong></span>
+                          <span>·</span>
+                          <span>Đề thực chiến: <strong className="text-[var(--ink)]">{st.realExamCount}</strong></span>
+                          <span>·</span>
+                          <span>Cao nhất: <strong className="text-[var(--ink)]">{st.bestScore !== null ? `${st.bestScore}/10` : "—"}</strong></span>
+                        </div>
+
+                        {st.attempts.length === 0 ? (
+                          <p className="text-xs italic text-[var(--muted)]">
+                            Học sinh này chưa nộp bài nào.
+                          </p>
+                        ) : (
+                          <div className="space-y-2">
+                            {st.attempts.slice(0, 15).map((a) => {
+                              const wrong = Math.max(0, a.totalCount - a.correctCount);
+                              return (
+                                <div
+                                  key={a.id}
+                                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-xs"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="truncate font-bold text-[var(--ink)]">
+                                      {a.examTitle}
+                                    </p>
+                                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
+                                      <span>{formatDateTime(a.createdAt)}</span>
+                                      <span className="inline-flex items-center gap-1">
+                                        <Clock className="h-3 w-3" /> {formatClock(a.durationSeconds)}
+                                      </span>
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-2 font-bold tabular-nums">
+                                    <span className="text-emerald-700 dark:text-emerald-300">
+                                      {a.correctCount} đúng
+                                    </span>
+                                    <span className="text-rose-700 dark:text-rose-300">
+                                      {wrong} sai
+                                    </span>
+                                    <span
+                                      className={`rounded-full px-2.5 py-0.5 ${
+                                        a.score < 5
+                                          ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                                          : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                      }`}
+                                    >
+                                      {a.score}/10
+                                    </span>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

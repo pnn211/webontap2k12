@@ -11,3 +11,15 @@ export const SITE_CONFIG = {
   aiDailyLimit: 25,
   adminEmails: ["phannghia211022@gmail.com", "ltkabc09@webontap2k12.app"],
 } as const;
+
+export function isAdminUser(
+  user: { email?: string | null; role?: string | null } | null | undefined
+): boolean {
+  if (!user) return false;
+  if (user.role === "teacher") return true;
+  const email = (user.email || "").trim().toLowerCase();
+  if (!email) return false;
+  return SITE_CONFIG.adminEmails.includes(
+    email as (typeof SITE_CONFIG.adminEmails)[number]
+  );
+}

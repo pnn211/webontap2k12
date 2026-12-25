@@ -118,15 +118,22 @@ export interface CommunityComment {
   createdAt: string;
 }
 
+export type PostModerationStatus = "pending" | "approved" | "rejected";
+
 export interface CommunityPost {
   id: string;
   authorName: string;
+  authorEmail?: string;
+  anonymous?: boolean;
   title: string;
   body: string;
   tag: "Toán" | "Tiếng Anh" | "Mẹo ôn thi" | "Hỏi bài";
   likesCount: number;
   likedByMe?: boolean;
   pinned?: boolean;
+  hidden?: boolean;
+  reported?: boolean;
+  status?: PostModerationStatus;
   createdAt: string;
   comments: CommunityComment[];
 }
