@@ -980,6 +980,23 @@ export default function TuyenSinhPage() {
             )}
           </div>
 
+          {/* Competition ratio legend so the pill beside each school name is instantly clear */}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)]/70 px-3 py-2 text-[11px] text-[var(--muted)]">
+            <span className="font-bold text-[var(--ink)]">Chú thích tỉ lệ chọi (2026):</span>
+            <span className="inline-flex items-center rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 font-bold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300">
+              ≥ 2,00 · Rất cao
+            </span>
+            <span className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-bold text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300">
+              1,50–1,99 · Cao
+            </span>
+            <span className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-bold text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300">
+              1,00–1,49 · Trung bình
+            </span>
+            <span className="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-bold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+              &lt; 1,00 · Thấp
+            </span>
+          </div>
+
           {/* Mobile Card List (inner scroll box like desktop table) */}
           <div className="max-h-[60vh] space-y-2.5 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2.5 md:hidden">
             {filteredSchools.length === 0 ? (
@@ -1007,7 +1024,7 @@ export default function TuyenSinhPage() {
                               ratioItem.ratio
                             )}`}
                           >
-                            1:{ratioItem.ratio.toFixed(2).replace(".", ",")}
+                            Chọi 1:{ratioItem.ratio.toFixed(2).replace(".", ",")}
                           </span>
                         )}
                       </div>
@@ -1094,7 +1111,7 @@ export default function TuyenSinhPage() {
                     Mã trường
                   </th>
                   <th className="border-b border-r border-[var(--line)] px-3 py-2.5 font-extrabold">
-                    Tên trường
+                    Tên trường &amp; Tỉ lệ chọi
                   </th>
                   <th className="border-b border-r border-[var(--line)] px-3 py-2.5 font-extrabold whitespace-nowrap">
                     Phường / Xã
@@ -1141,7 +1158,7 @@ export default function TuyenSinhPage() {
                                 ratioItem.ratio
                               )}`}
                             >
-                              1:{ratioItem.ratio.toFixed(2).replace(".", ",")}
+                              Chọi 1:{ratioItem.ratio.toFixed(2).replace(".", ",")}
                             </span>
                           )}
                         </div>
