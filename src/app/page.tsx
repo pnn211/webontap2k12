@@ -106,15 +106,6 @@ export default function HomePage() {
 
   const mobileCards = [
     {
-      href: "/toan",
-      title: "Toán",
-      meta: "Đang biên soạn",
-      desc: "Sẽ sớm ra mắt bộ đề chuẩn TP.HCM",
-      icon: Calculator,
-      surface: "bg-red-50/70 border-red-100 dark:bg-red-950/30 dark:border-red-900/50",
-      iconBg: "bg-red-100/90 text-red-800 dark:bg-red-900/60 dark:text-red-200",
-    },
-    {
       href: "/tieng-anh",
       title: "Tiếng Anh",
       meta: `${SAMPLE_DECKS.length} bộ từ · ${engSkillCount} chuyên đề`,
@@ -133,19 +124,10 @@ export default function HomePage() {
       iconBg: "bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-200",
     },
     {
-      href: "/de-thuc-chien",
-      title: "Đề thực chiến",
-      meta: "Đang biên soạn",
-      desc: "Phòng thi bấm giờ 60 phút",
-      icon: Timer,
-      surface: "bg-indigo-50/70 border-indigo-100 dark:bg-indigo-950/30 dark:border-indigo-900/50",
-      iconBg: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200",
-    },
-    {
       href: "/tuyen-sinh",
       title: "Tuyển sinh",
-      meta: "TP.HCM",
-      desc: "Lịch thi, điểm chuẩn, chỉ tiêu",
+      meta: "TP.HCM · Tham khảo",
+      desc: "Lịch thi, điểm chuẩn, tỉ lệ chọi",
       icon: School,
       surface: "bg-sky-50/70 border-sky-100 dark:bg-sky-950/30 dark:border-sky-900/50",
       iconBg: "bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-200",
@@ -159,17 +141,27 @@ export default function HomePage() {
       surface: "bg-violet-50/70 border-violet-100 dark:bg-violet-950/30 dark:border-violet-900/50",
       iconBg: "bg-violet-100 text-violet-700 dark:bg-violet-900/60 dark:text-violet-200",
     },
+    {
+      href: "/toan",
+      title: "Toán",
+      meta: "Đang biên soạn",
+      desc: "Sẽ sớm ra mắt bộ đề chuẩn TP.HCM",
+      icon: Calculator,
+      surface: "bg-red-50/70 border-red-100 dark:bg-red-950/30 dark:border-red-900/50",
+      iconBg: "bg-red-100/90 text-red-800 dark:bg-red-900/60 dark:text-red-200",
+    },
+    {
+      href: "/de-thuc-chien",
+      title: "Đề thực chiến",
+      meta: "Đang biên soạn",
+      desc: "Phòng thi bấm giờ 60 phút",
+      icon: Timer,
+      surface: "bg-indigo-50/70 border-indigo-100 dark:bg-indigo-950/30 dark:border-indigo-900/50",
+      iconBg: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-200",
+    },
   ];
 
   const quickCards = [
-    {
-      href: "/toan",
-      title: "Toán (Đề 1, Đề 2…)",
-      desc: "Các bộ đề Toán theo cấu trúc tuyển sinh TP.HCM đang được biên soạn và sẽ sớm ra mắt.",
-      meta: "Đang biên soạn",
-      icon: Calculator,
-      accent: "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-red-300",
-    },
     {
       href: "/tieng-anh",
       title: "Tiếng Anh toàn diện",
@@ -177,6 +169,30 @@ export default function HomePage() {
       meta: `${SAMPLE_DECKS.length} bộ từ · ${engSkillCount} chuyên đề · ${totalEngTests} đề`,
       icon: BookOpenCheck,
       accent: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+    },
+    {
+      href: "/tuyen-sinh",
+      title: "Thông tin Tuyển sinh",
+      desc: "Lịch thi dự kiến, bảng điểm chuẩn & tỉ lệ chọi 2026 (tham khảo) kèm công cụ so sánh 3 nguyện vọng.",
+      meta: "TP.HCM · Tham khảo",
+      icon: School,
+      accent: "bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300",
+    },
+    {
+      href: "/cong-dong",
+      title: "Cộng đồng hỏi bài",
+      desc: `Không gian trao đổi bài khó, đăng câu hỏi ẩn danh và chia sẻ mẹo ôn thi cùng ${SITE_CONFIG.cohort}.`,
+      meta: `Nhóm công khai · ${SITE_CONFIG.cohort}`,
+      icon: MessageSquare,
+      accent: "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300",
+    },
+    {
+      href: "/toan",
+      title: "Toán (Đề 1, Đề 2…)",
+      desc: "Các bộ đề Toán theo cấu trúc tuyển sinh TP.HCM đang được biên soạn và sẽ sớm ra mắt.",
+      meta: "Đang biên soạn",
+      icon: Calculator,
+      accent: "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-red-300",
     },
     {
       href: "/de-thuc-chien",
@@ -187,12 +203,12 @@ export default function HomePage() {
       accent: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
     },
     {
-      href: "/tuyen-sinh",
-      title: "Thông tin Tuyển sinh",
-      desc: "Cập nhật lịch thi, điểm chuẩn các trường THPT và chỉ tiêu, tỉ lệ chọi TP.HCM.",
-      meta: "Sẵn sàng cập nhật",
-      icon: School,
-      accent: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+      href: "/tien-do",
+      title: "Tiến độ & Điểm số",
+      desc: "Theo dõi số từ vựng đã thuộc, lịch sử làm bài và điểm trung bình của bạn.",
+      meta: `${masteredCount}/${totalCards} từ đã thuộc`,
+      icon: TrendingUp,
+      accent: "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
     },
   ];
 
@@ -517,7 +533,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {quickCards.map(({ href, title, desc, meta, icon: Icon, accent }) => (
               <Link
                 key={href}
@@ -544,26 +560,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Community Teaser */}
-        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm sm:flex-row sm:items-center">
-          <div className="flex items-start gap-3.5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-              <MessageSquare className="h-5 w-5" />
-            </span>
-            <div>
-              <h3 className="text-base font-bold">Cộng đồng hỏi bài {SITE_CONFIG.cohort}</h3>
-              <p className="text-sm text-[var(--muted)]">
-                Gặp câu khó? Đăng lên để cùng nhau trao đổi cách giải và chia sẻ mẹo ôn thi hữu ích.
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/cong-dong"
-            className="shrink-0 rounded-full border border-[var(--line)] bg-[var(--pill-bg)] px-5 py-2.5 text-sm font-bold transition hover:border-red-400"
-          >
-            Vào Cộng đồng →
-          </Link>
-        </section>
       </div>
     </div>
   );

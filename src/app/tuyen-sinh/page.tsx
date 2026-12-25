@@ -984,27 +984,27 @@ export default function TuyenSinhPage() {
                   </div>
 
                   <div className="mt-3 grid grid-cols-3 gap-2">
-                    <div className="rounded-xl border border-red-200/80 bg-red-50/70 px-2 py-1.5 text-center dark:border-red-900/50 dark:bg-red-950/30">
-                      <div className="text-[10px] font-bold uppercase text-red-800/80 dark:text-amber-300/80">
+                    <div className="rounded-xl border border-red-200/90 bg-red-50/80 px-2 py-1.5 text-center dark:border-red-900/60 dark:bg-red-950/40">
+                      <div className="text-[10px] font-bold uppercase text-red-700 dark:text-red-300">
                         NV1
                       </div>
-                      <div className="text-sm font-black tabular-nums text-red-800 dark:text-amber-300">
+                      <div className="text-sm font-black tabular-nums text-red-800 dark:text-red-200">
                         {s.nv1}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-center">
-                      <div className="text-[10px] font-bold uppercase text-[var(--muted)]">
+                    <div className="rounded-xl border border-amber-200/90 bg-amber-50/80 px-2 py-1.5 text-center dark:border-amber-800/60 dark:bg-amber-950/40">
+                      <div className="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
                         NV2
                       </div>
-                      <div className="text-sm font-bold tabular-nums text-[var(--ink)]">
+                      <div className="text-sm font-black tabular-nums text-amber-800 dark:text-amber-200">
                         {s.nv2}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 py-1.5 text-center">
-                      <div className="text-[10px] font-bold uppercase text-[var(--muted)]">
+                    <div className="rounded-xl border border-blue-200/90 bg-blue-50/80 px-2 py-1.5 text-center dark:border-blue-900/60 dark:bg-blue-950/40">
+                      <div className="text-[10px] font-bold uppercase text-blue-700 dark:text-blue-300">
                         NV3
                       </div>
-                      <div className="text-sm font-bold tabular-nums text-[var(--ink)]">
+                      <div className="text-sm font-black tabular-nums text-blue-800 dark:text-blue-200">
                         {s.nv3}
                       </div>
                     </div>

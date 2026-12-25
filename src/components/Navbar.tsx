@@ -363,14 +363,14 @@ export function Navbar() {
       >
         {[
           { href: "/", label: "Trang chủ", icon: Home, match: ["/"] },
-          { href: "/toan", label: "Toán", icon: Calculator, match: ["/toan"] },
           {
             href: "/tieng-anh",
             label: "Tiếng Anh",
             icon: BookOpenCheck,
             match: ["/tieng-anh", "/flashcards", "/kiem-tra-anh"],
           },
-          { href: "/de-thuc-chien", label: "Đề thi", icon: Timer, match: ["/de-thuc-chien"] },
+          { href: "/tuyen-sinh", label: "Tuyển sinh", icon: School, match: ["/tuyen-sinh"] },
+          { href: "/cong-dong", label: "Cộng đồng", icon: MessageSquare, match: ["/cong-dong"] },
         ].map(({ href, label, icon: Icon, match }) => {
           const active = isActive(match);
           return (
@@ -393,7 +393,7 @@ export function Navbar() {
           type="button"
           onClick={() => setMobileOpen(true)}
           className={`flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold transition-all duration-200 active:scale-95 ${
-            mobileOpen || isActive(["/cong-dong", "/tuyen-sinh", "/tien-do", "/login", "/gioi-thieu"])
+            mobileOpen || isActive(["/toan", "/de-thuc-chien", "/tien-do", "/login", "/gioi-thieu"])
               ? "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300"
               : "text-[var(--muted)] hover:text-[var(--ink)]"
           }`}
