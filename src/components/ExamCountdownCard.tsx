@@ -106,15 +106,22 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
         </div>
 
         <div className="mt-3 flex items-stretch justify-between gap-2.5">
-          {/* Interactive Days <-> Months/Weeks/Days Tile */}
+          {/* Interactive Days <-> Months/Weeks/Days Sliding Tile */}
           <button
             type="button"
             onClick={toggleMode}
             title="Bấm để chuyển đổi Ngày ↔ Tháng / Tuần / Ngày"
-            className="flex min-w-[96px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50/70 px-3 py-2.5 text-center transition hover:border-blue-400 active:scale-95 dark:border-sky-800/70 dark:bg-blue-950/35"
+            className="relative flex min-w-[104px] shrink-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-blue-200/80 bg-blue-50/70 py-2.5 text-center transition hover:border-blue-400 active:scale-95 dark:border-sky-800/70 dark:bg-blue-950/35"
           >
-            {mode === "days" ? (
-              <div key="m-days" className="animate-panel-switch">
+            <div
+              className="flex w-[200%] items-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{ transform: mode === "days" ? "translateX(0%)" : "translateX(-50%)" }}
+            >
+              <div
+                className={`flex w-1/2 shrink-0 flex-col items-center justify-center px-2 transition-opacity duration-500 ${
+                  mode === "days" ? "opacity-100" : "opacity-0"
+                }`}
+              >
                 <span className="block text-2xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
                   {daysStr}
                 </span>
@@ -122,22 +129,26 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
                   NGÀY
                 </span>
               </div>
-            ) : (
-              <div key="m-mwd" className="animate-panel-switch flex items-center gap-1.5 text-blue-800 dark:text-sky-300">
+
+              <div
+                className={`flex w-1/2 shrink-0 items-center justify-center gap-1.5 px-1.5 text-blue-800 transition-opacity duration-500 dark:text-sky-300 ${
+                  mode === "mwd" ? "opacity-100" : "opacity-0"
+                }`}
+              >
                 <div>
-                  <span className="block text-base font-black leading-none tabular-nums">{left?.months ?? "—"}</span>
-                  <span className="text-[8px] font-bold opacity-80">THG</span>
+                  <span className="block text-sm font-black leading-none tabular-nums">{left?.months ?? "—"}</span>
+                  <span className="text-[7.5px] font-bold opacity-80">THG</span>
                 </div>
                 <div>
-                  <span className="block text-base font-black leading-none tabular-nums">{left?.weeks ?? "—"}</span>
-                  <span className="text-[8px] font-bold opacity-80">TUẦN</span>
+                  <span className="block text-sm font-black leading-none tabular-nums">{left?.weeks ?? "—"}</span>
+                  <span className="text-[7.5px] font-bold opacity-80">TUẦN</span>
                 </div>
                 <div>
-                  <span className="block text-base font-black leading-none tabular-nums">{left?.remDays ?? "—"}</span>
-                  <span className="text-[8px] font-bold opacity-80">NGÀY</span>
+                  <span className="block text-sm font-black leading-none tabular-nums">{left?.remDays ?? "—"}</span>
+                  <span className="text-[7.5px] font-bold opacity-80">NGÀY</span>
                 </div>
               </div>
-            )}
+            </div>
           </button>
 
           {/* Horizontal HH:MM:SS Row */}
@@ -186,28 +197,37 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className="space-y-3">
-        {/* Interactive Big Days <-> Months/Weeks/Days Box on Top */}
+        {/* Interactive Big Days <-> Months/Weeks/Days Sliding Box on Top */}
         <button
           type="button"
           onClick={toggleMode}
           title="Bấm để chuyển đổi Ngày ↔ Tháng / Tuần / Ngày"
-          className="flex min-h-[112px] w-full cursor-pointer flex-col items-center justify-center rounded-2xl border border-blue-200/80 bg-blue-50/70 px-4 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-blue-400 hover:bg-blue-50 active:scale-[0.98] dark:border-sky-800/70 dark:bg-blue-950/35 dark:hover:border-sky-500"
+          className="relative flex min-h-[116px] w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-blue-200/80 bg-blue-50/70 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-blue-400 hover:bg-blue-50 active:scale-[0.98] dark:border-sky-800/70 dark:bg-blue-950/35 dark:hover:border-sky-500"
         >
-          {mode === "days" ? (
-            <div key="d-days" className="animate-panel-switch text-center">
+          <div
+            className="flex w-[200%] items-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{ transform: mode === "days" ? "translateX(0%)" : "translateX(-50%)" }}
+          >
+            {/* Slide 1: Total Days */}
+            <div
+              className={`w-1/2 shrink-0 px-4 text-center transition-opacity duration-500 ${
+                mode === "days" ? "opacity-100" : "opacity-0"
+              }`}
+            >
               <span className="block text-5xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
                 {daysStr}
               </span>
               <span className="mt-1.5 block text-xs font-extrabold tracking-[0.18em] text-blue-700/80 dark:text-sky-300/80">
                 NGÀY
               </span>
-              <span className="mt-2 inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-3.5 rounded-full bg-blue-600 transition-all dark:bg-sky-400" />
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-300 transition-all dark:bg-sky-800" />
-              </span>
             </div>
-          ) : (
-            <div key="d-mwd" className="animate-panel-switch w-full text-center">
+
+            {/* Slide 2: Months / Weeks / Days */}
+            <div
+              className={`w-1/2 shrink-0 px-4 text-center transition-opacity duration-500 ${
+                mode === "mwd" ? "opacity-100" : "opacity-0"
+              }`}
+            >
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <span className="block text-3xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
@@ -234,12 +254,26 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
                   </span>
                 </div>
               </div>
-              <span className="mt-2 inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-300 transition-all dark:bg-sky-800" />
-                <span className="h-1.5 w-3.5 rounded-full bg-blue-600 transition-all dark:bg-sky-400" />
-              </span>
             </div>
-          )}
+          </div>
+
+          {/* Smooth morphing dot indicator */}
+          <span className="mt-2.5 inline-flex items-center gap-1.5">
+            <span
+              className={`h-1.5 rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                mode === "days"
+                  ? "w-4 bg-blue-600 dark:bg-sky-400"
+                  : "w-1.5 bg-blue-300 dark:bg-sky-800"
+              }`}
+            />
+            <span
+              className={`h-1.5 rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                mode === "mwd"
+                  ? "w-4 bg-blue-600 dark:bg-sky-400"
+                  : "w-1.5 bg-blue-300 dark:bg-sky-800"
+              }`}
+            />
+          </span>
         </button>
 
         {/* Horizontal HH:MM:SS Row Underneath */}
