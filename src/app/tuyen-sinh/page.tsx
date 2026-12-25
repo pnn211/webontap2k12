@@ -1433,7 +1433,7 @@ export default function TuyenSinhPage() {
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <p className="text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
                   <div className="mt-4 flex items-center justify-between gap-2">
-                    <span className="inline-block rounded-full bg-[var(--pill-bg)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
+                    <span className="inline-block rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-extrabold text-red-700 dark:border-red-800/70 dark:bg-red-950/60 dark:text-red-300">
                       {badge}
                     </span>
                     <span className="text-xs font-extrabold text-red-800 dark:text-amber-300">
