@@ -4,10 +4,10 @@ export const VE_DICH_1_TO_5: RealEnglishExam[] = [
   /* ==================== VỀ ĐÍCH 1 (pp. 2–5) ==================== */
   {
     id: "anh-vd-01",
-    yearLabel: "Về đích 1",
-    title: "Về đích 1 — Tiếng Anh tuyển sinh 10 TP.HCM",
+    yearLabel: "Đề luyện tập 1",
+    title: "Đề luyện tập 1 — Tiếng Anh tuyển sinh 10 TP.HCM",
     subtitle: "Đề luyện tổng hợp chuẩn cấu trúc 7 phần (40 câu · 90 phút).",
-    badge: "Bộ đề Về đích",
+    badge: "Bộ đề luyện tập",
     durationMinutes: 90,
     sections: [
       { part: "I", title: "Part I. Phonetics, Vocabulary & Grammar", points: "3.5 pts", instruction: "Questions 1–14: Choose the best answer (A, B, C or D)." },
@@ -100,10 +100,10 @@ export const VE_DICH_1_TO_5: RealEnglishExam[] = [
   /* ==================== VỀ ĐÍCH 2 (pp. 6–9) ==================== */
   {
     id: "anh-vd-02",
-    yearLabel: "Về đích 2",
-    title: "Về đích 2 — Tiếng Anh tuyển sinh 10 TP.HCM",
+    yearLabel: "Đề luyện tập 2",
+    title: "Đề luyện tập 2 — Tiếng Anh tuyển sinh 10 TP.HCM",
     subtitle: "Đề luyện tổng hợp chuẩn cấu trúc 7 phần (40 câu · 90 phút).",
-    badge: "Bộ đề Về đích",
+    badge: "Bộ đề luyện tập",
     durationMinutes: 90,
     sections: [
       { part: "I", title: "Part I. Phonetics, Vocabulary & Grammar", points: "3.5 pts", instruction: "Questions 1–14: Choose the best answer (A, B, C or D)." },
@@ -197,10 +197,10 @@ export const VE_DICH_1_TO_5: RealEnglishExam[] = [
   /* ==================== VỀ ĐÍCH 3 (pp. 10–13) ==================== */
   {
     id: "anh-vd-03",
-    yearLabel: "Về đích 3",
-    title: "Về đích 3 — Tiếng Anh tuyển sinh 10 TP.HCM",
+    yearLabel: "Đề luyện tập 3",
+    title: "Đề luyện tập 3 — Tiếng Anh tuyển sinh 10 TP.HCM",
     subtitle: "Đề luyện tổng hợp chuẩn cấu trúc 7 phần (40 câu · 90 phút).",
-    badge: "Bộ đề Về đích",
+    badge: "Bộ đề luyện tập",
     durationMinutes: 90,
     sections: [
       { part: "I", title: "Part I. Phonetics, Vocabulary & Grammar", points: "3.5 pts", instruction: "Questions 1–14: Choose the best answer (A, B, C or D)." },
@@ -295,10 +295,10 @@ export const VE_DICH_1_TO_5: RealEnglishExam[] = [
   /* ==================== VỀ ĐÍCH 4 (pp. 14–17) ==================== */
   {
     id: "anh-vd-04",
-    yearLabel: "Về đích 4",
-    title: "Về đích 4 — Tiếng Anh tuyển sinh 10 TP.HCM",
+    yearLabel: "Đề luyện tập 4",
+    title: "Đề luyện tập 4 — Tiếng Anh tuyển sinh 10 TP.HCM",
     subtitle: "Đề luyện tổng hợp chuẩn cấu trúc 7 phần (40 câu · 90 phút).",
-    badge: "Bộ đề Về đích",
+    badge: "Bộ đề luyện tập",
     durationMinutes: 90,
     sections: [
       { part: "I", title: "Part I. Phonetics, Vocabulary & Grammar", points: "3.5 pts", instruction: "Questions 1–14: Choose the best answer (A, B, C or D)." },
@@ -394,10 +394,10 @@ export const VE_DICH_1_TO_5: RealEnglishExam[] = [
   /* ==================== VỀ ĐÍCH 5 (pp. 18–21) ==================== */
   {
     id: "anh-vd-05",
-    yearLabel: "Về đích 5",
-    title: "Về đích 5 — Tiếng Anh tuyển sinh 10 TP.HCM",
+    yearLabel: "Đề luyện tập 5",
+    title: "Đề luyện tập 5 — Tiếng Anh tuyển sinh 10 TP.HCM",
     subtitle: "Đề luyện tổng hợp chuẩn cấu trúc 7 phần (40 câu · 90 phút).",
-    badge: "Bộ đề Về đích",
+    badge: "Bộ đề luyện tập",
     durationMinutes: 90,
     sections: [
       { part: "I", title: "Part I. Phonetics, Vocabulary & Grammar", points: "3.5 pts", instruction: "Questions 1–14: Choose the best answer (A, B, C or D)." },

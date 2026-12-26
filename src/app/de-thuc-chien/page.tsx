@@ -244,11 +244,11 @@ export default function DeThucChienPage() {
             </div>
           </section>
 
-          {/* Group 2: Về đích Mock Exams as a clean compact tile grid */}
+          {/* Group 2: Practice Mock Exams as a clean compact tile grid */}
           <section className="space-y-2.5">
             <div className="flex items-baseline justify-between">
               <h2 className="text-sm font-black text-[var(--ink)] sm:text-base">
-                Bộ đề Về đích
+                Bộ đề luyện tập
               </h2>
               <span className="text-xs font-semibold text-[var(--muted)]">
                 {veDichExams.length} đề
