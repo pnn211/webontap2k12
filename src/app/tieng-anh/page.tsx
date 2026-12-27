@@ -269,18 +269,18 @@ export default function TiengAnhPage() {
                     </div>
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => setPreviewDeck(deck)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink)] transition hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-indigo-600 px-3 py-1.5 text-[11px] font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow active:scale-95"
                     >
-                      <Eye className="h-3 w-3" /> Xem bộ từ
+                      <Eye className="h-3.5 w-3.5" /> Xem bộ từ
                     </button>
 
                     <Link
                       href={`/flashcards/${deck.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-red-800 hover:underline dark:text-amber-300"
+                      className="inline-flex items-center gap-1 text-xs font-extrabold text-red-800 hover:underline dark:text-amber-300"
                     >
                       Học ngay <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                     </Link>

@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { FlashcardDeck, FlashcardItem } from "@/types";
 import { toggleMasteredCard } from "@/lib/storage";
 
@@ -65,7 +66,12 @@ export function VocabListModal({
   const [exportOpen, setExportOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -147,7 +153,7 @@ export function VocabListModal({
     });
   }, [deck, query, filter, masteredSet]);
 
-  if (!deck) return null;
+  if (!deck || !mounted) return null;
 
   function handleToggleMastered(cardId: string) {
     const next = toggleMasteredCard(cardId);
@@ -244,9 +250,9 @@ export function VocabListModal({
     }
   }
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`Bộ từ vựng ${deck.title}`}
@@ -603,6 +609,7 @@ export function VocabListModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -693,9 +693,9 @@ export default function FlashcardDeckPage() {
         <button
           type="button"
           onClick={() => setListModalOpen(true)}
-          className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-extrabold text-[var(--ink)] transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300 sm:gap-2 sm:text-sm"
+          className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-2 text-xs font-extrabold text-white shadow-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow active:scale-[0.98] sm:gap-2 sm:text-sm"
         >
-          <Eye className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+          <Eye className="h-4 w-4 shrink-0" />
           <span className="truncate">Xem bộ từ ({deck.cards.length})</span>
         </button>
       </div>
