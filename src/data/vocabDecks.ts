@@ -1,6 +1,7 @@
 import type { FlashcardDeck } from "@/types";
+import { VOCAB_EXAMPLES } from "./vocabExamples";
 
-export const VOCAB_DECKS: FlashcardDeck[] = [
+const RAW_VOCAB_DECKS: FlashcardDeck[] = [
   /* ===================== TOPIC 1 – TOURISM ===================== */
   {
     id: "tourism",
@@ -454,3 +455,11 @@ export const VOCAB_DECKS: FlashcardDeck[] = [
     ],
   },
 ];
+
+export const VOCAB_DECKS: FlashcardDeck[] = RAW_VOCAB_DECKS.map((deck) => ({
+  ...deck,
+  cards: deck.cards.map((card) => ({
+    ...card,
+    example: card.example ?? VOCAB_EXAMPLES[card.id],
+  })),
+}));

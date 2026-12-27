@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Eye,
   Flame,
   Layers,
   ListChecks,
@@ -26,6 +27,7 @@ import {
   getMasteredCards,
   toggleMasteredCard,
 } from "@/lib/storage";
+import { VocabListModal } from "@/components/VocabListModal";
 
 function normalizeVi(str: string): string {
   return str
@@ -144,6 +146,7 @@ export default function FlashcardDeckPage() {
   const [savedQuiz, setSavedQuiz] = useState<SavedQuizProgress | null>(null);
   const [srsMap, setSrsMap] = useState<Record<string, SrsEntry>>({});
   const [exitPromptOpen, setExitPromptOpen] = useState(false);
+  const [listModalOpen, setListModalOpen] = useState(false);
   const [quizOptions, setQuizOptions] = useState<
     { id: string; label: string; isCorrect: boolean }[]
   >([]);
@@ -175,6 +178,13 @@ export default function FlashcardDeckPage() {
       }
     } catch {
       setSrsMap({});
+    }
+
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("view") === "list") {
+        setListModalOpen(true);
+      }
     }
   }, [quizSaveKey, srsKey]);
 
@@ -649,18 +659,19 @@ export default function FlashcardDeckPage() {
         </div>
       )}
 
-      {/* Mode switcher: Flashcard 3D vs Vocab Quiz */}
-      <div className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-sm">
+      {/* Mode switcher: Flashcard 3D | Vocab Quiz | View Deck List */}
+      <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-sm sm:gap-2">
         <button
           type="button"
           onClick={() => setStudyMode("flashcard")}
-          className={`flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-extrabold transition-all duration-200 sm:text-sm ${
+          className={`flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-extrabold transition-all duration-200 sm:gap-2 sm:text-sm ${
             studyMode === "flashcard"
               ? "bg-red-800 text-white shadow-sm"
               : "text-[var(--muted)] hover:bg-[var(--pill-bg)] hover:text-[var(--ink)]"
           }`}
         >
-          <Layers className="h-4 w-4" /> Thẻ lật 3D
+          <Layers className="h-4 w-4 shrink-0" />
+          <span className="truncate">Thẻ lật 3D</span>
         </button>
         <button
           type="button"
@@ -670,13 +681,22 @@ export default function FlashcardDeckPage() {
               startQuiz(onlyUnmastered ? deck.cards.filter((c) => !mastered.includes(c.id)).map((c) => c.id) : undefined);
             }
           }}
-          className={`flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl text-xs font-extrabold transition-all duration-200 sm:text-sm ${
+          className={`flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-extrabold transition-all duration-200 sm:gap-2 sm:text-sm ${
             studyMode === "quiz"
               ? "bg-emerald-600 text-white shadow-sm"
               : "text-[var(--muted)] hover:bg-[var(--pill-bg)] hover:text-[var(--ink)]"
           }`}
         >
-          <ListChecks className="h-4 w-4" /> Trắc nghiệm từ vựng
+          <ListChecks className="h-4 w-4 shrink-0" />
+          <span className="truncate">Trắc nghiệm</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setListModalOpen(true)}
+          className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 text-xs font-extrabold text-[var(--ink)] transition-all duration-200 hover:bg-indigo-50 hover:text-indigo-700 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-300 sm:gap-2 sm:text-sm"
+        >
+          <Eye className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+          <span className="truncate">Xem bộ từ ({deck.cards.length})</span>
         </button>
       </div>
 
@@ -1181,6 +1201,14 @@ export default function FlashcardDeckPage() {
           </div>
         </div>
       )}
+
+      <VocabListModal
+        deck={listModalOpen ? deck : null}
+        masteredIds={mastered}
+        onMasteredChange={setMastered}
+        onClose={() => setListModalOpen(false)}
+        onStartStudy={() => setStudyMode("flashcard")}
+      />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookA,
   BookOpenText,
+  Eye,
   FilePenLine,
   Headphones,
   Layers,
@@ -25,7 +26,8 @@ import { CLOZE_TESTS } from "@/data/engCloze";
 import { WORDFORM_TESTS } from "@/data/engWordform";
 import { DICTIONARY_TESTS } from "@/data/engDictionary";
 import { REWRITE_TESTS } from "@/data/engRewrite";
-import { ENGLISH_SKILLS, type EnglishCategory } from "@/types";
+import { ENGLISH_SKILLS, type EnglishCategory, type FlashcardDeck } from "@/types";
+import { VocabListModal } from "@/components/VocabListModal";
 import {
   PROGRESS_SYNC_EVENT,
   getAttempts,
@@ -99,6 +101,7 @@ export default function TiengAnhPage() {
   const [mastered, setMastered] = useState<string[]>([]);
   const [progress, setProgress] = useState<Record<string, number>>({});
   const [attemptIds, setAttemptIds] = useState<string[]>([]);
+  const [previewDeck, setPreviewDeck] = useState<FlashcardDeck | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -228,13 +231,15 @@ export default function TiengAnhPage() {
             const pct = deck.cards.length ? Math.round((done / deck.cards.length) * 100) : 0;
 
             return (
-              <Link
+              <article
                 key={deck.id}
-                href={`/flashcards/${deck.id}`}
                 style={{ animationDelay: `${idx * 45}ms` }}
-                className="animate-card-rise group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
+                className="animate-card-rise group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md"
               >
-                <div className={`bg-gradient-to-br ${deck.color} p-3 text-white sm:p-4`}>
+                <Link
+                  href={`/flashcards/${deck.id}`}
+                  className={`block bg-gradient-to-br ${deck.color} p-3 text-white sm:p-4`}
+                >
                   <div className="flex items-center justify-between gap-1">
                     <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                       {deck.topic}
@@ -244,7 +249,7 @@ export default function TiengAnhPage() {
                   <h2 className="mt-2 line-clamp-2 text-sm font-extrabold leading-snug sm:mt-2.5 sm:text-base">
                     {deck.title}
                   </h2>
-                </div>
+                </Link>
 
                 <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
                   <p className="hidden text-xs text-[var(--muted)] sm:line-clamp-2 sm:block">
@@ -264,11 +269,24 @@ export default function TiengAnhPage() {
                     </div>
                   </div>
 
-                  <div className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-red-800 group-hover:underline dark:text-amber-300">
-                    Học ngay <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDeck(deck)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink)] transition hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
+                    >
+                      <Eye className="h-3 w-3" /> Xem bộ từ
+                    </button>
+
+                    <Link
+                      href={`/flashcards/${deck.id}`}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-red-800 hover:underline dark:text-amber-300"
+                    >
+                      Học ngay <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </Link>
                   </div>
                 </div>
-              </Link>
+              </article>
             );
           })}
         </div>
@@ -380,6 +398,13 @@ export default function TiengAnhPage() {
           })}
         </div>
       )}
+
+      <VocabListModal
+        deck={previewDeck}
+        masteredIds={mastered}
+        onMasteredChange={setMastered}
+        onClose={() => setPreviewDeck(null)}
+      />
     </div>
   );
 }

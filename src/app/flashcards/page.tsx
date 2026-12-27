@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Layers } from "lucide-react";
+import { ArrowRight, Eye, Layers } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SAMPLE_DECKS } from "@/data/sampleData";
 import { PROGRESS_SYNC_EVENT, getMasteredCards } from "@/lib/storage";
+import { VocabListModal } from "@/components/VocabListModal";
+import type { FlashcardDeck } from "@/types";
 
 export default function FlashcardsIndexPage() {
   const [mastered, setMastered] = useState<string[]>([]);
+  const [previewDeck, setPreviewDeck] = useState<FlashcardDeck | null>(null);
 
   useEffect(() => {
     const load = () => setMastered(getMasteredCards());
@@ -34,12 +37,14 @@ export default function FlashcardsIndexPage() {
           const pct = deck.cards.length ? Math.round((done / deck.cards.length) * 100) : 0;
 
           return (
-            <Link
+            <article
               key={deck.id}
-              href={`/flashcards/${deck.id}`}
-              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98]"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
             >
-              <div className={`bg-gradient-to-br ${deck.color} p-3 text-white sm:p-4`}>
+              <Link
+                href={`/flashcards/${deck.id}`}
+                className={`block bg-gradient-to-br ${deck.color} p-3 text-white sm:p-4`}
+              >
                 <div className="flex items-center justify-between gap-1">
                   <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                     {deck.topic}
@@ -49,7 +54,7 @@ export default function FlashcardsIndexPage() {
                 <h2 className="mt-2 line-clamp-2 text-sm font-extrabold leading-snug sm:mt-2.5 sm:text-base">
                   {deck.title}
                 </h2>
-              </div>
+              </Link>
 
               <div className="flex flex-1 flex-col justify-between p-3 sm:p-4">
                 <p className="hidden text-xs text-[var(--muted)] sm:line-clamp-2 sm:block">
@@ -69,14 +74,34 @@ export default function FlashcardsIndexPage() {
                   </div>
                 </div>
 
-                <div className="mt-2.5 inline-flex items-center gap-1 text-xs font-bold text-red-800 group-hover:underline dark:text-amber-300">
-                  Học ngay <ArrowRight className="h-3.5 w-3.5" />
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDeck(deck)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink)] transition hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
+                  >
+                    <Eye className="h-3 w-3" /> Xem bộ từ
+                  </button>
+
+                  <Link
+                    href={`/flashcards/${deck.id}`}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-red-800 hover:underline dark:text-amber-300"
+                  >
+                    Học ngay <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
               </div>
-            </Link>
+            </article>
           );
         })}
       </div>
+
+      <VocabListModal
+        deck={previewDeck}
+        masteredIds={mastered}
+        onMasteredChange={setMastered}
+        onClose={() => setPreviewDeck(null)}
+      />
     </div>
   );
 }
