@@ -1,5 +1,6 @@
 import type { DictionaryEntry, QuestionItem } from "@/types";
 import type { SkillTestSet } from "./engPronunciation";
+import { shuffleSkillTestSets } from "@/lib/shuffleSkillSets";
 
 const mk = (
   n: number,
@@ -627,7 +628,7 @@ const CHALLENGE: DictionaryEntry = {
 
 /* ==================== 6 TESTS × 5 WORDS (= 10 QUESTIONS/TEST) ==================== */
 
-export const DICTIONARY_TESTS: SkillTestSet[] = [
+const RAW_DICTIONARY_TESTS: SkillTestSet[] = [
   {
     id: "dict-test-1",
     skill: "dictionary",
@@ -749,3 +750,8 @@ export const DICTIONARY_TESTS: SkillTestSet[] = [
     ],
   },
 ];
+
+export const DICTIONARY_TESTS: SkillTestSet[] = shuffleSkillTestSets(
+  RAW_DICTIONARY_TESTS,
+  "2k12-dictionary-shuffled-v1"
+);

@@ -1,5 +1,6 @@
 import type { QuestionItem } from "@/types";
 import type { SkillTestSet } from "./engPronunciation";
+import { shuffleSkillTestSets } from "@/lib/shuffleSkillSets";
 
 const mk = (
   n: number,
@@ -19,7 +20,7 @@ const mk = (
   sourceLabel: `Nhấn âm · Câu ${n}`,
 });
 
-export const STRESS_TESTS: SkillTestSet[] = [
+const RAW_STRESS_TESTS: SkillTestSet[] = [
   {
     id: "str-test-1",
     skill: "stress",
@@ -111,3 +112,8 @@ export const STRESS_TESTS: SkillTestSet[] = [
     ],
   },
 ];
+
+export const STRESS_TESTS: SkillTestSet[] = shuffleSkillTestSets(
+  RAW_STRESS_TESTS,
+  "2k12-stress-shuffled-v1"
+);

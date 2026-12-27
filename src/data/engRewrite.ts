@@ -1,5 +1,6 @@
 import type { QuestionItem } from "@/types";
 import type { SkillTestSet } from "./engPronunciation";
+import { shuffleSkillTestSets } from "@/lib/shuffleSkillSets";
 
 const mk = (
   n: number,
@@ -1104,7 +1105,7 @@ const ALL_REWRITE_QUESTIONS: QuestionItem[] = [
   ),
 ];
 
-export const REWRITE_TESTS: SkillTestSet[] = [
+const RAW_REWRITE_TESTS: SkillTestSet[] = [
   {
     id: "rw-1",
     skill: "rewrite",
@@ -1151,3 +1152,8 @@ export const REWRITE_TESTS: SkillTestSet[] = [
     questions: ALL_REWRITE_QUESTIONS.slice(100, 120),
   },
 ];
+
+export const REWRITE_TESTS: SkillTestSet[] = shuffleSkillTestSets(
+  RAW_REWRITE_TESTS,
+  "2k12-rewrite-shuffled-v1"
+);

@@ -1,5 +1,6 @@
 import type { QuestionItem } from "@/types";
 import type { SkillTestSet } from "./engPronunciation";
+import { shuffleSkillTestSets } from "@/lib/shuffleSkillSets";
 
 const mk = (
   n: number,
@@ -22,7 +23,7 @@ const mk = (
   sourceLabel: `Word Form · Câu ${n}`,
 });
 
-export const WORDFORM_TESTS: SkillTestSet[] = [
+const RAW_WORDFORM_TESTS: SkillTestSet[] = [
   {
     id: "wf-test-1",
     skill: "wordform",
@@ -273,3 +274,8 @@ export const WORDFORM_TESTS: SkillTestSet[] = [
     ],
   },
 ];
+
+export const WORDFORM_TESTS: SkillTestSet[] = shuffleSkillTestSets(
+  RAW_WORDFORM_TESTS,
+  "2k12-wordform-shuffled-v1"
+);

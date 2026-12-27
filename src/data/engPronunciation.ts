@@ -1,4 +1,5 @@
 import type { QuestionItem } from "@/types";
+import { shuffleSkillTestSets } from "@/lib/shuffleSkillSets";
 
 export interface SkillTestSet {
   id: string;
@@ -30,7 +31,7 @@ const mk = (
   sourceLabel: `Phát âm · Câu ${n}`,
 });
 
-export const PRONUNCIATION_TESTS: SkillTestSet[] = [
+const RAW_PRONUNCIATION_TESTS: SkillTestSet[] = [
   {
     id: "pro-test-1",
     skill: "pronunciation",
@@ -122,3 +123,8 @@ export const PRONUNCIATION_TESTS: SkillTestSet[] = [
     ],
   },
 ];
+
+export const PRONUNCIATION_TESTS: SkillTestSet[] = shuffleSkillTestSets(
+  RAW_PRONUNCIATION_TESTS,
+  "2k12-pronunciation-shuffled-v1"
+);
