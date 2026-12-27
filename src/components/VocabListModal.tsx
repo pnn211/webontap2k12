@@ -64,6 +64,71 @@ function cleanSpeechTerm(term: string): string {
     .trim();
 }
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function renderHighlightedEnglish(sentence: string, term: string) {
+  const cleaned = cleanSpeechTerm(term);
+  if (!cleaned) return sentence;
+
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  let pattern: string;
+  if (words.length > 1) {
+    pattern = `\\b(${words.map(escapeRegExp).join("[\\s-]+")})\\b`;
+  } else {
+    const w = words[0];
+    const stem =
+      w.length > 4 && /[ey]$/i.test(w) ? w.slice(0, -1) : w;
+    pattern = `\\b(${escapeRegExp(stem)}[a-z']*)\\b`;
+  }
+
+  try {
+    const regex = new RegExp(pattern, "gi");
+    const parts = sentence.split(regex);
+    if (parts.length === 1) return sentence;
+    return parts.map((part, idx) =>
+      idx % 2 === 1 ? (
+        <u
+          key={idx}
+          className="underline decoration-indigo-500 decoration-2 underline-offset-2 dark:decoration-indigo-400"
+        >
+          {part}
+        </u>
+      ) : (
+        part
+      )
+    );
+  } catch {
+    return sentence;
+  }
+}
+
+function renderExampleBlock(example: string | undefined, term: string) {
+  if (!example) {
+    return <span className="text-[var(--muted)]">—</span>;
+  }
+  const parenIdx = example.indexOf(" (");
+  const enEx = parenIdx > -1 ? example.slice(0, parenIdx).trim() : example.trim();
+  const viEx =
+    parenIdx > -1
+      ? example.slice(parenIdx + 2).replace(/\)$/, "").trim()
+      : "";
+
+  return (
+    <div className="space-y-0.5 leading-relaxed">
+      <p className="font-bold text-[var(--ink)]">
+        {renderHighlightedEnglish(enEx, term)}
+      </p>
+      {viEx && (
+        <p className="text-[12.5px] font-normal text-[var(--muted)]">
+          {viEx}
+        </p>
+      )}
+    </div>
+  );
+}
+
 interface VocabListModalProps {
   deck: FlashcardDeck | null;
   masteredIds: string[];
@@ -534,10 +599,6 @@ export function VocabListModal({
                   {filteredCards.map((card, i) => {
                     const isMastered = masteredSet.has(card.id);
                     const isSpeaking = speakingId === card.id;
-                    const exampleText = card.example || "";
-                    const parenIdx = exampleText.indexOf(" (");
-                    const enEx = parenIdx > -1 ? exampleText.slice(0, parenIdx) : exampleText;
-                    const viEx = parenIdx > -1 ? exampleText.slice(parenIdx) : "";
 
                     return (
                       <tr
@@ -593,18 +654,9 @@ export function VocabListModal({
                         {/* VÍ DỤ + Mastered quick toggle */}
                         <td className="py-3.5 pl-3 pr-6 align-top">
                           <div className="flex items-start justify-between gap-3">
-                            <p className="text-[13px] leading-relaxed text-[var(--ink)]/85">
-                              {enEx ? (
-                                <>
-                                  <span>{enEx}</span>
-                                  {viEx && (
-                                    <span className="text-[var(--muted)]">{viEx}</span>
-                                  )}
-                                </>
-                              ) : (
-                                <span className="text-[var(--muted)]">—</span>
-                              )}
-                            </p>
+                            <div className="text-[13px]">
+                              {renderExampleBlock(card.example, card.term)}
+                            </div>
 
                             <button
                               type="button"
@@ -685,9 +737,9 @@ export function VocabListModal({
                         {card.meaning}
                       </p>
                       {card.example && (
-                        <p className="pl-7 text-xs leading-relaxed text-[var(--muted)]">
-                          {card.example}
-                        </p>
+                        <div className="pl-7 text-xs">
+                          {renderExampleBlock(card.example, card.term)}
+                        </div>
                       )}
                     </div>
                   );
