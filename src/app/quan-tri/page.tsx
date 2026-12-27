@@ -24,10 +24,17 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAuth } from "@/components/AuthProvider";
 import { getSupabase } from "@/lib/supabase";
 import { isAdminUser } from "@/lib/siteConfig";
-import { getAttempts, getCommunityPosts, getMasteredCards, saveCommunityPosts } from "@/lib/storage";
+import {
+  clearMyStudyData,
+  getAttempts,
+  getCommunityPosts,
+  getMasteredCards,
+  saveCommunityPosts,
+} from "@/lib/storage";
 import type { CommunityPost, ExamAttempt, PostModerationStatus } from "@/types";
 
 interface StudentRow {
@@ -96,6 +103,13 @@ export default function QuanTriPage() {
   const [studentSearch, setStudentSearch] = useState("");
   const [studentSort, setStudentSort] = useState<StudentSort>("exams");
   const [expandedStudentId, setExpandedStudentId] = useState<string | null>(null);
+  const [clearModalOpen, setClearModalOpen] = useState(false);
+  const [clearingData, setClearingData] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -318,6 +332,22 @@ export default function QuanTriPage() {
     flash("Đã xóa vĩnh viễn bài viết.");
   }
 
+  async function handleClearMyStudyData() {
+    if (!user) return;
+    setClearingData(true);
+    const res = await clearMyStudyData(user.id);
+    setClearingData(false);
+    setClearModalOpen(false);
+    await loadStudents();
+    if (res.error) {
+      flash(`Đã xóa dữ liệu trên máy. Lưu ý Supabase: ${res.error}`);
+    } else if (res.cloudCleared) {
+      flash("Đã xóa sạch dữ liệu học tập của bạn trên máy & Supabase.");
+    } else {
+      flash("Đã xóa dữ liệu học tập lưu trên máy.");
+    }
+  }
+
   const pendingCount = useMemo(
     () => posts.filter((p) => effectiveStatus(p) === "pending").length,
     [posts]
@@ -455,18 +485,28 @@ export default function QuanTriPage() {
               Duyệt bài đăng cộng đồng, xem tiến độ học tập, số bài đã làm và lịch sử điểm của các học sinh.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              loadPosts();
-              void loadStudents();
-              flash("Đã làm mới dữ liệu.");
-            }}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 text-xs font-bold text-[var(--ink)] transition hover:border-red-300"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${studentsLoading ? "animate-spin" : ""}`} />
-            Làm mới
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setClearModalOpen(true)}
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Xóa dữ liệu học tập của tôi
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                loadPosts();
+                void loadStudents();
+                flash("Đã làm mới dữ liệu.");
+              }}
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 text-xs font-bold text-[var(--ink)] transition hover:border-red-300"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${studentsLoading ? "animate-spin" : ""}`} />
+              Làm mới
+            </button>
+          </div>
         </div>
 
         {/* Summary KPIs */}
@@ -992,6 +1032,62 @@ export default function QuanTriPage() {
           )}
         </section>
       )}
+
+      {/* Confirmation modal for clearing admin's own study data */}
+      {mounted &&
+        clearModalOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xác nhận xóa dữ liệu học tập của tôi"
+          >
+            <div
+              className="animate-backdrop-fade absolute inset-0 bg-black/55 backdrop-blur-xs"
+              onClick={() => {
+                if (!clearingData) setClearModalOpen(false);
+              }}
+            />
+            <div className="animate-sheet-up relative z-10 w-full max-w-md rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xl">
+              <div className="flex items-start gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">
+                  <AlertTriangle className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-lg font-black text-[var(--ink)]">
+                    Xóa dữ liệu học tập của bạn?
+                  </h2>
+                  <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+                    Thao tác này sẽ xóa toàn bộ <strong>lịch sử làm bài</strong> và{" "}
+                    <strong>tiến độ flashcard</strong> của riêng tài khoản quản trị đang đăng nhập (cả trên máy và Supabase). Dữ liệu của học sinh khác không bị ảnh hưởng.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  disabled={clearingData}
+                  onClick={() => setClearModalOpen(false)}
+                  className="cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-2 text-xs font-bold text-[var(--ink)] transition hover:bg-[var(--pill-bg)] disabled:opacity-60"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  disabled={clearingData}
+                  onClick={() => void handleClearMyStudyData()}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-60"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {clearingData ? "Đang xóa..." : "Xác nhận xóa"}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

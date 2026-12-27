@@ -68,6 +68,34 @@ export function clearLocalProgress() {
   notifySynced();
 }
 
+export async function clearMyStudyData(userId?: string): Promise<{
+  cloudCleared: boolean;
+  error?: string;
+}> {
+  const sb = getSupabase();
+  let cloudCleared = false;
+  let error: string | undefined;
+
+  if (sb && userId) {
+    try {
+      const [attRes, fcRes] = await Promise.all([
+        sb.from("exam_attempts").delete().eq("user_id", userId),
+        sb.from("flashcard_progress").delete().eq("user_id", userId),
+      ]);
+      if (attRes.error || fcRes.error) {
+        error = attRes.error?.message || fcRes.error?.message;
+      } else {
+        cloudCleared = true;
+      }
+    } catch (e) {
+      error = e instanceof Error ? e.message : "Lỗi xóa dữ liệu trên Supabase.";
+    }
+  }
+
+  clearLocalProgress();
+  return { cloudCleared, error };
+}
+
 export function getSavedUser(): UserProfile | null {
   return readJSON<UserProfile | null>(KEYS.user, null);
 }
