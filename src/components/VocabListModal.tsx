@@ -321,9 +321,9 @@ export function VocabListModal({
         )}
 
         {/* Top Header (inspired by reference screenshot) */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--line)] px-4 py-4 sm:items-center sm:px-6">
-          <div className="min-w-0 flex-1 pr-6 sm:pr-0">
-            <h2 className="truncate text-lg font-black text-[var(--ink)] sm:text-xl">
+        <div className="relative flex flex-col gap-3 border-b border-[var(--line)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
+          <div className="min-w-0 pr-10 sm:flex-1 sm:pr-0">
+            <h2 className="truncate text-base font-black text-[var(--ink)] sm:text-xl">
               {deck.title}
             </h2>
             <p className="mt-0.5 text-xs font-semibold text-[var(--muted)]">
