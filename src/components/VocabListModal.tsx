@@ -36,6 +36,24 @@ export function formatPosBadge(pos?: string): string {
   return parts.join(" / ");
 }
 
+function getCardPosTags(pos?: string): string[] {
+  return formatPosBadge(pos)
+    .split(" / ")
+    .map((t) => t.trim())
+    .filter(Boolean);
+}
+
+const POS_ORDER = [
+  "NOUN",
+  "VERB",
+  "ADJECTIVE",
+  "ADVERB",
+  "PHRASE",
+  "PHRASAL VERB",
+  "IDIOM",
+  "WORD",
+];
+
 function cleanSpeechTerm(term: string): string {
   return term
     .replace(/\+\s*(V-ing|NP|sb|sth|sb\/sth).*/i, "")
@@ -63,6 +81,7 @@ export function VocabListModal({
 }: VocabListModalProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "unmastered" | "mastered">("all");
+  const [posFilter, setPosFilter] = useState<string>("ALL");
   const [exportOpen, setExportOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
@@ -87,6 +106,7 @@ export function VocabListModal({
   useEffect(() => {
     setQuery("");
     setFilter("all");
+    setPosFilter("ALL");
     setExportOpen(false);
   }, [deck?.id]);
 
@@ -137,12 +157,40 @@ export function VocabListModal({
     return deck.cards.filter((c) => masteredSet.has(c.id)).length;
   }, [deck, masteredSet]);
 
+  const availablePos = useMemo(() => {
+    if (!deck) return [] as { tag: string; count: number }[];
+    const counts = new Map<string, number>();
+    for (const c of deck.cards) {
+      if (filter === "mastered" && !masteredSet.has(c.id)) continue;
+      if (filter === "unmastered" && masteredSet.has(c.id)) continue;
+      for (const tag of getCardPosTags(c.partOfSpeech)) {
+        counts.set(tag, (counts.get(tag) || 0) + 1);
+      }
+    }
+    const allTags = new Set<string>();
+    for (const c of deck.cards) {
+      for (const tag of getCardPosTags(c.partOfSpeech)) {
+        allTags.add(tag);
+      }
+    }
+    return Array.from(allTags)
+      .sort((a, b) => {
+        const ia = POS_ORDER.indexOf(a);
+        const ib = POS_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
+      })
+      .map((tag) => ({ tag, count: counts.get(tag) || 0 }));
+  }, [deck, filter, masteredSet]);
+
   const filteredCards = useMemo(() => {
     if (!deck) return [];
     const q = query.trim().toLowerCase();
     return deck.cards.filter((c) => {
       if (filter === "mastered" && !masteredSet.has(c.id)) return false;
       if (filter === "unmastered" && masteredSet.has(c.id)) return false;
+      if (posFilter !== "ALL" && !getCardPosTags(c.partOfSpeech).includes(posFilter)) {
+        return false;
+      }
       if (!q) return true;
       return (
         c.term.toLowerCase().includes(q) ||
@@ -151,7 +199,7 @@ export function VocabListModal({
         (c.partOfSpeech && c.partOfSpeech.toLowerCase().includes(q))
       );
     });
-  }, [deck, query, filter, masteredSet]);
+  }, [deck, query, filter, posFilter, masteredSet]);
 
   if (!deck || !mounted) return null;
 
@@ -377,50 +425,90 @@ export function VocabListModal({
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--line)] bg-[var(--bg)]/60 px-4 py-2.5 sm:px-6">
-          <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm từ vựng, nghĩa, ví dụ..."
-              className="h-8 w-full rounded-full border border-[var(--line)] bg-[var(--surface)] pl-8 pr-7 text-xs font-medium text-[var(--ink)] outline-none transition focus:border-indigo-400"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                aria-label="Xóa tìm kiếm"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
+        <div className="space-y-2 border-b border-[var(--line)] bg-[var(--bg)]/60 px-4 py-2.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Tìm từ vựng, nghĩa, ví dụ..."
+                className="h-8 w-full rounded-full border border-[var(--line)] bg-[var(--surface)] pl-8 pr-7 text-xs font-medium text-[var(--ink)] outline-none transition focus:border-indigo-400"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Xóa tìm kiếm"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--muted)] hover:text-[var(--ink)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs font-bold">
+              {(
+                [
+                  { id: "all", label: `Tất cả (${deck.cards.length})` },
+                  { id: "unmastered", label: `Chưa thuộc (${deck.cards.length - doneCount})` },
+                  { id: "mastered", label: `Đã thuộc (${doneCount})` },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilter(tab.id)}
+                  className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                    filter === tab.id
+                      ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
+                      : "bg-[var(--pill-bg)] text-[var(--muted)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs font-bold">
-            {(
-              [
-                { id: "all", label: `Tất cả (${deck.cards.length})` },
-                { id: "unmastered", label: `Chưa thuộc (${deck.cards.length - doneCount})` },
-                { id: "mastered", label: `Đã thuộc (${doneCount})` },
-              ] as const
-            ).map((tab) => (
+          {availablePos.length > 1 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <span className="mr-0.5 shrink-0 text-[10.5px] font-extrabold uppercase tracking-wider text-[var(--muted)]">
+                Loại từ:
+              </span>
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setFilter(tab.id)}
-                className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                  filter === tab.id
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-                    : "bg-[var(--pill-bg)] text-[var(--muted)] hover:text-[var(--ink)]"
+                onClick={() => setPosFilter("ALL")}
+                className={`shrink-0 cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold tracking-wide transition ${
+                  posFilter === "ALL"
+                    ? "bg-violet-600 text-white shadow-2xs"
+                    : "bg-violet-100/75 text-violet-700 hover:bg-violet-200/80 dark:bg-violet-950/60 dark:text-violet-300 dark:hover:bg-violet-900/70"
                 }`}
               >
-                {tab.label}
+                Tất cả
               </button>
-            ))}
-          </div>
+              {availablePos.map(({ tag, count }) => {
+                const active = posFilter === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setPosFilter(active ? "ALL" : tag)}
+                    className={`shrink-0 cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold tracking-wide transition ${
+                      active
+                        ? "bg-violet-600 text-white shadow-2xs"
+                        : count === 0
+                        ? "bg-[var(--pill-bg)] text-[var(--muted)] opacity-60 hover:opacity-100"
+                        : "bg-violet-100/75 text-violet-700 hover:bg-violet-200/80 dark:bg-violet-950/60 dark:text-violet-300 dark:hover:bg-violet-900/70"
+                    }`}
+                  >
+                    {tag} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Scrollable Vocabulary List */}
