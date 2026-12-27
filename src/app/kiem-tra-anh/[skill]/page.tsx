@@ -16,6 +16,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { SAMPLE_QUESTIONS } from "@/data/sampleData";
 import { PRONUNCIATION_TESTS, type SkillTestSet } from "@/data/engPronunciation";
 import { STRESS_TESTS } from "@/data/engStress";
@@ -912,8 +913,10 @@ export default function KiemTraAnhSkillPage() {
           </div>
 
           {/* Save Progress Exit Confirmation Modal (Practice mode) */}
-          {practiceExitOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {practiceExitOpen &&
+            typeof document !== "undefined" &&
+            createPortal(
+              <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
               <div
                 className="animate-backdrop-fade absolute inset-0 bg-black/45 backdrop-blur-[2px]"
                 onClick={() => setPracticeExitOpen(false)}
@@ -979,8 +982,9 @@ export default function KiemTraAnhSkillPage() {
                   </button>
                 </div>
               </div>
-            </div>
-          )}
+            </div>,
+              document.body
+            )}
         </div>
       );
     }

@@ -163,7 +163,7 @@ body {
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 }
 
@@ -174,7 +174,7 @@ body {
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: none;
   }
 }
 
@@ -282,13 +282,11 @@ body {
 }
 
 .page-transition-enter {
-  animation: page-enter 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: page-enter 0.58s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-panel-switch {
-  animation: panel-switch 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: panel-switch 0.52s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-top-bar {
