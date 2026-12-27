@@ -91,7 +91,7 @@ function renderHighlightedEnglish(sentence: string, term: string) {
       idx % 2 === 1 ? (
         <u
           key={idx}
-          className="underline decoration-indigo-500 decoration-2 underline-offset-2 dark:decoration-indigo-400"
+          className="underline decoration-current decoration-2 underline-offset-2"
         >
           {part}
         </u>
@@ -104,7 +104,44 @@ function renderHighlightedEnglish(sentence: string, term: string) {
   }
 }
 
-function renderExampleBlock(example: string | undefined, term: string) {
+function renderHighlightedVietnamese(sentence: string, meaning: string) {
+  if (!meaning) return sentence;
+  const candidates = meaning
+    .replace(/\([^)]*\)/g, "")
+    .split(/[;,]/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 2)
+    .sort((a, b) => b.length - a.length);
+
+  if (candidates.length === 0) return sentence;
+
+  try {
+    const pattern = `(${candidates.map(escapeRegExp).join("|")})`;
+    const regex = new RegExp(pattern, "gi");
+    const parts = sentence.split(regex);
+    if (parts.length === 1) return sentence;
+    return parts.map((part, idx) =>
+      idx % 2 === 1 ? (
+        <u
+          key={idx}
+          className="underline decoration-current decoration-1 underline-offset-2"
+        >
+          {part}
+        </u>
+      ) : (
+        part
+      )
+    );
+  } catch {
+    return sentence;
+  }
+}
+
+function renderExampleBlock(
+  example: string | undefined,
+  term: string,
+  meaning: string
+) {
   if (!example) {
     return <span className="text-[var(--muted)]">—</span>;
   }
@@ -122,7 +159,7 @@ function renderExampleBlock(example: string | undefined, term: string) {
       </p>
       {viEx && (
         <p className="text-[12.5px] font-normal text-[var(--muted)]">
-          {viEx}
+          {renderHighlightedVietnamese(viEx, meaning)}
         </p>
       )}
     </div>
@@ -655,7 +692,7 @@ export function VocabListModal({
                         <td className="py-3.5 pl-3 pr-6 align-top">
                           <div className="flex items-start justify-between gap-3">
                             <div className="text-[13px]">
-                              {renderExampleBlock(card.example, card.term)}
+                              {renderExampleBlock(card.example, card.term, card.meaning)}
                             </div>
 
                             <button
@@ -738,7 +775,7 @@ export function VocabListModal({
                       </p>
                       {card.example && (
                         <div className="pl-7 text-xs">
-                          {renderExampleBlock(card.example, card.term)}
+                          {renderExampleBlock(card.example, card.term, card.meaning)}
                         </div>
                       )}
                     </div>
