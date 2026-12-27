@@ -414,7 +414,7 @@ export function VocabListModal({
               </button>
 
               {exportOpen && (
-                <div className="animate-chat-pop absolute right-0 top-11 z-30 w-56 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-xl">
+                <div className="animate-chat-pop absolute left-0 top-11 z-30 w-56 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-xl sm:left-auto sm:right-0">
                   <button
                     type="button"
                     onClick={handleExportCsv}
