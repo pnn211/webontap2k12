@@ -212,11 +212,11 @@ const ALL_REWRITE_QUESTIONS: QuestionItem[] = [
   ),
   mk(
     19,
-    "NQH is opening 5 A.M Club. Students can review important knowledge through this club.",
-    "NQH is",
-    "opening 5 A.M Club through which students can review important knowledge",
+    "Our school is opening an English Club. Students can review important knowledge through this club.",
+    "Our school is",
+    "opening an English Club through which students can review important knowledge",
     "Gộp câu bằng đại từ quan hệ kèm giới từ: **through which** (thay cho *through this club*).",
-    ["opening 5 A.M Club which students can review important knowledge through"]
+    ["opening an English Club which students can review important knowledge through"]
   ),
   mk(
     20,
@@ -474,15 +474,15 @@ const ALL_REWRITE_QUESTIONS: QuestionItem[] = [
   ),
   mk(
     48,
-    "How long have you learnt English at the NQH Education System?",
+    "How long have you learnt English at this language center?",
     "When did",
-    "you start learning English at the NQH Education System?",
+    "you start learning English at this language center?",
     "**How long have you V3/ed?** = **When did you start/begin + V-ing/to V?**",
     [
-      "you begin learning English at the NQH Education System?",
-      "you start to learn English at the NQH Education System?",
-      "you begin to learn English at the NQH Education System?",
-      "you start learning English at the NQH Education System",
+      "you begin learning English at this language center?",
+      "you start to learn English at this language center?",
+      "you begin to learn English at this language center?",
+      "you start learning English at this language center",
     ]
   ),
   mk(
