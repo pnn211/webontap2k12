@@ -26,6 +26,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuth } from "@/components/AuthProvider";
+import { SAMPLE_DECKS } from "@/data/sampleData";
 import { getSupabase } from "@/lib/supabase";
 import { isAdminUser } from "@/lib/siteConfig";
 import {
@@ -36,6 +37,14 @@ import {
   saveCommunityPosts,
 } from "@/lib/storage";
 import type { CommunityPost, ExamAttempt, PostModerationStatus } from "@/types";
+
+interface TopicProgress {
+  id: string;
+  title: string;
+  done: number;
+  total: number;
+  pct: number;
+}
 
 interface StudentRow {
   id: string;
@@ -50,16 +59,63 @@ interface StudentRow {
   englishCount: number;
   mathCount: number;
   realExamCount: number;
+  totalDurationSeconds: number;
   avgScore: number | null;
   bestScore: number | null;
   masteredCards: number;
+  topicProgress: TopicProgress[];
   lastActiveAt: string | null;
   attempts: ExamAttempt[];
 }
 
 type AdminTab = "posts" | "students";
 type PostFilter = "pending" | "reported" | "approved" | "rejected" | "all";
-type StudentSort = "exams" | "visits" | "avg" | "recent" | "name";
+type StudentSort = "exams" | "time" | "visits" | "avg" | "recent" | "name";
+
+function formatDurationVi(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  if (s === 0) return "0 phút";
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if (h > 0) return m > 0 ? `${h}g ${m}p` : `${h}g`;
+  if (m > 0) return r > 0 ? `${m}p ${r}s` : `${m}p`;
+  return `${r}s`;
+}
+
+function formatTimeRange(endIso: string, durationSec: number): string {
+  const end = new Date(endIso);
+  if (Number.isNaN(end.getTime())) return formatDateTime(endIso);
+  const start = new Date(end.getTime() - Math.max(0, durationSec) * 1000);
+  const fmtTime = (d: Date) =>
+    d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  const fmtDate = (d: Date) =>
+    d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const sameDay =
+    start.getFullYear() === end.getFullYear() &&
+    start.getMonth() === end.getMonth() &&
+    start.getDate() === end.getDate();
+  if (sameDay) {
+    return `${fmtTime(start)} → ${fmtTime(end)} · ${fmtDate(end)}`;
+  }
+  return `${fmtTime(start)} (${fmtDate(start)}) → ${fmtTime(end)} (${fmtDate(end)})`;
+}
+
+function computeTopicProgress(masteredCardIds: string[]): TopicProgress[] {
+  const idSet = new Set(masteredCardIds);
+  return SAMPLE_DECKS.map((deck) => {
+    const done = deck.cards.filter((c) => idSet.has(c.id)).length;
+    const total = deck.cards.length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    return {
+      id: deck.id,
+      title: deck.title,
+      done,
+      total,
+      pct,
+    };
+  });
+}
 
 function formatDateTime(iso: string | null): string {
   if (!iso) return "Chưa hoạt động";
@@ -132,8 +188,12 @@ export default function QuanTriPage() {
     const sb = getSupabase();
     if (!sb) {
       const localAttempts = getAttempts();
-      const localMastered = getMasteredCards().length;
+      const localMasteredIds = getMasteredCards();
       const scores = localAttempts.map((a) => a.score);
+      const totalDurationSeconds = localAttempts.reduce(
+        (sum, a) => sum + (a.durationSeconds || 0),
+        0
+      );
       const row: StudentRow = {
         id: user.id,
         fullName: user.fullName || "Tài khoản hiện tại",
@@ -149,11 +209,13 @@ export default function QuanTriPage() {
         realExamCount: localAttempts.filter(
           (a) => a.examId.startsWith("anh-ts10-") || a.examId.startsWith("anh-vd-")
         ).length,
+        totalDurationSeconds,
         avgScore: scores.length
           ? Math.round((scores.reduce((s, n) => s + n, 0) / scores.length) * 100) / 100
           : null,
         bestScore: scores.length ? Math.max(...scores) : null,
-        masteredCards: localMastered,
+        masteredCards: localMasteredIds.length,
+        topicProgress: computeTopicProgress(localMasteredIds),
         lastActiveAt: localAttempts[0]?.createdAt || null,
         attempts: localAttempts,
       };
@@ -177,7 +239,7 @@ export default function QuanTriPage() {
 
       const [attemptsRes, fcRes] = await Promise.all([
         sb.from("exam_attempts").select("*").order("created_at", { ascending: false }),
-        sb.from("flashcard_progress").select("user_id, status").eq("status", "mastered"),
+        sb.from("flashcard_progress").select("user_id, card_id, status").eq("status", "mastered"),
       ]);
 
       if (profilesRes.error) {
@@ -216,12 +278,15 @@ export default function QuanTriPage() {
         attemptMap.set(uid, arr);
       }
 
-      const fcMap = new Map<string, number>();
+      const fcMap = new Map<string, string[]>();
       if (Array.isArray(fcRes.data)) {
         for (const r of fcRes.data) {
           const uid = String(r.user_id || "");
-          if (!uid) continue;
-          fcMap.set(uid, (fcMap.get(uid) || 0) + 1);
+          const cid = String((r as Record<string, unknown>).card_id || "");
+          if (!uid || !cid) continue;
+          const arr = fcMap.get(uid) || [];
+          arr.push(cid);
+          fcMap.set(uid, arr);
         }
       }
 
@@ -231,6 +296,11 @@ export default function QuanTriPage() {
         const id = String(row.id);
         const list = attemptMap.get(id) || [];
         const scores = list.map((a) => a.score);
+        const masteredIds = fcMap.get(id) || [];
+        const totalDurationSeconds = list.reduce(
+          (sum, a) => sum + (a.durationSeconds || 0),
+          0
+        );
         const lastSeenAt = row.last_seen_at ? String(row.last_seen_at) : null;
         const createdAt = String(row.created_at || "");
         const lastAttemptAt = list[0]?.createdAt || null;
@@ -253,11 +323,13 @@ export default function QuanTriPage() {
           realExamCount: list.filter(
             (a) => a.examId.startsWith("anh-ts10-") || a.examId.startsWith("anh-vd-")
           ).length,
+          totalDurationSeconds,
           avgScore: scores.length
             ? Math.round((scores.reduce((s, n) => s + n, 0) / scores.length) * 100) / 100
             : null,
           bestScore: scores.length ? Math.max(...scores) : null,
-          masteredCards: fcMap.get(id) || 0,
+          masteredCards: masteredIds.length,
+          topicProgress: computeTopicProgress(masteredIds),
           lastActiveAt: latest,
           attempts: list,
         };
@@ -418,6 +490,7 @@ export default function QuanTriPage() {
     });
     return [...list].sort((a, b) => {
       if (studentSort === "exams") return b.examCount - a.examCount;
+      if (studentSort === "time") return b.totalDurationSeconds - a.totalDurationSeconds;
       if (studentSort === "visits") return b.visitCount - a.visitCount;
       if (studentSort === "avg") return (b.avgScore ?? -1) - (a.avgScore ?? -1);
       if (studentSort === "recent") {
@@ -862,6 +935,7 @@ export default function QuanTriPage() {
               {(
                 [
                   { id: "exams", label: "Nhiều bài nhất" },
+                  { id: "time", label: "Học lâu nhất" },
                   { id: "visits", label: "Truy cập nhiều nhất" },
                   { id: "avg", label: "Điểm TB cao" },
                   { id: "recent", label: "Mới hoạt động" },
@@ -940,6 +1014,9 @@ export default function QuanTriPage() {
                         <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2.5 py-1 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300">
                           <Eye className="h-3 w-3" /> {st.visitCount} lượt
                         </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                          <Clock className="h-3 w-3" /> {formatDurationVi(st.totalDurationSeconds)}
+                        </span>
                         <span className="rounded-full bg-blue-50 px-2.5 py-1 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
                           {st.examCount} bài đã làm
                         </span>
@@ -966,8 +1043,10 @@ export default function QuanTriPage() {
                     </button>
 
                     {isExpanded && (
-                      <div className="border-t border-[var(--line)] bg-[var(--bg)]/60 p-4 sm:p-5">
-                        <div className="mb-3 flex flex-wrap gap-2 text-xs font-semibold text-[var(--muted)]">
+                      <div className="space-y-4 border-t border-[var(--line)] bg-[var(--bg)]/60 p-4 sm:p-5">
+                        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]">
+                          <span>Tổng TG làm đề: <strong className="text-indigo-700 dark:text-indigo-300">{formatDurationVi(st.totalDurationSeconds)}</strong></span>
+                          <span>·</span>
                           <span>Tiếng Anh: <strong className="text-[var(--ink)]">{st.englishCount}</strong></span>
                           <span>·</span>
                           <span>Toán: <strong className="text-[var(--ink)]">{st.mathCount}</strong></span>
@@ -977,52 +1056,99 @@ export default function QuanTriPage() {
                           <span>Cao nhất: <strong className="text-[var(--ink)]">{st.bestScore !== null ? `${st.bestScore}/10` : "—"}</strong></span>
                         </div>
 
-                        {st.attempts.length === 0 ? (
-                          <p className="text-xs italic text-[var(--muted)]">
-                            Học sinh này chưa nộp bài nào.
-                          </p>
-                        ) : (
-                          <div className="space-y-2">
-                            {st.attempts.slice(0, 15).map((a) => {
-                              const wrong = Math.max(0, a.totalCount - a.correctCount);
-                              return (
-                                <div
-                                  key={a.id}
-                                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-xs"
-                                >
-                                  <div className="min-w-0">
-                                    <p className="truncate font-bold text-[var(--ink)]">
-                                      {a.examTitle}
-                                    </p>
-                                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
-                                      <span>{formatDateTime(a.createdAt)}</span>
-                                      <span className="inline-flex items-center gap-1">
-                                        <Clock className="h-3 w-3" /> {formatClock(a.durationSeconds)}
-                                      </span>
-                                    </p>
-                                  </div>
-                                  <div className="flex items-center gap-2 font-bold tabular-nums">
-                                    <span className="text-emerald-700 dark:text-emerald-300">
-                                      {a.correctCount} đúng
-                                    </span>
-                                    <span className="text-rose-700 dark:text-rose-300">
-                                      {wrong} sai
-                                    </span>
-                                    <span
-                                      className={`rounded-full px-2.5 py-0.5 ${
-                                        a.score < 5
-                                          ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                                          : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                      }`}
-                                    >
-                                      {a.score}/10
-                                    </span>
-                                  </div>
+                        {/* Vocabulary Topic Breakdown */}
+                        <div>
+                          <h4 className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
+                            <Layers className="h-3.5 w-3.5 text-amber-600" /> Tiến độ từ vựng theo Topic
+                          </h4>
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                            {st.topicProgress.map((tp) => (
+                              <div
+                                key={tp.id}
+                                className={`rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs ${
+                                  tp.done === 0 ? "opacity-60" : ""
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 font-bold">
+                                  <span className="truncate text-[var(--ink)]">{tp.title}</span>
+                                  <span
+                                    className={`shrink-0 tabular-nums ${
+                                      tp.done > 0
+                                        ? "text-emerald-700 dark:text-emerald-400"
+                                        : "text-[var(--muted)]"
+                                    }`}
+                                  >
+                                    {tp.done}/{tp.total} ({tp.pct}%)
+                                  </span>
                                 </div>
-                              );
-                            })}
+                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--pill-bg)]">
+                                  <div
+                                    className="h-full rounded-full bg-emerald-500 transition-all"
+                                    style={{ width: `${tp.pct}%` }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
                           </div>
-                        )}
+                        </div>
+
+                        {/* Exam Attempt History with Start -> End Time & Duration */}
+                        <div>
+                          <h4 className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
+                            <Clock className="h-3.5 w-3.5 text-blue-600" /> Lịch sử làm đề &amp; thời gian chi tiết
+                          </h4>
+                          {st.attempts.length === 0 ? (
+                            <p className="text-xs italic text-[var(--muted)]">
+                              Học sinh này chưa nộp bài nào.
+                            </p>
+                          ) : (
+                            <div className="space-y-2">
+                              {st.attempts.slice(0, 15).map((a) => {
+                                const wrong = Math.max(0, a.totalCount - a.correctCount);
+                                return (
+                                  <div
+                                    key={a.id}
+                                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-xs"
+                                  >
+                                    <div className="min-w-0">
+                                      <p className="truncate font-bold text-[var(--ink)]">
+                                        {a.examTitle}
+                                      </p>
+                                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[var(--muted)]">
+                                        <span>
+                                          Bắt đầu → Nộp:{" "}
+                                          <strong className="font-semibold text-[var(--ink)]">
+                                            {formatTimeRange(a.createdAt, a.durationSeconds)}
+                                          </strong>
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300">
+                                          <Clock className="h-3 w-3" /> Làm trong {formatDurationVi(a.durationSeconds)} ({formatClock(a.durationSeconds)})
+                                        </span>
+                                      </p>
+                                    </div>
+                                    <div className="flex items-center gap-2 font-bold tabular-nums">
+                                      <span className="text-emerald-700 dark:text-emerald-300">
+                                        {a.correctCount} đúng
+                                      </span>
+                                      <span className="text-rose-700 dark:text-rose-300">
+                                        {wrong} sai
+                                      </span>
+                                      <span
+                                        className={`rounded-full px-2.5 py-0.5 ${
+                                          a.score < 5
+                                            ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                                            : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                        }`}
+                                      >
+                                        {a.score}/10
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     )}
                   </article>
