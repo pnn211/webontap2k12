@@ -376,12 +376,9 @@ export default function KiemTraAnhSkillPage() {
                     </span>
                   </div>
                   <h2 className="mt-3 text-base font-extrabold">{t.title}</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-                    {t.description}
-                  </p>
 
                   {/* Practice stats */}
-                  <div className="mt-4 rounded-xl bg-[var(--bg)] p-3 text-xs">
+                  <div className="mt-3 rounded-xl bg-[var(--bg)] p-3 text-xs">
                     <div className="flex items-center justify-between font-bold">
                       <span>Luyện tập</span>
                       <span className="text-emerald-600 dark:text-emerald-400">
