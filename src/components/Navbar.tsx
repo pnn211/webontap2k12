@@ -36,7 +36,7 @@ const TABS = [
     icon: BookOpenCheck,
     match: ["/tieng-anh", "/flashcards", "/kiem-tra-anh"],
   },
-  { href: "/de-thuc-chien", label: "Đề thực chiến", icon: Timer, match: ["/de-thuc-chien"] },
+  { href: "/de-thuc-chien", label: "Luyện thi", icon: Timer, match: ["/de-thuc-chien"] },
   { href: "/cong-dong", label: "Cộng đồng", icon: MessageSquare, match: ["/cong-dong"] },
   { href: "/tuyen-sinh", label: "Tuyển sinh", icon: School, match: ["/tuyen-sinh"] },
   { href: "/tien-do", label: "Tiến độ", icon: TrendingUp, match: ["/tien-do"] },
@@ -51,7 +51,7 @@ const MOBILE_BOTTOM_TABS = [
     icon: BookOpenCheck,
     match: ["/tieng-anh", "/flashcards", "/kiem-tra-anh"],
   },
-  { href: "/de-thuc-chien", label: "Đề thi", icon: Timer, match: ["/de-thuc-chien"] },
+  { href: "/de-thuc-chien", label: "Luyện thi", icon: Timer, match: ["/de-thuc-chien"] },
   { href: "/tuyen-sinh", label: "Tuyển sinh", icon: School, match: ["/tuyen-sinh"] },
   { href: "/cong-dong", label: "Cộng đồng", icon: MessageSquare, match: ["/cong-dong"] },
 ];
@@ -372,7 +372,7 @@ export function Navbar() {
                   }}
                   className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold hover:bg-[var(--pill-bg)]"
                 >
-                  <BookOpen className="h-3.5 w-3.5" /> Đề thực chiến
+                  <BookOpen className="h-3.5 w-3.5" /> Luyện thi
                 </Link>
                 <Link
                   href="/doi-mat-khau"
@@ -508,7 +508,7 @@ export function Navbar() {
                     onClick={() => setMobileAccountOpen(false)}
                     className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold hover:bg-[var(--pill-bg)]"
                   >
-                    <BookOpen className="h-3.5 w-3.5 text-red-800 dark:text-amber-300" /> Đề thực chiến
+                    <BookOpen className="h-3.5 w-3.5 text-red-800 dark:text-amber-300" /> Luyện thi
                   </Link>
                   <Link
                     href="/doi-mat-khau"
