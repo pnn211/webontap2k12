@@ -332,6 +332,7 @@ b) Chứng minh: $I$ là trung điểm của $CK$.
 
 c) Đường thẳng $BD$ và đường thẳng $AC$ cắt nhau tại $S$. Tia $SI$ cắt $AB$ tại $M$. Giả sử $OA = 2R$. Hãy tính diện tích của tứ giác $AMOC$ theo $R$.`,
     hint: `a) $\\widehat{ABO} = \\widehat{ACO} = 90^\\circ$. b) $CK \\parallel AB \\implies \\dfrac{IK}{AB} = \\dfrac{DK}{DB} = \\dfrac{DK}{2R}$ và $\\triangle DKC \\backsim \\triangle OBA$. c) Thales từ $S$ chứng minh $M$ là trung điểm $AB$.`,
+    solutionImage: "/math/c1-d1-b7-sol.png",
     solution: `**a) Chứng minh: Tứ giác $ABOC$ nội tiếp và $AO \\perp BC$.**
 
 Xét $\\triangle ABO$ vuông tại $B$ (do $AB \\perp OB$). Suy ra $\\triangle ABO$ nội tiếp đường tròn đường kính $AO$. $(1)$
@@ -625,6 +626,7 @@ b) Chứng minh $MD \\cdot MC = MH \\cdot MO$ và $\\widehat{MHD} = \\widehat{DB
 
 c) Chứng minh $\\widehat{HDB} = 90^\\circ$ và tính theo $R$ diện tích $\\triangle ABD$ trong trường hợp $MA = 2R$.`,
     hint: `a) $\\widehat{MHA} = \\widehat{MDA} = 90^\\circ$. b) $MA^2 = MH \\cdot MO = MD \\cdot MC \\implies \\triangle MHD \\backsim \\triangle MCO$. c) Khi $MA = 2R = AC$, $\\triangle MAC$ vuông cân tại $A$.`,
+    solutionImage: "/math/c1-d2-b7-sol.png",
     solution: `**a) Chứng minh $\\widehat{MDA} = \\widehat{MHA}$, từ đó suy ra tứ giác $MDHA$ nội tiếp.**
 
 Ta có $\\begin{cases} MA = MB \\text{ (tính chất 2 tiếp tuyến cắt nhau)} \\\\ OA = OB = R \\end{cases} \\implies MO$ là trung trực của $AB \\implies MO \\perp AB$ tại $H \\implies \\widehat{MHA} = 90^\\circ$.
@@ -913,6 +915,7 @@ b) Kẻ đường kính $CK$. Chứng minh tứ giác $AKBH$ là hình bình hà
 
 c) Chứng minh: $DE = \\dfrac{1}{2}AB$ khi $\\widehat{BCA} = 60^\\circ$ và tính diện tích hình viên phân cung $DE$ của $(I)$ theo $R$.`,
     hint: `a) $\\widehat{BDE} = \\widehat{BAE} = \\widehat{BMN}$. b) $KA \\parallel BH, KB \\parallel AH$. c) $\\triangle CDE \\backsim \\triangle CAB$ với tỉ số $\\cos 60^\\circ = \\dfrac{1}{2}$; $\\triangle IED$ đều cạnh $\\dfrac{R\\sqrt{3}}{2}$.`,
+    solutionImage: "/math/c1-d3-b7-sol.png",
     solution: `**a) Chứng minh tứ giác $ABDE$ nội tiếp và $DE \\parallel MN$.**
 
 $\\triangle AEB$ vuông tại $E$ (vì $BE$ là đường cao) suy ra $\\triangle AEB$ nội tiếp đường tròn đường kính $AB$. $(1)$
@@ -1167,6 +1170,7 @@ b) Chứng minh: $ID$ là tiếp tuyến của đường tròn $(O)$ đường k
 
 c) Tính theo $R$ diện tích của tam giác $ABC$, biết $\\widehat{ABC} = 45^\\circ$, $\\widehat{ACB} = 60^\\circ$ và $BC = 2R$.`,
     hint: `b) $\\widehat{IDA} + \\widehat{ODB} = \\widehat{HAM} + \\widehat{ABM} = 90^\\circ \\implies ID \\perp OD$. Tương tự $IE \\perp OE$, nên $I, D, O, M, E$ cùng thuộc đường tròn đường kính $OI$.`,
+    solutionImage: "/math/c2-d1-b7-sol.png",
     solution: `**a) Chứng minh: tứ giác $ADHE$ và tứ giác $BCED$ nội tiếp.**
 
 $\\triangle ADH$ vuông tại $D$ (vì $CD$ là đường cao) $\\implies \\triangle ADH$ nội tiếp đường tròn đường kính $AH$. $(1)$
@@ -1459,6 +1463,7 @@ b) Tia $SH$ cắt $BC$ tại $M$. Chứng minh: $\\widehat{IAH} = \\widehat{MDC}
 
 c) Trong trường hợp $\\widehat{BSC} = 60^\\circ$ và $BC = 6$ cm. Tính độ dài $AD$ và bán kính đường tròn ngoại tiếp $\\triangle SAD$.`,
     hint: `b) $\\widehat{IAH} = \\widehat{IHA} = \\widehat{MHC} = \\widehat{MDC}$ (tứ giác $DMCH$ nội tiếp). c) $\\triangle SAD \\backsim \\triangle SCB$ tỉ số $\\cos 60^\\circ$; $\\widehat{AID} = 2\\widehat{BSC} = 120^\\circ$.`,
+    solutionImage: "/math/c2-d2-b7-sol.png",
     solution: `**a) Tính số đo $\\widehat{BAC}$ và chứng minh tứ giác $SAHD$ nội tiếp.**
 
 Ta có $\\widehat{BAC} = 90^\\circ$ (góc nội tiếp chắn nửa đường tròn đường kính $BC$).
@@ -1711,6 +1716,7 @@ b) Kẻ đường kính $CK$. Chứng minh $AKBH$ là hình bình hành và $H, 
 
 c) Khi $\\widehat{BCA} = 60^\\circ$, chứng minh $DE = \\dfrac{1}{2}AB$ và tính diện tích hình viên phân cung $DE$ của $(I)$ theo $R$.`,
     hint: `Bài toán tương tự Cụm 1 – Đề 3 (Bài 7): dùng tứ giác nội tiếp $ABDE$ tâm $I$ là trung điểm $AB$, hình bình hành $AKBH$ và tam giác đều $IED$.`,
+    solutionImage: "/math/c2-d3-b7-sol.png",
     solution: `**a) Chứng minh tứ giác $ABDE$ nội tiếp và $DE \\parallel MN$.**
 
 $\\triangle AEB$ vuông tại $E$ (vì $BE$ là đường cao) suy ra $\\triangle AEB$ nội tiếp đường tròn đường kính $AB$. $(1)$

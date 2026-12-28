@@ -326,6 +326,7 @@ b) Chứng minh tứ giác $CDHE$ nội tiếp và $AH \\cdot AD = AE \\cdot AC$
 
 c) Giả sử $BC = 8$ cm, tính độ dài $AH$.`,
     hint: `c) Kẻ $OM \\perp BC$ tại $M$, chứng minh $BHCK$ là hình bình hành $\\implies OM$ là đường trung bình $\\triangle AHK \\implies AH = 2OM$.`,
+    solutionImage: "/math/c3-d1-b7-sol.png",
     solution: `**a) Chứng minh $AC \\perp KC$ và $\\triangle ABD$ đồng dạng $\\triangle AKC$.**
 
 Ta có $\\widehat{ACK} = 90^\\circ$ (góc nội tiếp chắn nửa đường tròn đường kính $AK$). Suy ra $AC \\perp KC$.
@@ -587,6 +588,7 @@ b) Chứng minh $OD^2 = OH \\cdot OM$ và $\\widehat{ODH} = \\widehat{DAC}$.
 
 c) Gọi $K$ là trung điểm $BD$. Tia $AC$ cắt $OK$ tại $E$. Tính diện tích tam giác $OEB$ theo $R$.`,
     hint: `c) Chứng minh $OK \\cdot OE = OH \\cdot OM = OB^2 \\implies \\triangle OBK \\backsim \\triangle OEB \\implies \\widehat{OBE} = 90^\\circ$.`,
+    solutionImage: "/math/c3-d2-b7-sol.png",
     solution: `**a) Chứng minh tam giác $ABD$ vuông và $OM \\perp AC$ tại $H$.**
 
 Ta có $\\widehat{ADB} = 90^\\circ$ (góc nội tiếp chắn nửa đường tròn đường kính $AB$). Suy ra tam giác $ABD$ vuông tại $D$.
@@ -836,6 +838,7 @@ b) Đường thẳng $BE$ cắt đường tròn $(O)$ tại $Q$ ($Q$ khác $B$).
 
 c) Giả sử $\\widehat{BAC} = 60^\\circ$. Tính bán kính đường tròn ngoại tiếp tam giác $BOC$ theo $R$.`,
     hint: `c) $\\widehat{BOC} = 120^\\circ$. Gọi $O'$ là tâm đường tròn ngoại tiếp $\\triangle BOC \\implies \\triangle O'BO$ đều.`,
+    solutionImage: "/math/c3-d3-b7-sol.png",
     solution: `**a) Chứng minh $\\triangle ABD \\backsim \\triangle CBK$ và $CB$ là phân giác $\\widehat{KCM}$.**
 
 Xét $\\triangle ABD$ và $\\triangle CBK$ có:
@@ -1097,6 +1100,7 @@ b) Kẻ đường kính $AC$ của đường tròn $(O)$. Chứng minh: $OH \\cd
 
 c) Tiếp tuyến tại $C$ của đường tròn $(O)$ cắt tia $AB$ tại $E$. Gọi $I$ là giao điểm của $OE$ và $KC$. Tính bán kính đường tròn ngoại tiếp tứ giác $KHIE$ biết $\\widehat{KAB} = 70^\\circ$ và $HI = 6$ cm (kết quả làm tròn đến hàng phần trăm).`,
     hint: `c) Chứng minh $KC \\perp OE$ tại $I$, tứ giác $KHIE$ nội tiếp đường tròn đường kính $KE$, $\\triangle OIH \\backsim \\triangle OKE$.`,
+    solutionImage: "/math/c4-d1-b7-sol.png",
     solution: `**a) Chứng minh: $\\widehat{KBO} = 90^\\circ$ và $KAOB$ là tứ giác nội tiếp.**
 
 Ta có $OA = OB = R \\implies \\triangle OAB$ cân tại $O$. $OH$ là đường trung tuyến nên $OH$ là phân giác, đường cao của $\\triangle OAB$. Suy ra $\\widehat{AOK} = \\widehat{BOK}$.
@@ -1383,6 +1387,7 @@ b) Gọi $r$ là bán kính của đường tròn nội tiếp tam giác $ABC$. 
 
 c) Vẽ $HD$ vuông góc với $AB$ tại $D$. Lấy $F$ là trung điểm của $OB$, gọi $E$ là giao điểm của $AF$ với $CD$. Chứng minh: bốn điểm $C, H, E, A$ cùng thuộc một đường tròn.`,
     hint: `b) $I$ là tâm đường tròn nội tiếp $\\triangle ABC \\implies IH = r \\implies OH = R - r$, mà $CS = 2OH$. c) Chứng minh $\\triangle ABF \\backsim \\triangle CKD \\implies AF \\perp CD$ tại $E$.`,
+    solutionImage: "/math/c4-d2-b7-sol.png",
     solution: `**a) Chứng minh $OA \\perp BC$ tại $H$ và $BC^2 = 2 \\cdot SC \\cdot HA$.**
 
 Ta có $\\begin{cases} AB = AC\\text{ (tính chất hai tiếp tuyến cắt nhau)} \\\\ OB = OC = R\\text{ (bán kính)} \\end{cases}$
@@ -1691,6 +1696,7 @@ b) Chứng minh: $NK = NM$ và $AK \\cdot AM = R^2$.
 
 c) Tính diện tích $\\triangle ABD$ theo $R$.`,
     hint: `a) $K$ là trực tâm $\\triangle ABD$. c) Tính $CI = \\dfrac{R\\sqrt{3}}{2}$, $CK = \\dfrac{R\\sqrt{3}}{4}$, dùng $\\triangle ACK \\backsim \\triangle DCB$ để tính $DC$.`,
+    solutionImage: "/math/c4-d3-b7-sol.png",
     solution: `**a) Chứng minh $4$ điểm $B, M, K, C$ cùng thuộc một đường tròn và $BH \\perp AD$.**
 
 Ta có $\\widehat{AMB} = 90^\\circ$ (góc nội tiếp chắn nửa đường tròn đường kính $AB$).
