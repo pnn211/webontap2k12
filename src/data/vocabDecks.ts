@@ -552,6 +552,83 @@ const RAW_VOCAB_DECKS: FlashcardDeck[] = [
       { id: "u1-76", deckId: "gs9-unit-1", term: "wear – wore – worn", phonetic: "/weə(r) – wɔː(r) – wɔːn/", partOfSpeech: "v", meaning: "mặc, mang, đeo" },
     ],
   },
+
+  /* ===================== SGK UNIT 2 – CITY LIFE ===================== */
+  {
+    id: "gs9-unit-2",
+    title: "SGK Unit 2: City Life",
+    topic: "SGK Global Success 9",
+    description: "57 từ vựng & cụm từ Unit 2 (Global Success 9): Getting started, A closer look 1–2, Communication, Skills 1.",
+    color: "from-orange-500 to-amber-600",
+    cards: [
+      // Getting started (1–14)
+      { id: "u2-1", deckId: "gs9-unit-2", term: "get stuck", phonetic: "/ɡet stʌk/", partOfSpeech: "phr. v", meaning: "bị mắc kẹt" },
+      { id: "u2-2", deckId: "gs9-unit-2", term: "pick ... up", phonetic: "/pɪk ... ʌp/", partOfSpeech: "phr. v", meaning: "đón; nhặt lên" },
+      { id: "u2-3", deckId: "gs9-unit-2", term: "packed", phonetic: "/pækt/", partOfSpeech: "adj", meaning: "đông đúc; chật kín" },
+      { id: "u2-4", deckId: "gs9-unit-2", term: "get around", phonetic: "/ɡet əˈraʊnd/", partOfSpeech: "phr. v", meaning: "đi lại; di chuyển quanh" },
+      { id: "u2-5", deckId: "gs9-unit-2", term: "rely", phonetic: "/rɪˈlaɪ/", partOfSpeech: "v", meaning: "dựa vào, phụ thuộc vào" },
+      { id: "u2-6", deckId: "gs9-unit-2", term: "reliable", phonetic: "/rɪˈlaɪəbl/", partOfSpeech: "adj", meaning: "đáng tin cậy" },
+      { id: "u2-7", deckId: "gs9-unit-2", term: "unreliable", phonetic: "/ˌʌnrɪˈlaɪəbl/", partOfSpeech: "adj", meaning: "không đáng tin cậy" },
+      { id: "u2-8", deckId: "gs9-unit-2", term: "pollute", phonetic: "/pəˈluːt/", partOfSpeech: "v", meaning: "làm ô nhiễm" },
+      { id: "u2-9", deckId: "gs9-unit-2", term: "pollution", phonetic: "/pəˈluːʃn/", partOfSpeech: "n", meaning: "sự ô nhiễm" },
+      { id: "u2-10", deckId: "gs9-unit-2", term: "polluted", phonetic: "/pəˈluːtɪd/", partOfSpeech: "adj", meaning: "bị ô nhiễm" },
+      { id: "u2-11", deckId: "gs9-unit-2", term: "pollutant", phonetic: "/pəˈluːtənt/", partOfSpeech: "n", meaning: "chất gây ô nhiễm" },
+      { id: "u2-12", deckId: "gs9-unit-2", term: "traffic congestion", phonetic: "/ˈtræfɪk kənˌdʒestʃən/", partOfSpeech: "n. phr", meaning: "tắc nghẽn giao thông" },
+      { id: "u2-13", deckId: "gs9-unit-2", term: "congested", phonetic: "/kənˈdʒestɪd/", partOfSpeech: "adj", meaning: "đông nghẹt, tắc nghẽn" },
+      { id: "u2-14", deckId: "gs9-unit-2", term: "crowd", phonetic: "/kraʊd/", partOfSpeech: "n/v", meaning: "đám đông; tụ tập đông" },
+      { id: "u2-15", deckId: "gs9-unit-2", term: "crowded", phonetic: "/ˈkraʊdɪd/", partOfSpeech: "adj", meaning: "đông đúc" },
+      { id: "u2-16", deckId: "gs9-unit-2", term: "itchy eyes", phonetic: "/ˈɪtʃi aɪz/", partOfSpeech: "n. phr", meaning: "mắt bị ngứa" },
+      { id: "u2-17", deckId: "gs9-unit-2", term: "price", phonetic: "/praɪs/", partOfSpeech: "n/v", meaning: "giá; định giá" },
+      { id: "u2-18", deckId: "gs9-unit-2", term: "pricey", phonetic: "/ˈpraɪsi/", partOfSpeech: "adj", meaning: "đắt tiền" },
+      { id: "u2-19", deckId: "gs9-unit-2", term: "dust", phonetic: "/dʌst/", partOfSpeech: "n/v", meaning: "bụi; phủi bụi" },
+      { id: "u2-20", deckId: "gs9-unit-2", term: "dusty", phonetic: "/ˈdʌsti/", partOfSpeech: "adj", meaning: "đầy bụi, có bụi" },
+      { id: "u2-21", deckId: "gs9-unit-2", term: "smell", phonetic: "/smel/", partOfSpeech: "n/v", meaning: "mùi; ngửi, có mùi" },
+      { id: "u2-22", deckId: "gs9-unit-2", term: "car exhaust", phonetic: "/kɑːr ɪɡˈzɔːst/", partOfSpeech: "n. phr", meaning: "khí thải ô tô" },
+      { id: "u2-23", deckId: "gs9-unit-2", term: "construct", phonetic: "/kənˈstrʌkt/", partOfSpeech: "v", meaning: "xây dựng, xây nên" },
+      { id: "u2-24", deckId: "gs9-unit-2", term: "construction site", phonetic: "/kənˈstrʌkʃn saɪt/", partOfSpeech: "n. phr", meaning: "công trường" },
+
+      // A closer look 1 (15–25)
+      { id: "u2-25", deckId: "gs9-unit-2", term: "downtown", phonetic: "/ˌdaʊnˈtaʊn/", partOfSpeech: "n/adv/adj", meaning: "khu trung tâm thành phố" },
+      { id: "u2-26", deckId: "gs9-unit-2", term: "concrete jungle", phonetic: "/ˌkɒŋkriːt ˈdʒʌŋɡl/", partOfSpeech: "n. phr", meaning: "rừng bê tông; khu đô thị dày đặc nhà cao tầng" },
+      { id: "u2-27", deckId: "gs9-unit-2", term: "sky train", phonetic: "/ˈskaɪ treɪn/", partOfSpeech: "n. phr", meaning: "tàu điện trên cao" },
+      { id: "u2-28", deckId: "gs9-unit-2", term: "metro", phonetic: "/ˈmetrəʊ/", partOfSpeech: "n", meaning: "tàu điện ngầm; hệ thống metro" },
+      { id: "u2-29", deckId: "gs9-unit-2", term: "amenity", phonetic: "/əˈmiːnəti/", partOfSpeech: "n", meaning: "tiện nghi, tiện ích" },
+      { id: "u2-30", deckId: "gs9-unit-2", term: "public amenities", phonetic: "/ˈpʌblɪk əˈmiːnətiz/", partOfSpeech: "n. phr", meaning: "các tiện ích công cộng" },
+      { id: "u2-31", deckId: "gs9-unit-2", term: "commuter", phonetic: "/kəˈmjuːtə(r)/", partOfSpeech: "n", meaning: "người đi làm/đi học hằng ngày" },
+      { id: "u2-32", deckId: "gs9-unit-2", term: "pickpocket", phonetic: "/ˈpɪkpɒkɪt/", partOfSpeech: "n", meaning: "kẻ móc túi" },
+      { id: "u2-33", deckId: "gs9-unit-2", term: "bustling", phonetic: "/ˈbʌslɪŋ/", partOfSpeech: "adj", meaning: "nhộn nhịp, tấp nập" },
+      { id: "u2-34", deckId: "gs9-unit-2", term: "liveable", phonetic: "/ˈlɪvəbl/", partOfSpeech: "adj", meaning: "đáng sống" },
+
+      // A closer look 2 (26–28)
+      { id: "u2-35", deckId: "gs9-unit-2", term: "carry out", phonetic: "/ˈkæri aʊt/", partOfSpeech: "phr. v", meaning: "thực hiện, tiến hành" },
+      { id: "u2-36", deckId: "gs9-unit-2", term: "come down with", phonetic: "/kʌm daʊn wɪð/", partOfSpeech: "phr. v", meaning: "mắc (bệnh)" },
+      { id: "u2-37", deckId: "gs9-unit-2", term: "hang out with", phonetic: "/hæŋ aʊt wɪð/", partOfSpeech: "phr. v", meaning: "đi chơi, dành thời gian với" },
+
+      // Communication (29–32)
+      { id: "u2-38", deckId: "gs9-unit-2", term: "avoid", phonetic: "/əˈvɔɪd/", partOfSpeech: "v", meaning: "tránh" },
+      { id: "u2-39", deckId: "gs9-unit-2", term: "tram", phonetic: "/træm/", partOfSpeech: "n", meaning: "xe điện" },
+      { id: "u2-40", deckId: "gs9-unit-2", term: "discount", phonetic: "/ˈdɪskaʊnt/ (n.); /dɪsˈkaʊnt/ (v.)", partOfSpeech: "n/v", meaning: "sự giảm giá; giảm giá" },
+      { id: "u2-41", deckId: "gs9-unit-2", term: "drawback", phonetic: "/ˈdrɔːbæk/", partOfSpeech: "n", meaning: "nhược điểm, hạn chế" },
+
+      // Skills 1 (33–44)
+      { id: "u2-42", deckId: "gs9-unit-2", term: "food waste", phonetic: "/ˈfuːd weɪst/", partOfSpeech: "n. phr", meaning: "thức ăn bị lãng phí; rác thải thực phẩm" },
+      { id: "u2-43", deckId: "gs9-unit-2", term: "learning space", phonetic: "/ˈlɜːnɪŋ speɪs/", partOfSpeech: "n. phr", meaning: "không gian học tập" },
+      { id: "u2-44", deckId: "gs9-unit-2", term: "leftovers", phonetic: "/ˈleftəʊvəz/", partOfSpeech: "n", meaning: "thức ăn thừa" },
+      { id: "u2-45", deckId: "gs9-unit-2", term: "teenovator", phonetic: "/ˈtiːnəveɪtə(r)/", partOfSpeech: "n", meaning: "nhà sáng tạo trẻ; người trẻ có ý tưởng đổi mới" },
+      { id: "u2-46", deckId: "gs9-unit-2", term: "develop", phonetic: "/dɪˈveləp/", partOfSpeech: "v", meaning: "phát triển" },
+      { id: "u2-47", deckId: "gs9-unit-2", term: "development", phonetic: "/dɪˈveləpmənt/", partOfSpeech: "n", meaning: "sự phát triển" },
+      { id: "u2-48", deckId: "gs9-unit-2", term: "throw away", phonetic: "/θrəʊ əˈweɪ/", partOfSpeech: "phr. v", meaning: "vứt bỏ" },
+      { id: "u2-49", deckId: "gs9-unit-2", term: "suggest", phonetic: "/səˈdʒest/", partOfSpeech: "v", meaning: "đề nghị, gợi ý" },
+      { id: "u2-50", deckId: "gs9-unit-2", term: "suggestion", phonetic: "/səˈdʒestʃən/", partOfSpeech: "n", meaning: "lời/sự đề nghị, gợi ý" },
+      { id: "u2-51", deckId: "gs9-unit-2", term: "sort", phonetic: "/sɔːt/", partOfSpeech: "v/n", meaning: "phân loại; loại" },
+      { id: "u2-52", deckId: "gs9-unit-2", term: "drop off", phonetic: "/drɒp ɒf/", partOfSpeech: "phr. v", meaning: "đưa/thả xuống; giao đến" },
+      { id: "u2-53", deckId: "gs9-unit-2", term: "pick up", phonetic: "/pɪk ʌp/", partOfSpeech: "phr. v", meaning: "đón; nhặt lên" },
+      { id: "u2-54", deckId: "gs9-unit-2", term: "partner", phonetic: "/ˈpɑːtnə(r)/", partOfSpeech: "n", meaning: "đối tác; bạn đồng hành" },
+      { id: "u2-55", deckId: "gs9-unit-2", term: "organize", phonetic: "/ˈɔːɡənaɪz/", partOfSpeech: "v", meaning: "tổ chức, sắp xếp" },
+      { id: "u2-56", deckId: "gs9-unit-2", term: "organization", phonetic: "/ˌɔːɡənaɪˈzeɪʃn/", partOfSpeech: "n", meaning: "sự tổ chức; tổ chức" },
+      { id: "u2-57", deckId: "gs9-unit-2", term: "lack of", phonetic: "/læk əv/", partOfSpeech: "n. phr", meaning: "sự thiếu, thiếu hụt" },
+    ],
+  },
 ];
 
 export const VOCAB_DECKS: FlashcardDeck[] = RAW_VOCAB_DECKS.map((deck) => ({
