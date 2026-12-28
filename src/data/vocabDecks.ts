@@ -900,6 +900,69 @@ const RAW_VOCAB_DECKS: FlashcardDeck[] = [
       { id: "u5-73", deckId: "gs9-unit-5", term: "fight – fought – fought", phonetic: "/faɪt – fɔːt – fɔːt/", partOfSpeech: "v", meaning: "đánh nhau, chiến đấu" },
     ],
   },
+
+  /* ===================== SGK UNIT 6 – VIETNAMESE LIFESTYLE: THEN AND NOW ===================== */
+  {
+    id: "gs9-unit-6",
+    title: "SGK Unit 6: Vietnamese Lifestyle",
+    topic: "SGK Global Success 9",
+    description: "45 từ vựng & cụm từ Unit 6 (Global Success 9): Getting started, A closer look 1, Communication, Skills 1.",
+    color: "from-fuchsia-600 to-pink-700",
+    cards: [
+      // Getting started (1–15)
+      { id: "u6-1", deckId: "gs9-unit-6", term: "mind", phonetic: "/maɪnd/", partOfSpeech: "n/v", meaning: "tâm trí; quan tâm, để ý" },
+      { id: "u6-2", deckId: "gs9-unit-6", term: "materials", phonetic: "/məˈtɪəriəlz/", partOfSpeech: "n", meaning: "vật liệu, nguyên liệu" },
+      { id: "u6-3", deckId: "gs9-unit-6", term: "depend on", phonetic: "/dɪˈpend ɒn/", partOfSpeech: "phr. v", meaning: "phụ thuộc vào" },
+      { id: "u6-4", deckId: "gs9-unit-6", term: "dependent", phonetic: "/dɪˈpendənt/", partOfSpeech: "adj", meaning: "phụ thuộc" },
+      { id: "u6-5", deckId: "gs9-unit-6", term: "independent", phonetic: "/ˌɪndɪˈpendənt/", partOfSpeech: "adj", meaning: "độc lập" },
+      { id: "u6-6", deckId: "gs9-unit-6", term: "dependence", phonetic: "/dɪˈpendəns/", partOfSpeech: "n", meaning: "sự phụ thuộc" },
+      { id: "u6-7", deckId: "gs9-unit-6", term: "free", phonetic: "/friː/", partOfSpeech: "adj", meaning: "tự do; miễn phí" },
+      { id: "u6-8", deckId: "gs9-unit-6", term: "freedom", phonetic: "/ˈfriːdəm/", partOfSpeech: "n", meaning: "sự tự do" },
+      { id: "u6-9", deckId: "gs9-unit-6", term: "choose", phonetic: "/tʃuːz/", partOfSpeech: "v", meaning: "chọn, lựa chọn" },
+      { id: "u6-10", deckId: "gs9-unit-6", term: "choice", phonetic: "/tʃɔɪs/", partOfSpeech: "n", meaning: "sự lựa chọn" },
+      { id: "u6-11", deckId: "gs9-unit-6", term: "dye", phonetic: "/daɪ/", partOfSpeech: "v/n", meaning: "nhuộm; thuốc nhuộm" },
+      { id: "u6-12", deckId: "gs9-unit-6", term: "support", phonetic: "/səˈpɔːt/", partOfSpeech: "v/n", meaning: "ủng hộ, hỗ trợ; sự hỗ trợ" },
+      { id: "u6-13", deckId: "gs9-unit-6", term: "moreover", phonetic: "/mɔːrˈəʊvə(r)/", partOfSpeech: "adv", meaning: "hơn nữa, ngoài ra" },
+      { id: "u6-14", deckId: "gs9-unit-6", term: "opportunity", phonetic: "/ˌɒpəˈtjuːnəti/", partOfSpeech: "n", meaning: "cơ hội" },
+      { id: "u6-15", deckId: "gs9-unit-6", term: "chance", phonetic: "/tʃɑːns/", partOfSpeech: "n", meaning: "cơ hội, dịp" },
+      { id: "u6-16", deckId: "gs9-unit-6", term: "living standard", phonetic: "/ˈlɪvɪŋ ˌstændəd/", partOfSpeech: "n. phr", meaning: "mức sống" },
+      { id: "u6-17", deckId: "gs9-unit-6", term: "living condition", phonetic: "/ˈlɪvɪŋ kənˌdɪʃn/", partOfSpeech: "n. phr", meaning: "điều kiện sống" },
+      { id: "u6-18", deckId: "gs9-unit-6", term: "mention", phonetic: "/ˈmenʃn/", partOfSpeech: "v/n", meaning: "đề cập; sự đề cập" },
+      { id: "u6-19", deckId: "gs9-unit-6", term: "need", phonetic: "/niːd/", partOfSpeech: "v/n", meaning: "cần; nhu cầu" },
+      { id: "u6-20", deckId: "gs9-unit-6", term: "necessary", phonetic: "/ˈnesəsəri/", partOfSpeech: "adj", meaning: "cần thiết" },
+      { id: "u6-21", deckId: "gs9-unit-6", term: "unnecessary", phonetic: "/ʌnˈnesəsəri/", partOfSpeech: "adj", meaning: "không cần thiết" },
+      { id: "u6-22", deckId: "gs9-unit-6", term: "pursue", phonetic: "/pəˈsjuː/", partOfSpeech: "v", meaning: "theo đuổi" },
+      { id: "u6-23", deckId: "gs9-unit-6", term: "firecrackers", phonetic: "/ˈfaɪəkrækəz/", partOfSpeech: "n", meaning: "pháo nổ" },
+
+      // A closer look 1 (16–24)
+      { id: "u6-24", deckId: "gs9-unit-6", term: "take note", phonetic: "/teɪk nəʊt/", partOfSpeech: "phr", meaning: "ghi chú; chú ý" },
+      { id: "u6-25", deckId: "gs9-unit-6", term: "rely on", phonetic: "/rɪˈlaɪ ɒn/", partOfSpeech: "phr. v", meaning: "dựa vào, phụ thuộc vào" },
+      { id: "u6-26", deckId: "gs9-unit-6", term: "achieve", phonetic: "/əˈtʃiːv/", partOfSpeech: "v", meaning: "đạt được" },
+      { id: "u6-27", deckId: "gs9-unit-6", term: "achievement", phonetic: "/əˈtʃiːvmənt/", partOfSpeech: "n", meaning: "thành tựu, thành tích" },
+      { id: "u6-28", deckId: "gs9-unit-6", term: "democratic", phonetic: "/ˌdeməˈkrætɪk/", partOfSpeech: "adj", meaning: "dân chủ" },
+      { id: "u6-29", deckId: "gs9-unit-6", term: "democracy", phonetic: "/dɪˈmɒkrəsi/", partOfSpeech: "n", meaning: "nền/sự dân chủ" },
+      { id: "u6-30", deckId: "gs9-unit-6", term: "vary", phonetic: "/ˈveəri/", partOfSpeech: "v", meaning: "thay đổi, khác nhau" },
+      { id: "u6-31", deckId: "gs9-unit-6", term: "various", phonetic: "/ˈveəriəs/", partOfSpeech: "adj", meaning: "đa dạng, khác nhau" },
+      { id: "u6-32", deckId: "gs9-unit-6", term: "variety", phonetic: "/vəˈraɪəti/", partOfSpeech: "n", meaning: "sự đa dạng, nhiều loại" },
+      { id: "u6-33", deckId: "gs9-unit-6", term: "family-oriented", phonetic: "/ˈfæməli ˌɔːrientɪd/", partOfSpeech: "adj", meaning: "coi trọng/hướng về gia đình" },
+      { id: "u6-34", deckId: "gs9-unit-6", term: "extended family", phonetic: "/ɪkˌstendɪd ˈfæməli/", partOfSpeech: "n. phr", meaning: "gia đình nhiều thế hệ, đại gia đình" },
+      { id: "u6-35", deckId: "gs9-unit-6", term: "equal rights", phonetic: "/ˈiːkwəl raɪts/", partOfSpeech: "n. phr", meaning: "quyền bình đẳng" },
+      { id: "u6-36", deckId: "gs9-unit-6", term: "replace", phonetic: "/rɪˈpleɪs/", partOfSpeech: "v", meaning: "thay thế" },
+
+      // Communication (25–27)
+      { id: "u6-37", deckId: "gs9-unit-6", term: "promise", phonetic: "/ˈprɒmɪs/", partOfSpeech: "v/n", meaning: "hứa; lời hứa" },
+      { id: "u6-38", deckId: "gs9-unit-6", term: "monk", phonetic: "/mʌŋk/", partOfSpeech: "n", meaning: "nhà sư, tu sĩ" },
+      { id: "u6-39", deckId: "gs9-unit-6", term: "profession", phonetic: "/prəˈfeʃn/", partOfSpeech: "n", meaning: "nghề nghiệp" },
+      { id: "u6-40", deckId: "gs9-unit-6", term: "professional", phonetic: "/prəˈfeʃənl/", partOfSpeech: "adj/n", meaning: "chuyên nghiệp; người có chuyên môn" },
+
+      // Skills 1 (28–32)
+      { id: "u6-41", deckId: "gs9-unit-6", term: "respect", phonetic: "/rɪˈspekt/", partOfSpeech: "v/n", meaning: "tôn trọng; sự tôn trọng" },
+      { id: "u6-42", deckId: "gs9-unit-6", term: "aspect", phonetic: "/ˈæspekt/", partOfSpeech: "n", meaning: "khía cạnh, phương diện" },
+      { id: "u6-43", deckId: "gs9-unit-6", term: "relationship", phonetic: "/rɪˈleɪʃnʃɪp/", partOfSpeech: "n", meaning: "mối quan hệ" },
+      { id: "u6-44", deckId: "gs9-unit-6", term: "conflict", phonetic: "/ˈkɒnflɪkt/ (n.); /kənˈflɪkt/ (v.)", partOfSpeech: "n/v", meaning: "xung đột, mâu thuẫn; xung đột" },
+      { id: "u6-45", deckId: "gs9-unit-6", term: "reflect", phonetic: "/rɪˈflekt/", partOfSpeech: "v", meaning: "phản ánh; suy ngẫm" },
+    ],
+  },
 ];
 
 export const VOCAB_DECKS: FlashcardDeck[] = RAW_VOCAB_DECKS.map((deck) => ({
