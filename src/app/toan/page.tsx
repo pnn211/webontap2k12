@@ -199,10 +199,9 @@ export default function ToanPage() {
                       </h3>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-[var(--line)] pt-2.5 text-xs font-bold text-red-800 dark:text-red-400">
-                      <span className="inline-flex items-center gap-1">
-                        <BookOpen className="h-3.5 w-3.5" /> Luyện tập & xem giải
-                      </span>
+                    <div className="mt-4 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-red-800 px-3 text-xs font-extrabold text-white transition group-hover:bg-red-900">
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>Luyện tập &amp; xem giải</span>
                       <span>→</span>
                     </div>
                   </Link>
