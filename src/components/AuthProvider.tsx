@@ -16,6 +16,7 @@ interface AuthCtxValue {
   loading: boolean;
   loginWithEmail: (email: string, password: string, fullName?: string) => Promise<{ error?: string }>;
   signUpWithEmail: (email: string, password: string, fullName: string) => Promise<{ error?: string }>;
+  loginWithGoogle: (nextPath?: string) => Promise<{ error?: string }>;
   requestPasswordReset: (email: string) => Promise<{ error?: string }>;
   updatePassword: (newPassword: string) => Promise<{ error?: string }>;
   logout: () => Promise<void>;
@@ -81,11 +82,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      const googleName =
+        (typeof u.user_metadata?.full_name === "string" && u.user_metadata.full_name) ||
+        (typeof u.user_metadata?.name === "string" && u.user_metadata.name) ||
+        u.email?.split("@")[0] ||
+        "Học sinh";
       const fallbackProfile: UserProfile = {
         id: u.id,
         email: u.email || "",
-        fullName: cached?.fullName || u.email?.split("@")[0] || "Học sinh",
-        className: cached?.className || "10C09",
+        fullName: cached?.fullName || googleName,
+        className: cached?.className || "2K12",
         role: cached?.role || "student",
         mode: "supabase",
       };
@@ -97,11 +103,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .select("full_name, class_name, role")
         .eq("id", u.id)
         .maybeSingle();
+      if (!prof && u.email) {
+        await sb.from("profiles").upsert({
+          id: u.id,
+          email: u.email.toLowerCase(),
+          full_name: googleName,
+          class_name: "2K12",
+          role: "student",
+        });
+      }
       const resolved: UserProfile = {
         id: u.id,
         email: u.email || "",
-        fullName: prof?.full_name || u.email?.split("@")[0] || "Học sinh",
-        className: prof?.class_name || "10C09",
+        fullName: prof?.full_name || googleName,
+        className: prof?.class_name || "2K12",
         role: prof?.role === "teacher" ? "teacher" : "student",
         mode: "supabase",
       };
@@ -110,28 +125,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       void syncProgressFromCloud(u.id);
       void trackVisit(sb, u.id);
     });
-    const { data: listener } = sb.auth.onAuthStateChange(async (_event, session) => {
+    const { data: listener } = sb.auth.onAuthStateChange(async (event, session) => {
       const u = session?.user;
       if (!u) {
         saveUser(null);
         setUser(null);
         return;
       }
+      const googleName =
+        (typeof u.user_metadata?.full_name === "string" && u.user_metadata.full_name) ||
+        (typeof u.user_metadata?.name === "string" && u.user_metadata.name) ||
+        u.email?.split("@")[0] ||
+        "Học sinh";
       const { data: prof } = await sb
         .from("profiles")
         .select("full_name, class_name, role")
         .eq("id", u.id)
         .maybeSingle();
+      if (!prof && u.email) {
+        await sb.from("profiles").upsert({
+          id: u.id,
+          email: u.email.toLowerCase(),
+          full_name: googleName,
+          class_name: "2K12",
+          role: "student",
+        });
+      }
       const resolved: UserProfile = {
         id: u.id,
         email: u.email || "",
-        fullName: prof?.full_name || u.email?.split("@")[0] || "Học sinh",
-        className: prof?.class_name || "10C09",
+        fullName: prof?.full_name || googleName,
+        className: prof?.class_name || "2K12",
         role: prof?.role === "teacher" ? "teacher" : "student",
         mode: "supabase",
       };
       setUser(resolved);
       saveUser(resolved);
+      if (event === "SIGNED_IN") {
+        void syncProgressFromCloud(u.id);
+        void trackVisit(sb, u.id, true);
+      }
     });
 
     return () => {
@@ -248,6 +281,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return {};
   }
 
+  async function loginWithGoogle(nextPath?: string) {
+    const sb = getSupabase();
+    if (!sb) {
+      return { error: "Chế độ xem thử chưa kết nối Supabase nên không dùng được đăng nhập Google." };
+    }
+    const safeNext =
+      nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") && nextPath !== "/"
+        ? `?next=${encodeURIComponent(nextPath)}`
+        : "";
+    const redirectTo =
+      typeof window !== "undefined" ? `${window.location.origin}/login${safeNext}` : undefined;
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo },
+    });
+    if (error) return { error: error.message };
+    return {};
+  }
+
   async function requestPasswordReset(email: string) {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail) return { error: "Vui lòng nhập Email tài khoản của bạn." };
@@ -294,6 +346,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         loginWithEmail,
         signUpWithEmail,
+        loginWithGoogle,
         requestPasswordReset,
         updatePassword,
         logout,
