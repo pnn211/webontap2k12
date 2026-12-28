@@ -308,6 +308,79 @@ export function saveAttempt(attempt: ExamAttempt): ExamAttempt[] {
   return next;
 }
 
+export function updateAttemptScore(
+  attemptId: string,
+  score: number,
+  correctCount?: number
+): ExamAttempt[] {
+  const clamped = Math.min(10, Math.max(0, Math.round(score * 100) / 100));
+  const current = getAttempts();
+  let targetExamId = "";
+  let targetCreatedAt = "";
+  const next = current.map((a) => {
+    if (a.id === attemptId) {
+      targetExamId = a.examId;
+      targetCreatedAt = a.createdAt;
+      return {
+        ...a,
+        score: clamped,
+        correctCount:
+          typeof correctCount === "number" ? correctCount : a.correctCount,
+      };
+    }
+    return a;
+  });
+  writeJSON(KEYS.attempts, next);
+  notifySynced();
+
+  const sb = getSupabase();
+  if (sb && targetExamId) {
+    sb.auth.getSession().then(({ data }) => {
+      const uid = data.session?.user?.id;
+      if (!uid) return;
+      const isUuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          attemptId
+        );
+      const patch =
+        typeof correctCount === "number"
+          ? { score: clamped, correct_count: correctCount }
+          : { score: clamped };
+      if (isUuid) {
+        sb.from("exam_attempts")
+          .update(patch)
+          .eq("id", attemptId)
+          .eq("user_id", uid)
+          .then(() => {});
+      } else {
+        // Match the most recent attempt for this exam_id created around targetCreatedAt
+        sb.from("exam_attempts")
+          .select("id, created_at")
+          .eq("user_id", uid)
+          .eq("exam_id", targetExamId)
+          .order("created_at", { ascending: false })
+          .limit(5)
+          .then(({ data: rows }) => {
+            if (!rows || !rows.length) return;
+            const match =
+              rows.find(
+                (r) =>
+                  String(r.created_at).slice(0, 16) ===
+                  targetCreatedAt.slice(0, 16)
+              ) || rows[0];
+            sb.from("exam_attempts")
+              .update(patch)
+              .eq("id", String(match.id))
+              .eq("user_id", uid)
+              .then(() => {});
+          });
+      }
+    });
+  }
+
+  return next;
+}
+
 export function getBookmarks(): string[] {
   return readJSON<string[]>(KEYS.bookmarks, []);
 }

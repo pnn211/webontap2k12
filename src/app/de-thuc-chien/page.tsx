@@ -394,8 +394,16 @@ export default function DeThucChienPage() {
                         </h3>
                         <div className="mt-1.5">
                           {latest ? (
-                            <span className="inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                              Đã làm · {formatClock(latest.durationSeconds)}
+                            <span
+                              className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
+                                latest.score > 0 && latest.score < 5
+                                  ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                                  : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              }`}
+                            >
+                              {latest.score > 0
+                                ? `Điểm: ${latest.score}/10 · ${formatClock(latest.durationSeconds)}`
+                                : `Đã làm · ${formatClock(latest.durationSeconds)}`}
                             </span>
                           ) : (
                             <span className="inline-block rounded-full bg-[var(--pill-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">

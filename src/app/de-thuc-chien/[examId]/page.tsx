@@ -29,7 +29,7 @@ import { SignCard } from "@/components/SignCard";
 import { DictionaryCard } from "@/components/DictionaryCard";
 import { HighlightablePassage } from "@/components/HighlightablePassage";
 import { MathText } from "@/components/MathText";
-import { getAttempts, saveAttempt } from "@/lib/storage";
+import { getAttempts, saveAttempt, updateAttemptScore } from "@/lib/storage";
 import type { ExamAttempt } from "@/types";
 
 function renderUnderlined(text: string) {
@@ -86,6 +86,9 @@ function RealExamRoomInner() {
   const [reviewAttempt, setReviewAttempt] = useState<ExamAttempt | null>(null);
   const [exitOpen, setExitOpen] = useState(false);
   const [zoomImg, setZoomImg] = useState<string | null>(null);
+  const [mathAttemptId, setMathAttemptId] = useState<string | null>(null);
+  const [selfScoreInput, setSelfScoreInput] = useState("");
+  const [selfScoreSaved, setSelfScoreSaved] = useState(false);
   const submittedRef = useRef(false);
 
   // Fullscreen anti-cheat state
@@ -176,6 +179,9 @@ function RealExamRoomInner() {
     );
     if (!found) return;
     setReviewAttempt(found);
+    setMathAttemptId(found.id);
+    setSelfScoreInput(found.score > 0 ? String(found.score) : "");
+    setSelfScoreSaved(false);
     setMcqAnswers(found.mcqAnswers || {});
     setTextAnswers(found.textAnswers || {});
     setSecondsLeft(Math.max(0, totalSec - (found.durationSeconds || 0)));
@@ -246,8 +252,12 @@ function RealExamRoomInner() {
     }
     if (mathSet) {
       submittedRef.current = true;
+      const newAttemptId = `real-${mathSet.id}-${Date.now()}`;
+      setMathAttemptId(newAttemptId);
+      setSelfScoreInput("");
+      setSelfScoreSaved(false);
       saveAttempt({
-        id: `real-${mathSet.id}-${Date.now()}`,
+        id: newAttemptId,
         examId: mathSet.id,
         examTitle: mathSet.title,
         subject: "toan",
@@ -516,6 +526,56 @@ function RealExamRoomInner() {
             <p className="mt-1.5 text-sm font-bold text-[var(--ink)]">
               Thời gian làm bài: {formatClock(usedSeconds)} · Đáp án chi tiết từng bài đã được mở ở bên dưới để bạn tự đối chiếu.
             </p>
+
+            {/* Self-Score Input Box */}
+            <div className="mx-auto mt-4 max-w-md rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left shadow-xs">
+              <label
+                htmlFor="math-self-score"
+                className="block text-xs font-extrabold uppercase tracking-wide text-[var(--ink)]"
+              >
+                Tự chấm &amp; nhập điểm bài làm (thang 10)
+              </label>
+              <p className="mt-0.5 text-[11px] text-[var(--muted)]">
+                Đối chiếu bài làm của bạn với lời giải bên dưới rồi nhập điểm để lưu vào Tiến độ &amp; Bài đã làm.
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <input
+                  id="math-self-score"
+                  type="number"
+                  min={0}
+                  max={10}
+                  step={0.25}
+                  value={selfScoreInput}
+                  onChange={(e) => {
+                    setSelfScoreInput(e.target.value);
+                    setSelfScoreSaved(false);
+                  }}
+                  placeholder="VD: 8.5"
+                  className="h-10 w-28 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-sm font-black tabular-nums outline-none focus:border-red-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const num = Number(selfScoreInput.replace(",", "."));
+                    if (Number.isNaN(num) || num < 0 || num > 10 || !mathAttemptId) return;
+                    updateAttemptScore(mathAttemptId, num);
+                    setSelfScoreInput(String(Math.round(num * 100) / 100));
+                    setSelfScoreSaved(true);
+                  }}
+                  disabled={!selfScoreInput.trim() || Number(selfScoreInput) < 0 || Number(selfScoreInput) > 10}
+                  className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-red-800 px-4 text-xs font-extrabold text-white transition hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  Lưu điểm
+                </button>
+                {selfScoreSaved && (
+                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    Đã lưu {selfScoreInput}/10!
+                  </span>
+                )}
+              </div>
+            </div>
+
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
