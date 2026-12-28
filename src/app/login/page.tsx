@@ -165,7 +165,7 @@ export default function LoginPage() {
                   autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="VD: Nguyễn Minh Hải"
+                  placeholder="VD: Nguyễn Văn A"
                   className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-3 text-sm outline-none focus:border-red-500"
                 />
               </div>
