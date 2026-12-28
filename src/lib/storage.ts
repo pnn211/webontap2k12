@@ -16,6 +16,7 @@ const KEYS = {
   bookmarks: "v10_bookmarks",
   posts: "v10_community_posts",
   engProgress: "v10_eng_quiz_progress",
+  dailyStudyLog: "v10_daily_study_log",
 };
 
 interface AnswerSnapshot {
@@ -351,4 +352,25 @@ export function clearEnglishSkillProgress(questionIds: string[]): Record<string,
   writeJSON(KEYS.engProgress, cur);
   syncMetadataToCloud({ eng_progress: cur });
   return cur;
+}
+
+export function getLocalDateKey(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function getDailyStudyLog(): Record<string, number> {
+  return readJSON<Record<string, number>>(KEYS.dailyStudyLog, {});
+}
+
+export function addDailyStudySeconds(seconds: number): Record<string, number> {
+  const add = Math.max(0, Math.round(seconds));
+  if (!add) return getDailyStudyLog();
+  const cur = getDailyStudyLog();
+  const key = getLocalDateKey();
+  const next = { ...cur, [key]: (cur[key] || 0) + add };
+  writeJSON(KEYS.dailyStudyLog, next);
+  return next;
 }

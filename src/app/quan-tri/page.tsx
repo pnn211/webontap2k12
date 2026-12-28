@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   BarChart3,
   BookOpen,
+  CalendarDays,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -33,6 +34,8 @@ import {
   clearMyStudyData,
   getAttempts,
   getCommunityPosts,
+  getDailyStudyLog,
+  getLocalDateKey,
   getMasteredCards,
   saveCommunityPosts,
 } from "@/lib/storage";
@@ -128,6 +131,81 @@ function formatDateTime(iso: string | null): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+interface DailyStudyRow {
+  dateKey: string;
+  label: string;
+  totalSeconds: number;
+  examCount: number;
+  mathCount: number;
+  engCount: number;
+  avgScore: number | null;
+}
+
+function formatDayLabel(dateKey: string): string {
+  const todayKey = getLocalDateKey();
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yestKey = getLocalDateKey(yesterday);
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const dateObj = new Date(y, (m || 1) - 1, d || 1);
+  const ddmm = dateObj.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  if (dateKey === todayKey) return `Hôm nay · ${ddmm}`;
+  if (dateKey === yestKey) return `Hôm qua · ${ddmm}`;
+  const weekday = dateObj.toLocaleDateString("vi-VN", { weekday: "short" });
+  return `${weekday} · ${ddmm}`;
+}
+
+function buildDailyStudyLogs(
+  attempts: ExamAttempt[],
+  activeDailyMap?: Record<string, number>
+): DailyStudyRow[] {
+  const map = new Map<
+    string,
+    { examSec: number; activeSec: number; exams: ExamAttempt[] }
+  >();
+
+  for (const a of attempts) {
+    const dt = new Date(a.createdAt);
+    if (Number.isNaN(dt.getTime())) continue;
+    const key = getLocalDateKey(dt);
+    const entry = map.get(key) || { examSec: 0, activeSec: 0, exams: [] };
+    entry.examSec += Math.max(0, a.durationSeconds || 0);
+    entry.exams.push(a);
+    map.set(key, entry);
+  }
+
+  if (activeDailyMap) {
+    for (const [key, sec] of Object.entries(activeDailyMap)) {
+      if (!sec || sec <= 0) continue;
+      const entry = map.get(key) || { examSec: 0, activeSec: 0, exams: [] };
+      entry.activeSec = Math.max(entry.activeSec, sec);
+      map.set(key, entry);
+    }
+  }
+
+  return Array.from(map.entries())
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([dateKey, v]) => {
+      const scores = v.exams.map((e) => e.score);
+      const totalSeconds = Math.max(v.examSec, v.activeSec);
+      return {
+        dateKey,
+        label: formatDayLabel(dateKey),
+        totalSeconds,
+        examCount: v.exams.length,
+        mathCount: v.exams.filter((e) => e.subject === "toan").length,
+        engCount: v.exams.filter((e) => e.subject === "anh").length,
+        avgScore: scores.length
+          ? Math.round((scores.reduce((s, n) => s + n, 0) / scores.length) * 100) / 100
+          : null,
+      };
+    });
 }
 
 function formatClock(sec: number): string {
@@ -1042,7 +1120,18 @@ export default function QuanTriPage() {
                       </div>
                     </button>
 
-                    {isExpanded && (
+                    {isExpanded && (() => {
+                      const activeDailyMap =
+                        user && st.id === user.id ? getDailyStudyLog() : undefined;
+                      const dailyLogs = buildDailyStudyLogs(st.attempts, activeDailyMap);
+                      const maxDaySec = Math.max(
+                        1,
+                        ...dailyLogs.map((d) => d.totalSeconds)
+                      );
+                      const todayKey = getLocalDateKey();
+                      const todayRow = dailyLogs.find((d) => d.dateKey === todayKey);
+
+                      return (
                       <div className="space-y-4 border-t border-[var(--line)] bg-[var(--bg)]/60 p-4 sm:p-5">
                         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]">
                           <span>Tổng TG làm đề: <strong className="text-indigo-700 dark:text-indigo-300">{formatDurationVi(st.totalDurationSeconds)}</strong></span>
@@ -1054,6 +1143,85 @@ export default function QuanTriPage() {
                           <span>Đề thực chiến: <strong className="text-[var(--ink)]">{st.realExamCount}</strong></span>
                           <span>·</span>
                           <span>Cao nhất: <strong className="text-[var(--ink)]">{st.bestScore !== null ? `${st.bestScore}/10` : "—"}</strong></span>
+                        </div>
+
+                        {/* Daily Study Time Log */}
+                        <div>
+                          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <h4 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--muted)]">
+                              <CalendarDays className="h-3.5 w-3.5 text-indigo-600" /> Log thời gian học theo ngày
+                            </h4>
+                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                              <span className="rounded-full bg-[var(--surface)] px-2.5 py-0.5 text-[var(--ink)] ring-1 ring-[var(--line)]">
+                                {dailyLogs.length} ngày có hoạt động
+                              </span>
+                              <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                Hôm nay: {todayRow ? formatDurationVi(todayRow.totalSeconds) : "0 phút"}
+                              </span>
+                            </div>
+                          </div>
+
+                          {dailyLogs.length === 0 ? (
+                            <p className="text-xs italic text-[var(--muted)]">
+                              Chưa có log thời gian học theo ngày.
+                            </p>
+                          ) : (
+                            <div className="max-h-60 space-y-1.5 overflow-y-auto pr-0.5">
+                              {dailyLogs.slice(0, 30).map((day) => {
+                                const pct = Math.max(
+                                  6,
+                                  Math.round((day.totalSeconds / maxDaySec) * 100)
+                                );
+                                return (
+                                  <div
+                                    key={day.dateKey}
+                                    className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs"
+                                  >
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <span className="font-bold text-[var(--ink)]">
+                                        {day.label}
+                                      </span>
+                                      <div className="flex flex-wrap items-center gap-2 tabular-nums">
+                                        {day.examCount > 0 && (
+                                          <span className="text-[11px] font-semibold text-[var(--muted)]">
+                                            {day.examCount} bài
+                                            {day.engCount > 0 || day.mathCount > 0
+                                              ? ` (${[
+                                                  day.engCount > 0 ? `${day.engCount} Anh` : "",
+                                                  day.mathCount > 0 ? `${day.mathCount} Toán` : "",
+                                                ]
+                                                  .filter(Boolean)
+                                                  .join(", ")})`
+                                              : ""}
+                                          </span>
+                                        )}
+                                        {day.avgScore !== null && (
+                                          <span
+                                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                              day.avgScore < 5
+                                                ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                                                : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                            }`}
+                                          >
+                                            TB {day.avgScore}/10
+                                          </span>
+                                        )}
+                                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 font-extrabold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                          <Clock className="h-3 w-3" /> {formatDurationVi(day.totalSeconds)}
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--pill-bg)]">
+                                      <div
+                                        className="h-full rounded-full bg-indigo-500 transition-all"
+                                        style={{ width: `${pct}%` }}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
                         </div>
 
                         {/* Vocabulary Topic Breakdown */}
@@ -1150,7 +1318,8 @@ export default function QuanTriPage() {
                           )}
                         </div>
                       </div>
-                    )}
+                      );
+                    })()}
                   </article>
                 );
               })}

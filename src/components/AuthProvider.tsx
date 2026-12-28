@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { UserProfile } from "@/types";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
 import {
+  addDailyStudySeconds,
   clearLocalProgress,
   getSavedUser,
   saveUser,
@@ -137,6 +138,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const timer = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        addDailyStudySeconds(30);
+      }
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [user]);
 
   async function loginWithEmail(email: string, password: string) {
     const raw = email.trim().toLowerCase();
