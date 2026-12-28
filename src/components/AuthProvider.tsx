@@ -59,50 +59,78 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const cached = getSavedUser();
+    if (cached) {
+      setUser(cached);
+      setLoading(false);
+    }
+
     const sb = getSupabase();
     if (!sb) {
-      setUser(getSavedUser());
       setLoading(false);
       return;
     }
 
     sb.auth.getSession().then(async ({ data }) => {
       const u = data.session?.user;
-      if (u) {
-        const { data: prof } = await sb
-          .from("profiles")
-          .select("full_name, class_name, role")
-          .eq("id", u.id)
-          .maybeSingle();
-        setUser({
-          id: u.id,
-          email: u.email || "",
-          fullName: prof?.full_name || u.email?.split("@")[0] || "Học sinh",
-          className: prof?.class_name || "10C09",
-          role: prof?.role === "teacher" ? "teacher" : "student",
-          mode: "supabase",
-        });
-        await syncProgressFromCloud(u.id);
-        void trackVisit(sb, u.id);
+      if (!u) {
+        saveUser(null);
+        setUser(null);
+        setLoading(false);
+        return;
       }
+
+      const fallbackProfile: UserProfile = {
+        id: u.id,
+        email: u.email || "",
+        fullName: cached?.fullName || u.email?.split("@")[0] || "Học sinh",
+        className: cached?.className || "10C09",
+        role: cached?.role || "student",
+        mode: "supabase",
+      };
+      setUser(fallbackProfile);
       setLoading(false);
-    });
-    const { data: listener } = sb.auth.onAuthStateChange(async (_event, session) => {
-      const u = session?.user;
-      if (!u) return;
+
       const { data: prof } = await sb
         .from("profiles")
         .select("full_name, class_name, role")
         .eq("id", u.id)
         .maybeSingle();
-      setUser({
+      const resolved: UserProfile = {
         id: u.id,
         email: u.email || "",
         fullName: prof?.full_name || u.email?.split("@")[0] || "Học sinh",
         className: prof?.class_name || "10C09",
         role: prof?.role === "teacher" ? "teacher" : "student",
         mode: "supabase",
-      });
+      };
+      setUser(resolved);
+      saveUser(resolved);
+      void syncProgressFromCloud(u.id);
+      void trackVisit(sb, u.id);
+    });
+    const { data: listener } = sb.auth.onAuthStateChange(async (_event, session) => {
+      const u = session?.user;
+      if (!u) {
+        saveUser(null);
+        setUser(null);
+        return;
+      }
+      const { data: prof } = await sb
+        .from("profiles")
+        .select("full_name, class_name, role")
+        .eq("id", u.id)
+        .maybeSingle();
+      const resolved: UserProfile = {
+        id: u.id,
+        email: u.email || "",
+        fullName: prof?.full_name || u.email?.split("@")[0] || "Học sinh",
+        className: prof?.class_name || "10C09",
+        role: prof?.role === "teacher" ? "teacher" : "student",
+        mode: "supabase",
+      };
+      setUser(resolved);
+      saveUser(resolved);
     });
 
     return () => {
