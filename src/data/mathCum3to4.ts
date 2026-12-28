@@ -121,11 +121,8 @@ a) Vẽ đồ thị $(P)$ trên hệ trục tọa độ.
 
 b) Tìm tọa độ các điểm $D$ thuộc $(P)$ (khác gốc tọa độ) có tung độ gấp đôi hoành độ.`,
     hint: `Thay $y = 2x$ vào phương trình $(P)$.`,
-    solution: `**a)** Bảng giá trị của $(P): y = -\\dfrac{1}{2}x^2$:
-
-| $x$ | $-4$ | $-2$ | $0$ | $2$ | $4$ |
-|---|---|---|---|---|---|
-| $y = -\\dfrac{1}{2}x^2$ | $-8$ | $-2$ | $0$ | $-2$ | $-8$ |
+    solutionImage: "/math/c3-d1-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = -\\dfrac{1}{2}x^2$ đi qua các điểm $(-4; -8), (-2; -2), (0; 0), (2; -2), (4; -8)$ (xem hình gốc phía trên).
 
 **b)** Vì $D \\in (P)$ có tung độ gấp đôi hoành độ nên $y = 2x$.
 
@@ -314,11 +311,8 @@ a) Vẽ đồ thị $(P)$ trên hệ trục tọa độ.
 
 b) Tìm tọa độ những điểm thuộc $(P)$ có tung độ bằng $4$.`,
     hint: `Thay $y = 4$ vào $y = \\dfrac{x^2}{2}$.`,
-    solution: `**a)** Bảng giá trị của $(P): y = \\dfrac{x^2}{2}$:
-
-| $x$ | $-4$ | $-2$ | $0$ | $2$ | $4$ |
-|---|---|---|---|---|---|
-| $y = \\dfrac{x^2}{2}$ | $8$ | $2$ | $0$ | $2$ | $8$ |
+    solutionImage: "/math/c3-d2-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = \\dfrac{x^2}{2}$ đi qua các điểm $(-4; 8), (-2; 2), (0; 0), (2; 2), (4; 8)$ (xem hình gốc phía trên).
 
 **b)** Thay $y = 4$: $\\dfrac{x^2}{2} = 4 \\iff x^2 = 8 \\iff x = \\pm 2\\sqrt{2}$.
 
@@ -498,7 +492,8 @@ a) Vẽ đồ thị $(P)$ của hàm số trên.
 
 b) Tìm những điểm thuộc đồ thị $(P)$ có hoành độ gấp hai lần tung độ.`,
     hint: `Thay $x = 2y \\implies y = \\dfrac{1}{2}x$ vào phương trình $(P)$.`,
-    solution: `**a)** Bảng giá trị: $(-4; -8), (-2; -2), (0; 0), (2; -2), (4; -8)$. Vẽ parabol đối xứng qua $Oy$.
+    solutionImage: "/math/c3-d3-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = -\\dfrac{1}{2}x^2$ (xem hình gốc phía trên).
 
 **b)** Vì hoành độ gấp hai lần tung độ nên $x = 2y \\implies y = \\dfrac{1}{2}x$.
 
@@ -676,7 +671,8 @@ Vậy bán kính đường tròn ngoại tiếp $\\triangle BOC$ là **$R$**.`,
 
 b) Tìm điểm $M$ thuộc $(P)$ có tung độ gấp đôi hoành độ và khác $0$.`,
     hint: `Thay $y = 2x$ vào $y = \\dfrac{1}{2}x^2$.`,
-    solution: `**a)** Bảng giá trị: $(-4; 8), (-2; 2), (0; 0), (2; 2), (4; 8)$. Vẽ parabol đối xứng qua $Oy$.
+    solutionImage: "/math/c4-d1-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = \\dfrac{1}{2}x^2$ (xem hình gốc phía trên).
 
 **b)** Ta có $\\dfrac{1}{2}x^2 = 2x \\iff x = 0$ (loại) hoặc $x = 4$ (nhận) $\\implies y = 8$.
 
@@ -852,7 +848,8 @@ a) Vẽ đồ thị $(P)$ trên mặt phẳng tọa độ $Oxy$.
 
 b) Tìm tọa độ các điểm thuộc $(P)$ có tung độ gấp đôi hoành độ.`,
     hint: `Thay $y = 2x$ vào $y = \\dfrac{x^2}{2}$.`,
-    solution: `**a)** Bảng giá trị: $(-4; 8), (-2; 2), (0; 0), (2; 2), (4; 8)$. Vẽ parabol đối xứng qua $Oy$.
+    solutionImage: "/math/c4-d2-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = \\dfrac{x^2}{2}$ (xem hình gốc phía trên).
 
 **b)** Ta có $\\dfrac{x^2}{2} = 2x \\iff x = 0$ hoặc $x = 4$.
 
@@ -1037,7 +1034,8 @@ a) Vẽ đồ thị $(P)$ của hàm số trên.
 
 b) Tìm những điểm $M$ thuộc đồ thị $(P)$ có tung độ bằng $2$ lần hoành độ.`,
     hint: `Thay $y = 2x$ vào $y = -\\dfrac{x^2}{4}$.`,
-    solution: `**a)** Bảng giá trị: $(-4; -4), (-2; -1), (0; 0), (2; -1), (4; -4)$. Vẽ parabol đối xứng qua $Oy$.
+    solutionImage: "/math/c4-d3-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = -\\dfrac{x^2}{4}$ (xem hình gốc phía trên).
 
 **b)** Ta có $2x = -\\dfrac{x^2}{4} \\iff \\dfrac{x^2}{4} + 2x = 0 \\iff x = 0$ hoặc $x = -8$.
 

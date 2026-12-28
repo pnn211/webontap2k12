@@ -121,13 +121,8 @@ a) Vẽ đồ thị $(P)$.
 
 b) Tìm điểm $K$ thuộc $(P)$ có tung độ nhỏ hơn hoành độ $1$ đơn vị.`,
     hint: `Tung độ nhỏ hơn hoành độ $1$ đơn vị nghĩa là $y = x - 1$. Thay vào $y = \\dfrac{x^2}{4}$ để giải phương trình bậc hai.`,
-    solution: `**a)** Lập bảng giá trị của $(P): y = \\dfrac{x^2}{4}$:
-
-| $x$ | $-4$ | $-2$ | $0$ | $2$ | $4$ |
-|---|---|---|---|---|---|
-| $y = \\dfrac{x^2}{4}$ | $4$ | $1$ | $0$ | $1$ | $4$ |
-
-Vẽ đường parabol đi qua các điểm $(-4; 4), (-2; 1), (0; 0), (2; 1), (4; 4)$ đối xứng qua trục $Oy$.
+    solutionImage: "/math/c1-d1-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = \\dfrac{x^2}{4}$ đi qua các điểm $(-4; 4), (-2; 1), (0; 0), (2; 1), (4; 4)$ đối xứng qua trục $Oy$ (xem hình gốc phía trên).
 
 **b)** Vì điểm $K(x; y) \\in (P)$ có tung độ nhỏ hơn hoành độ $1$ đơn vị nên $y = x - 1$.
 
@@ -357,13 +352,8 @@ a) Vẽ đồ thị $(P)$.
 
 b) Tìm tọa độ điểm $M$ thuộc $(P)$ (khác gốc tọa độ) có hoành độ bằng $2$ lần tung độ.`,
     hint: `Hoành độ bằng $2$ lần tung độ nghĩa là $x = 2y \\implies y = \\dfrac{x}{2}$. Thay vào phương trình $(P)$.`,
-    solution: `**a)** Bảng giá trị của $(P): y = -\\dfrac{1}{2}x^2$:
-
-| $x$ | $-4$ | $-2$ | $0$ | $2$ | $4$ |
-|---|---|---|---|---|---|
-| $y = -\\dfrac{1}{2}x^2$ | $-8$ | $-2$ | $0$ | $-2$ | $-8$ |
-
-Vẽ parabol đi qua các điểm trên, nhận trục $Oy$ làm trục đối xứng và bề lõm hướng xuống dưới.
+    solutionImage: "/math/c1-d2-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = -\\dfrac{1}{2}x^2$ đi qua các điểm $(-4; -8), (-2; -2), (0; 0), (2; -2), (4; -8)$ đối xứng qua trục $Oy$ (xem hình gốc phía trên).
 
 **b)** Vì điểm $M(x; y) \\in (P)$ có hoành độ bằng $2$ lần tung độ nên $x = 2y \\implies y = \\dfrac{x}{2}$.
 
@@ -594,13 +584,8 @@ a) Vẽ đồ thị $(P)$.
 
 b) Tìm các điểm $M$ thuộc $(P)$ có tung độ là $25$.`,
     hint: `Thay $y = 25$ vào $y = x^2$ để tìm $x$.`,
-    solution: `**a)** Bảng giá trị của $(P): y = x^2$:
-
-| $x$ | $-2$ | $-1$ | $0$ | $1$ | $2$ |
-|---|---|---|---|---|---|
-| $y = x^2$ | $4$ | $1$ | $0$ | $1$ | $4$ |
-
-Vẽ đồ thị parabol đối xứng qua trục $Oy$, đỉnh tại $O(0; 0)$, bề lõm quay lên trên.
+    solutionImage: "/math/c1-d3-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = x^2$ đi qua các điểm $(-2; 4), (-1; 1), (0; 0), (1; 1), (2; 4)$ đối xứng qua trục $Oy$ (xem hình gốc phía trên).
 
 **b)** Điểm $M \\in (P)$ có tung độ $y = 25 \\implies x^2 = 25 \\iff x = 5$ hoặc $x = -5$.
 
@@ -810,9 +795,7 @@ b) Tìm tọa độ các điểm thuộc $(P)$ có tung độ bằng $24$.`,
     hint: `Thay $y = 24$ vào $y = \\dfrac{3}{2}x^2$ để tìm $x$.`,
     solution: `**a)** Bảng giá trị của $(P): y = \\dfrac{3}{2}x^2$:
 
-| $x$ | $-2$ | $-1$ | $0$ | $1$ | $2$ |
-|---|---|---|---|---|---|
-| $y = \\dfrac{3}{2}x^2$ | $6$ | $1,5$ | $0$ | $1,5$ | $6$ |
+$$\\begin{array}{|c|c|c|c|c|c|} \\hline x & -2 & -1 & 0 & 1 & 2 \\\\ \\hline y = \\dfrac{3}{2}x^2 & 6 & 1{,}5 & 0 & 1{,}5 & 6 \\\\ \\hline \\end{array}$$
 
 Vẽ đồ thị parabol đối xứng qua trục $Oy$, đỉnh $O(0; 0)$, bề lõm quay lên trên.
 
@@ -1016,13 +999,8 @@ a) Vẽ đồ thị $(P)$.
 
 b) Tìm điểm $M$ thuộc $(P)$ có tung độ gấp đôi hoành độ và khác gốc tọa độ.`,
     hint: `Thay $y = 2x$ vào $y = \\dfrac{1}{2}x^2$.`,
-    solution: `**a)** Bảng giá trị của $(P): y = \\dfrac{1}{2}x^2$:
-
-| $x$ | $-4$ | $-2$ | $0$ | $2$ | $4$ |
-|---|---|---|---|---|---|
-| $y = \\dfrac{1}{2}x^2$ | $8$ | $2$ | $0$ | $2$ | $8$ |
-
-Vẽ đồ thị parabol đối xứng qua trục $Oy$, đỉnh $O(0; 0)$, bề lõm hướng lên trên.
+    solutionImage: "/math/c2-d2-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = \\dfrac{1}{2}x^2$ đi qua các điểm $(-4; 8), (-2; 2), (0; 0), (2; 2), (4; 8)$ đối xứng qua trục $Oy$ (xem hình gốc phía trên).
 
 **b)** Điểm $M \\in (P)$ có tung độ gấp đôi hoành độ nên $y = 2x$.
 
@@ -1223,13 +1201,8 @@ a) Vẽ đồ thị $(P)$ của hàm số trên.
 
 b) Tìm những điểm $A$ thuộc $(P)$ sao cho tung độ bằng $-\\dfrac{1}{2}$.`,
     hint: `Thay $y = -\\dfrac{1}{2}$ vào $y = -\\dfrac{1}{2}x^2$.`,
-    solution: `**a)** Bảng giá trị của $(P): y = -\\dfrac{1}{2}x^2$:
-
-| $x$ | $-4$ | $-2$ | $0$ | $2$ | $4$ |
-|---|---|---|---|---|---|
-| $y = -\\dfrac{1}{2}x^2$ | $-8$ | $-2$ | $0$ | $-2$ | $-8$ |
-
-Vẽ đồ thị parabol đối xứng qua trục $Oy$, bề lõm quay xuống dưới.
+    solutionImage: "/math/c2-d3-b1-sol.png",
+    solution: `**a)** Lập bảng giá trị và vẽ đồ thị $(P): y = -\\dfrac{1}{2}x^2$ đi qua các điểm $(-4; -8), (-2; -2), (0; 0), (2; -2), (4; -8)$ đối xứng qua trục $Oy$ (xem hình gốc phía trên).
 
 **b)** Với $y = -\\dfrac{1}{2}$, ta có $-\\dfrac{1}{2}x^2 = -\\dfrac{1}{2} \\iff x^2 = 1 \\iff x = 1$ hoặc $x = -1$.
 
