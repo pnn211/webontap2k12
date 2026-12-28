@@ -94,8 +94,8 @@ export default function ToanSetPage() {
                 </span>
               </div>
 
-              <div className="rounded-xl bg-[var(--bg)] p-4">
-                <MathText content={q.prompt} className="text-[15px]" />
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--pill-bg)] p-4">
+                <MathText content={q.prompt} className="text-[15px] font-medium text-[var(--ink)]" />
                 {q.promptImages && q.promptImages.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-3">
                     {q.promptImages.map((src, idx) => (
@@ -137,8 +137,8 @@ export default function ToanSetPage() {
               </div>
 
               {showSol && (
-                <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm dark:border-emerald-800/50 dark:bg-emerald-950/30">
-                  <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4 text-sm">
+                  <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-red-800 dark:text-amber-300">
                     Lời giải chi tiết
                   </p>
                   {q.solutionImage && (
