@@ -4,19 +4,15 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
-  Bookmark,
   ChevronDown,
   ChevronUp,
-  Lightbulb,
   Search,
-  Sparkles,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MATH_SETS, SAMPLE_QUESTIONS } from "@/data/sampleData";
 import { MATH_REFERENCE_QUESTIONS, MATH_REFERENCE_SETS } from "@/data/mathExams";
 import { MATH_STRUCTURE } from "@/types";
 import { MathText } from "@/components/MathText";
-import { getBookmarks, toggleBookmark } from "@/lib/storage";
 
 export default function ToanSetPage() {
   const { setId } = useParams<{ setId: string }>();
@@ -25,13 +21,7 @@ export default function ToanSetPage() {
 
   const [search, setSearch] = useState("");
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
-  const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
-  const [bookmarks, setBookmarks] = useState<string[]>([]);
   const [zoomImg, setZoomImg] = useState<string | null>(null);
-
-  useEffect(() => {
-    setBookmarks(getBookmarks());
-  }, []);
 
   const mathQuestions = [
     ...MATH_REFERENCE_QUESTIONS,
@@ -51,16 +41,6 @@ export default function ToanSetPage() {
       (q.sourceLabel || "").toLowerCase().includes(s)
     );
   });
-
-  const diffBadge = (d: string) =>
-    d === "easy"
-      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-      : d === "hard"
-      ? "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-      : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300";
-
-  const diffLabel = (d: string) =>
-    d === "easy" ? "Cơ bản" : d === "hard" ? "Vận dụng cao" : "Vận dụng";
 
   return (
     <div className="space-y-5">
@@ -101,42 +81,17 @@ export default function ToanSetPage() {
       <div className="space-y-4">
         {filtered.map((q) => {
           const struct = MATH_STRUCTURE.find((s) => s.id === q.category);
-          const isSaved = bookmarks.includes(q.id);
           const showSol = Boolean(openSolutions[q.id]);
-          const showHint = Boolean(openHints[q.id]);
 
           return (
             <article
               key={q.id}
               className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
             >
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-red-800 px-3 py-0.5 text-xs font-bold text-white">
-                    {struct?.label || "Toán"} {struct ? `(${struct.points})` : ""}
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${diffBadge(q.difficulty)}`}
-                  >
-                    {diffLabel(q.difficulty)}
-                  </span>
-                  <span className="text-xs text-[var(--muted)]">
-                    {q.qtype === "mcq" ? "Trắc nghiệm" : "Tự luận"}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setBookmarks(toggleBookmark(q.id))}
-                  className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition ${
-                    isSaved
-                      ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                      : "bg-[var(--pill-bg)] text-[var(--muted)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  <Bookmark className="h-3.5 w-3.5" fill={isSaved ? "currentColor" : "none"} />
-                  {isSaved ? "Đã lưu" : "Lưu ôn lại"}
-                </button>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="rounded-full bg-red-800 px-3 py-0.5 text-xs font-bold text-white">
+                  {struct?.label || "Toán"} {struct ? `(${struct.points})` : ""}
+                </span>
               </div>
 
               <div className="rounded-xl bg-[var(--bg)] p-4">
@@ -166,18 +121,7 @@ export default function ToanSetPage() {
                 )}
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                {q.hint && (
-                  <button
-                    type="button"
-                    onClick={() => setOpenHints((p) => ({ ...p, [q.id]: !p[q.id] }))}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800 transition hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300"
-                  >
-                    <Lightbulb className="h-3.5 w-3.5" />
-                    {showHint ? "Ẩn gợi ý" : "Gợi ý"}
-                  </button>
-                )}
-
+              <div className="mt-4">
                 <button
                   type="button"
                   onClick={() => setOpenSolutions((p) => ({ ...p, [q.id]: !p[q.id] }))}
@@ -190,31 +134,7 @@ export default function ToanSetPage() {
                   )}
                   {showSol ? "Ẩn lời giải" : "Xem lời giải chi tiết"}
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    window.dispatchEvent(
-                      new CustomEvent("ask-ai", {
-                        detail: {
-                          prompt: `Hãy giải thích từng bước bài Toán này thật dễ hiểu:\n${q.prompt}`,
-                        },
-                      })
-                    )
-                  }
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--pill-bg)] px-3.5 py-2 text-xs font-bold text-[var(--ink)] transition hover:border-red-400"
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                  Hỏi AI câu này
-                </button>
               </div>
-
-              {showHint && q.hint && (
-                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-sm dark:border-amber-800/50 dark:bg-amber-950/30">
-                  <strong className="text-amber-800 dark:text-amber-300">Gợi ý: </strong>
-                  <MathText content={q.hint} className="inline" />
-                </div>
-              )}
 
               {showSol && (
                 <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm dark:border-emerald-800/50 dark:bg-emerald-950/30">
