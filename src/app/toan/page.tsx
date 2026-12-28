@@ -197,12 +197,9 @@ export default function ToanPage() {
                       <h3 className="mt-2.5 text-sm font-black group-hover:text-red-700 dark:group-hover:text-red-400">
                         Đề tham khảo số {s.deSo || ""}
                       </h3>
-                      <p className="mt-1 line-clamp-2 text-xs text-[var(--muted)]">
-                        {s.questionIds.length} bài tập (Bài 1 → Bài 7) kèm gợi ý và lời giải chi tiết.
-                      </p>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-3 text-xs font-bold text-red-800 dark:text-red-400">
+                    <div className="mt-3 flex items-center justify-between border-t border-[var(--line)] pt-2.5 text-xs font-bold text-red-800 dark:text-red-400">
                       <span className="inline-flex items-center gap-1">
                         <BookOpen className="h-3.5 w-3.5" /> Luyện tập & xem giải
                       </span>
