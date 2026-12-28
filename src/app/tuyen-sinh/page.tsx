@@ -189,8 +189,6 @@ export default function TuyenSinhPage() {
   const [ratioSortOpen, setRatioSortOpen] = useState(false);
   const ratioSortRef = useRef<HTMLDivElement>(null);
   const [examStructSubject, setExamStructSubject] = useState<"van" | "toan" | "anh">("toan");
-  const [mobileScoresLimit, setMobileScoresLimit] = useState(25);
-  const [mobileRatiosLimit, setMobileRatiosLimit] = useState(25);
   const [wishes, setWishes] = useState<Record<WishKey, string | null>>({
     nv1: null,
     nv2: null,
@@ -1108,18 +1106,14 @@ export default function TuyenSinhPage() {
             </span>
           </div>
 
-          {/* Mobile Card List (native page scroll, no nested scroll trap) */}
-          <div className="space-y-2.5 md:hidden">
+          {/* Mobile Card List (inner scroll box like desktop table) */}
+          <div className="max-h-[60vh] space-y-2.5 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2.5 md:hidden">
             {filteredSchools.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center text-sm text-[var(--muted)]">
                 Không tìm thấy trường phù hợp với bộ lọc hiện tại.
               </div>
             ) : (
-              <>
-              {(search.trim() || selectedWard !== "ALL"
-                ? filteredSchools
-                : filteredSchools.slice(0, mobileScoresLimit)
-              ).map((s) => {
+              filteredSchools.map((s) => {
                 const ratioItem = RATIO_BY_SCHOOL_KEY.get(schoolMatchKey(s.name));
                 return (
                 <div
@@ -1213,26 +1207,7 @@ export default function TuyenSinhPage() {
                   </div>
                 </div>
                 );
-              })}
-              {!search.trim() && selectedWard === "ALL" && mobileScoresLimit < filteredSchools.length && (
-                <div className="flex gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setMobileScoresLimit((n) => n + 30)}
-                    className="flex-1 cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] py-2.5 text-xs font-bold text-[var(--ink)] active:scale-[0.99]"
-                  >
-                    Xem thêm 30 trường ({filteredSchools.length - mobileScoresLimit} còn lại)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMobileScoresLimit(filteredSchools.length)}
-                    className="cursor-pointer rounded-xl bg-red-800 px-4 py-2.5 text-xs font-bold text-white active:scale-[0.99]"
-                  >
-                    Tất cả
-                  </button>
-                </div>
-              )}
-              </>
+              })
             )}
           </div>
 
@@ -1461,18 +1436,14 @@ export default function TuyenSinhPage() {
             )}
           </div>
 
-          {/* Mobile Card List (native page scroll, no nested scroll trap) */}
-          <div className="space-y-2.5 md:hidden">
+          {/* Mobile Card List (inner scroll box like desktop table) */}
+          <div className="max-h-[60vh] space-y-2.5 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2.5 md:hidden">
             {filteredRatios.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center text-sm text-[var(--muted)]">
                 Không tìm thấy trường phù hợp.
               </div>
             ) : (
-              <>
-              {(ratioSearch.trim()
-                ? filteredRatios
-                : filteredRatios.slice(0, mobileRatiosLimit)
-              ).map((r, idx) => {
+              filteredRatios.map((r, idx) => {
                 const badgeCls =
                   r.ratio >= 2
                     ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/50"
@@ -1545,26 +1516,7 @@ export default function TuyenSinhPage() {
                     </div>
                   </div>
                 );
-              })}
-              {!ratioSearch.trim() && mobileRatiosLimit < filteredRatios.length && (
-                <div className="flex gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setMobileRatiosLimit((n) => n + 30)}
-                    className="flex-1 cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] py-2.5 text-xs font-bold text-[var(--ink)] active:scale-[0.99]"
-                  >
-                    Xem thêm 30 trường ({filteredRatios.length - mobileRatiosLimit} còn lại)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMobileRatiosLimit(filteredRatios.length)}
-                    className="cursor-pointer rounded-xl bg-red-800 px-4 py-2.5 text-xs font-bold text-white active:scale-[0.99]"
-                  >
-                    Tất cả
-                  </button>
-                </div>
-              )}
-              </>
+              })
             )}
           </div>
 
