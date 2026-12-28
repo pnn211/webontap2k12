@@ -308,25 +308,23 @@ export function saveAttempt(attempt: ExamAttempt): ExamAttempt[] {
   return next;
 }
 
-export function updateAttemptScore(
+export async function updateAttemptScore(
   attemptId: string,
   score: number,
   correctCount?: number
-): ExamAttempt[] {
+): Promise<ExamAttempt[]> {
   const clamped = Math.min(10, Math.max(0, Math.round(score * 100) / 100));
   const current = getAttempts();
-  let targetExamId = "";
-  let targetCreatedAt = "";
+  let updatedAttempt: ExamAttempt | null = null;
   const next = current.map((a) => {
     if (a.id === attemptId) {
-      targetExamId = a.examId;
-      targetCreatedAt = a.createdAt;
-      return {
+      updatedAttempt = {
         ...a,
         score: clamped,
         correctCount:
           typeof correctCount === "number" ? correctCount : a.correctCount,
       };
+      return updatedAttempt;
     }
     return a;
   });
@@ -334,48 +332,80 @@ export function updateAttemptScore(
   notifySynced();
 
   const sb = getSupabase();
-  if (sb && targetExamId) {
-    sb.auth.getSession().then(({ data }) => {
-      const uid = data.session?.user?.id;
-      if (!uid) return;
-      const isUuid =
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-          attemptId
-        );
-      const patch =
-        typeof correctCount === "number"
-          ? { score: clamped, correct_count: correctCount }
-          : { score: clamped };
-      if (isUuid) {
-        sb.from("exam_attempts")
-          .update(patch)
-          .eq("id", attemptId)
-          .eq("user_id", uid)
-          .then(() => {});
-      } else {
-        // Match the most recent attempt for this exam_id created around targetCreatedAt
-        sb.from("exam_attempts")
-          .select("id, created_at")
-          .eq("user_id", uid)
-          .eq("exam_id", targetExamId)
-          .order("created_at", { ascending: false })
-          .limit(5)
-          .then(({ data: rows }) => {
-            if (!rows || !rows.length) return;
+  if (sb && updatedAttempt) {
+    const target: ExamAttempt = updatedAttempt;
+    try {
+      const { data: sessionData } = await sb.auth.getSession();
+      const uid = sessionData.session?.user?.id;
+      if (uid) {
+        const isUuid =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            attemptId
+          );
+        const patch =
+          typeof correctCount === "number"
+            ? { score: clamped, correct_count: correctCount }
+            : { score: clamped };
+
+        let targetRowId: string | null = isUuid ? attemptId : null;
+        if (!targetRowId) {
+          const { data: rows } = await sb
+            .from("exam_attempts")
+            .select("id, created_at")
+            .eq("user_id", uid)
+            .eq("exam_id", target.examId)
+            .order("created_at", { ascending: false })
+            .limit(5);
+          if (rows && rows.length > 0) {
             const match =
               rows.find(
                 (r) =>
                   String(r.created_at).slice(0, 16) ===
-                  targetCreatedAt.slice(0, 16)
+                  target.createdAt.slice(0, 16)
               ) || rows[0];
-            sb.from("exam_attempts")
-              .update(patch)
-              .eq("id", String(match.id))
-              .eq("user_id", uid)
-              .then(() => {});
+            targetRowId = String(match.id);
+          }
+        }
+
+        let updatedOk = false;
+        if (targetRowId) {
+          const { data: updData, error: updErr } = await sb
+            .from("exam_attempts")
+            .update(patch)
+            .eq("id", targetRowId)
+            .eq("user_id", uid)
+            .select("id");
+          if (!updErr && updData && updData.length > 0) {
+            updatedOk = true;
+          }
+        }
+
+        // Fallback when UPDATE RLS policy is missing: delete old row + insert updated row
+        if (!updatedOk) {
+          if (targetRowId) {
+            await sb
+              .from("exam_attempts")
+              .delete()
+              .eq("id", targetRowId)
+              .eq("user_id", uid);
+          }
+          await sb.from("exam_attempts").insert({
+            user_id: uid,
+            exam_id: target.examId,
+            exam_title: target.examTitle,
+            subject: target.subject,
+            score: clamped,
+            correct_count:
+              typeof correctCount === "number" ? correctCount : target.correctCount,
+            total_count: target.totalCount,
+            wrong_question_ids: target.wrongQuestionIds,
+            duration_seconds: target.durationSeconds,
           });
+        }
       }
-    });
+    } catch {
+      // Keep local update if offline
+    }
   }
 
   return next;

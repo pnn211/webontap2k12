@@ -555,12 +555,13 @@ function RealExamRoomInner() {
                 />
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     const num = Number(selfScoreInput.replace(",", "."));
                     if (Number.isNaN(num) || num < 0 || num > 10 || !mathAttemptId) return;
-                    updateAttemptScore(mathAttemptId, num);
-                    setSelfScoreInput(String(Math.round(num * 100) / 100));
+                    const rounded = Math.round(num * 100) / 100;
+                    setSelfScoreInput(String(rounded));
                     setSelfScoreSaved(true);
+                    await updateAttemptScore(mathAttemptId, rounded);
                   }}
                   disabled={!selfScoreInput.trim() || Number(selfScoreInput) < 0 || Number(selfScoreInput) > 10}
                   className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-red-800 px-4 text-xs font-extrabold text-white transition hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-40"

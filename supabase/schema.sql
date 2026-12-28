@@ -163,6 +163,8 @@ create policy "Users view own attempts or teacher views all" on exam_attempts
   for select using (user_id = auth.uid() or is_teacher());
 create policy "Users insert own attempts" on exam_attempts
   for insert with check (user_id = auth.uid());
+create policy "Users update own attempts" on exam_attempts
+  for update using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "Users delete own attempts" on exam_attempts
   for delete using (user_id = auth.uid());
 
