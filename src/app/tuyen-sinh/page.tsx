@@ -189,6 +189,8 @@ export default function TuyenSinhPage() {
   const [ratioSortOpen, setRatioSortOpen] = useState(false);
   const ratioSortRef = useRef<HTMLDivElement>(null);
   const [examStructSubject, setExamStructSubject] = useState<"van" | "toan" | "anh">("toan");
+  const [mobileScoresLimit, setMobileScoresLimit] = useState(25);
+  const [mobileRatiosLimit, setMobileRatiosLimit] = useState(25);
   const [wishes, setWishes] = useState<Record<WishKey, string | null>>({
     nv1: null,
     nv2: null,
@@ -773,7 +775,7 @@ export default function TuyenSinhPage() {
               )}
             </div>
 
-            <div className="grid gap-2.5 md:grid-cols-3">
+            <div className={`${hasAnyWish ? "grid" : "hidden md:grid"} gap-2 sm:gap-2.5 md:grid-cols-3`}>
               {(["nv1", "nv2", "nv3"] as WishKey[]).map((slot, idx) => {
                 const school = selectedWishSchools[slot];
                 const slotLabel = `NV${idx + 1}`;
@@ -1106,14 +1108,18 @@ export default function TuyenSinhPage() {
             </span>
           </div>
 
-          {/* Mobile Card List (inner scroll box like desktop table) */}
-          <div className="max-h-[60vh] space-y-2.5 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2.5 md:hidden">
+          {/* Mobile Card List (native page scroll, no nested scroll trap) */}
+          <div className="space-y-2.5 md:hidden">
             {filteredSchools.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center text-sm text-[var(--muted)]">
                 Không tìm thấy trường phù hợp với bộ lọc hiện tại.
               </div>
             ) : (
-              filteredSchools.map((s) => {
+              <>
+              {(search.trim() || selectedWard !== "ALL"
+                ? filteredSchools
+                : filteredSchools.slice(0, mobileScoresLimit)
+              ).map((s) => {
                 const ratioItem = RATIO_BY_SCHOOL_KEY.get(schoolMatchKey(s.name));
                 return (
                 <div
@@ -1161,7 +1167,7 @@ export default function TuyenSinhPage() {
                               type="button"
                               onClick={() => assignWish(slot, s.code)}
                               aria-label={`Chọn ${s.name} làm nguyện vọng ${idx + 1}`}
-                              className={`grid h-7 w-7 cursor-pointer place-items-center rounded-lg border text-[11px] font-extrabold transition active:scale-90 ${
+                              className={`grid h-9 w-9 cursor-pointer place-items-center rounded-xl border text-xs font-extrabold transition active:scale-90 ${
                                 selected
                                   ? idx === 0
                                     ? "border-red-800 bg-red-800 text-white"
@@ -1207,7 +1213,26 @@ export default function TuyenSinhPage() {
                   </div>
                 </div>
                 );
-              })
+              })}
+              {!search.trim() && selectedWard === "ALL" && mobileScoresLimit < filteredSchools.length && (
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setMobileScoresLimit((n) => n + 30)}
+                    className="flex-1 cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] py-2.5 text-xs font-bold text-[var(--ink)] active:scale-[0.99]"
+                  >
+                    Xem thêm 30 trường ({filteredSchools.length - mobileScoresLimit} còn lại)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileScoresLimit(filteredSchools.length)}
+                    className="cursor-pointer rounded-xl bg-red-800 px-4 py-2.5 text-xs font-bold text-white active:scale-[0.99]"
+                  >
+                    Tất cả
+                  </button>
+                </div>
+              )}
+              </>
             )}
           </div>
 
@@ -1295,7 +1320,7 @@ export default function TuyenSinhPage() {
                                 onClick={() => assignWish(slot, s.code)}
                                 title={`Chọn làm Nguyện vọng ${idx + 1}`}
                                 aria-label={`Chọn ${s.name} làm nguyện vọng ${idx + 1}`}
-                                className={`grid h-7 w-7 cursor-pointer place-items-center rounded-lg border text-[11px] font-extrabold transition active:scale-90 ${
+                                className={`grid h-9 w-9 cursor-pointer place-items-center rounded-xl border text-xs font-extrabold transition active:scale-90 ${
                                   selected
                                     ? idx === 0
                                       ? "border-red-800 bg-red-800 text-white"
@@ -1436,14 +1461,18 @@ export default function TuyenSinhPage() {
             )}
           </div>
 
-          {/* Mobile Card List (inner scroll box like desktop table) */}
-          <div className="max-h-[60vh] space-y-2.5 overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2.5 md:hidden">
+          {/* Mobile Card List (native page scroll, no nested scroll trap) */}
+          <div className="space-y-2.5 md:hidden">
             {filteredRatios.length === 0 ? (
               <div className="rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] px-4 py-8 text-center text-sm text-[var(--muted)]">
                 Không tìm thấy trường phù hợp.
               </div>
             ) : (
-              filteredRatios.map((r, idx) => {
+              <>
+              {(ratioSearch.trim()
+                ? filteredRatios
+                : filteredRatios.slice(0, mobileRatiosLimit)
+              ).map((r, idx) => {
                 const badgeCls =
                   r.ratio >= 2
                     ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-900/50"
@@ -1516,7 +1545,26 @@ export default function TuyenSinhPage() {
                     </div>
                   </div>
                 );
-              })
+              })}
+              {!ratioSearch.trim() && mobileRatiosLimit < filteredRatios.length && (
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setMobileRatiosLimit((n) => n + 30)}
+                    className="flex-1 cursor-pointer rounded-xl border border-[var(--line)] bg-[var(--bg)] py-2.5 text-xs font-bold text-[var(--ink)] active:scale-[0.99]"
+                  >
+                    Xem thêm 30 trường ({filteredRatios.length - mobileRatiosLimit} còn lại)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileRatiosLimit(filteredRatios.length)}
+                    className="cursor-pointer rounded-xl bg-red-800 px-4 py-2.5 text-xs font-bold text-white active:scale-[0.99]"
+                  >
+                    Tất cả
+                  </button>
+                </div>
+              )}
+              </>
             )}
           </div>
 
@@ -1609,6 +1657,36 @@ export default function TuyenSinhPage() {
           Bấm vào từng mục bên dưới để mở xem chi tiết.
         </p>
       </div>
+
+      {/* Sticky mobile quick-switch bar when a tab is open */}
+      {activeTab && (
+        <div className="sticky top-14 z-20 -mx-1 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 p-1.5 shadow-md backdrop-blur-md md:hidden">
+          <div className="grid grid-cols-3 gap-1">
+            {TABS.map(({ id, icon: Icon }) => {
+              const isCurrent = activeTab === id;
+              const shortTitle =
+                id === "thong-tin" ? "Lịch thi" : id === "diem-chuan" ? "Điểm chuẩn" : "Tỉ lệ chọi";
+              return (
+                <button
+                  key={`sticky-${id}`}
+                  type="button"
+                  onClick={() => {
+                    if (!isCurrent) toggleTab(id);
+                  }}
+                  className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
+                    isCurrent
+                      ? "bg-red-800 text-white shadow-xs"
+                      : "text-[var(--muted)] hover:bg-[var(--pill-bg)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{shortTitle}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* 3 Tab Cards — horizontal row on both mobile and desktop */}
       <div className="grid w-full min-w-0 grid-cols-3 gap-2 sm:gap-3 md:gap-5">
