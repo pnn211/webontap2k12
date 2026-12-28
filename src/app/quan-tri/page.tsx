@@ -31,7 +31,7 @@ import { SAMPLE_DECKS } from "@/data/sampleData";
 import { getSupabase } from "@/lib/supabase";
 import { isAdminUser } from "@/lib/siteConfig";
 import {
-  clearMyStudyData,
+  clearAllAdminStudyData,
   getAttempts,
   getCommunityPosts,
   getDailyStudyLog,
@@ -482,17 +482,52 @@ export default function QuanTriPage() {
     flash("Đã xóa vĩnh viễn bài viết.");
   }
 
-  async function handleClearMyStudyData() {
+  async function handleClearAllAdminStudyData() {
     if (!user) return;
     setClearingData(true);
-    const res = await clearMyStudyData(user.id);
+    const adminIds = Array.from(
+      new Set([
+        user.id,
+        ...students
+          .filter((s) => s.role === "teacher" || isAdminUser({ email: s.email }))
+          .map((s) => s.id),
+      ])
+    );
+    const res = await clearAllAdminStudyData(adminIds, user.id);
     setClearingData(false);
     setClearModalOpen(false);
+    const adminIdSet = new Set(adminIds);
+    setStudents((prev) =>
+      prev.map((s) =>
+        adminIdSet.has(s.id)
+          ? {
+              ...s,
+              examCount: 0,
+              attempts: [],
+              avgScore: null,
+              masteredCount: 0,
+              totalDurationSeconds: 0,
+              dailyLogs: [],
+              topicProgress: s.topicProgress.map((t) => ({
+                ...t,
+                mastered: 0,
+                percent: 0,
+              })),
+            }
+          : s
+      )
+    );
     await loadStudents();
-    if (res.error) {
-      flash(`Đã xóa dữ liệu trên máy. Lưu ý Supabase: ${res.error}`);
-    } else if (res.cloudCleared) {
-      flash("Đã xóa sạch dữ liệu học tập của bạn trên máy & Supabase.");
+    if (res.cloudCleared) {
+      flash(
+        `Đã xóa sạch dữ liệu học tập của toàn bộ ${adminIds.length} tài khoản quản trị (trên máy & Supabase).`
+      );
+    } else if (res.error) {
+      flash(
+        res.partialCurrentUserCleared
+          ? `Đã xóa dữ liệu của bạn; để xóa các quản trị viên khác cần chạy SQL policy trong schema.sql (${res.error}).`
+          : `Đã xóa dữ liệu trên máy. Lưu ý Supabase: ${res.error}`
+      );
     } else {
       flash("Đã xóa dữ liệu học tập lưu trên máy.");
     }
@@ -643,7 +678,7 @@ export default function QuanTriPage() {
               className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 text-xs font-bold text-rose-700 transition hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-950/70"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Xóa dữ liệu học tập của tôi
+              Xóa dữ liệu học tập quản trị
             </button>
             <button
               type="button"
@@ -1336,7 +1371,7 @@ export default function QuanTriPage() {
             className="fixed inset-0 z-[100] flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
-            aria-label="Xác nhận xóa dữ liệu học tập của tôi"
+            aria-label="Xác nhận xóa dữ liệu học tập của các tài khoản quản trị"
           >
             <div
               className="animate-backdrop-fade absolute inset-0 bg-black/55 backdrop-blur-xs"
@@ -1351,11 +1386,11 @@ export default function QuanTriPage() {
                 </span>
                 <div>
                   <h2 className="text-lg font-black text-[var(--ink)]">
-                    Xóa dữ liệu học tập của bạn?
+                    Xóa toàn bộ dữ liệu học của các tài khoản quản trị?
                   </h2>
                   <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
                     Thao tác này sẽ xóa toàn bộ <strong>lịch sử làm bài</strong> và{" "}
-                    <strong>tiến độ flashcard</strong> của riêng tài khoản quản trị đang đăng nhập (cả trên máy và Supabase). Dữ liệu của học sinh khác không bị ảnh hưởng.
+                    <strong>tiến độ flashcard</strong> của tất cả tài khoản quản trị (cả trên máy và Supabase). Dữ liệu của học sinh không bị ảnh hưởng.
                   </p>
                 </div>
               </div>
@@ -1372,7 +1407,7 @@ export default function QuanTriPage() {
                 <button
                   type="button"
                   disabled={clearingData}
-                  onClick={() => void handleClearMyStudyData()}
+                  onClick={() => void handleClearAllAdminStudyData()}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-60"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

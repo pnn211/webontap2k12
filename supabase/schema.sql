@@ -152,6 +152,8 @@ create policy "Own flashcard progress" on flashcard_progress
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "Teacher views all flashcard progress" on flashcard_progress
   for select using (is_teacher());
+create policy "Teacher deletes any flashcard progress" on flashcard_progress
+  for delete using (is_teacher());
 
 create policy "Anyone can read questions" on questions for select using (true);
 create policy "Teacher manages questions" on questions for all using (is_teacher());
@@ -167,6 +169,22 @@ create policy "Users update own attempts" on exam_attempts
   for update using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "Users delete own attempts" on exam_attempts
   for delete using (user_id = auth.uid());
+create policy "Teacher deletes any attempts" on exam_attempts
+  for delete using (is_teacher());
+
+-- RPC to clear all study data for every admin/teacher account
+create or replace function public.clear_all_admin_study_data()
+returns void as $$
+begin
+  if not public.is_teacher() then
+    raise exception 'Permission denied';
+  end if;
+  delete from public.exam_attempts
+  where user_id in (select id from public.profiles where role = 'teacher');
+  delete from public.flashcard_progress
+  where user_id in (select id from public.profiles where role = 'teacher');
+end;
+$$ language plpgsql security definer;
 
 create policy "Anyone can read approved community posts" on community_posts
   for select using (status = 'approved' and not hidden or user_id = auth.uid() or is_teacher());

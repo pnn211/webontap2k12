@@ -65,6 +65,7 @@ export function clearLocalProgress() {
     window.localStorage.removeItem(KEYS.answerSnapshots);
     window.localStorage.removeItem(KEYS.bookmarks);
     window.localStorage.removeItem(KEYS.engProgress);
+    window.localStorage.removeItem(KEYS.dailyStudyLog);
   } catch {}
   notifySynced();
 }
@@ -95,6 +96,60 @@ export async function clearMyStudyData(userId?: string): Promise<{
 
   clearLocalProgress();
   return { cloudCleared, error };
+}
+
+export async function clearAllAdminStudyData(
+  adminIds: string[],
+  currentUserId?: string
+): Promise<{
+  cloudCleared: boolean;
+  partialCurrentUserCleared: boolean;
+  error?: string;
+}> {
+  const sb = getSupabase();
+  let cloudCleared = false;
+  let partialCurrentUserCleared = false;
+  let error: string | undefined;
+
+  const targetIds = Array.from(
+    new Set([...adminIds, ...(currentUserId ? [currentUserId] : [])].filter(Boolean))
+  );
+
+  if (sb && targetIds.length > 0) {
+    try {
+      // 1. Prefer SECURITY DEFINER RPC when available
+      const rpcRes = await sb.rpc("clear_all_admin_study_data");
+      if (!rpcRes.error) {
+        cloudCleared = true;
+      } else {
+        // 2. Fallback to direct DELETE using Teacher RLS policy
+        const [attRes, fcRes] = await Promise.all([
+          sb.from("exam_attempts").delete().in("user_id", targetIds),
+          sb.from("flashcard_progress").delete().in("user_id", targetIds),
+        ]);
+        if (!attRes.error && !fcRes.error) {
+          cloudCleared = true;
+        } else {
+          error = attRes.error?.message || fcRes.error?.message || rpcRes.error.message;
+          // Ensure current admin's own data is still cleared if RLS only allows own rows
+          if (currentUserId) {
+            const [ownAtt, ownFc] = await Promise.all([
+              sb.from("exam_attempts").delete().eq("user_id", currentUserId),
+              sb.from("flashcard_progress").delete().eq("user_id", currentUserId),
+            ]);
+            if (!ownAtt.error && !ownFc.error) {
+              partialCurrentUserCleared = true;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      error = e instanceof Error ? e.message : "Lỗi xóa dữ liệu trên Supabase.";
+    }
+  }
+
+  clearLocalProgress();
+  return { cloudCleared, partialCurrentUserCleared, error };
 }
 
 export function getSavedUser(): UserProfile | null {
