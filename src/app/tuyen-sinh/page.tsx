@@ -641,11 +641,11 @@ export default function TuyenSinhPage() {
                   </div>
                   <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
                     <p className="text-[11px] font-bold uppercase text-[var(--muted)]">Mạch kiến thức</p>
-                    <p className="mt-1 font-black text-[var(--ink)]">Số &amp; Đại số · Hình học · TK-XS</p>
+                    <p className="mt-1 font-black text-[var(--ink)]">Số &amp; Đại số · Hình học · Thống kê &amp; Xác suất</p>
                   </div>
                   <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
                     <p className="text-[11px] font-bold uppercase text-[var(--muted)]">Cấp độ tư duy (14 ý)</p>
-                    <p className="mt-1 font-black text-red-800 dark:text-amber-300">NB 30% · TH 40% · VD 30%</p>
+                    <p className="mt-1 font-black text-red-800 dark:text-amber-300">Nhận biết 30% · Thông hiểu 40% · Vận dụng 30%</p>
                   </div>
                 </div>
 
@@ -677,7 +677,7 @@ export default function TuyenSinhPage() {
                   </div>
                   <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
                     <p className="text-[11px] font-bold uppercase text-[var(--muted)]">Cấp độ tư duy (40 câu)</p>
-                    <p className="mt-1 font-black text-red-800 dark:text-amber-300">NB 20% · TH 40% · VD 40%</p>
+                    <p className="mt-1 font-black text-red-800 dark:text-amber-300">Nhận biết 20% · Thông hiểu 40% · Vận dụng 40%</p>
                   </div>
                 </div>
 
@@ -706,7 +706,7 @@ export default function TuyenSinhPage() {
                   </div>
                   <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
                     <p className="text-[11px] font-bold uppercase text-[var(--muted)]">Cấp độ tư duy</p>
-                    <p className="mt-1 font-black text-red-800 dark:text-amber-300">NB 20% · TH 40% · VD 40%</p>
+                    <p className="mt-1 font-black text-red-800 dark:text-amber-300">Nhận biết 20% · Thông hiểu 40% · Vận dụng 40%</p>
                   </div>
                 </div>
 
