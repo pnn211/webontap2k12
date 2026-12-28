@@ -130,6 +130,7 @@ export interface CommunityPost {
   anonymous?: boolean;
   title: string;
   body: string;
+  images?: string[];
   tag: "Toán" | "Tiếng Anh" | "Mẹo ôn thi" | "Hỏi bài";
   likesCount: number;
   likedByMe?: boolean;

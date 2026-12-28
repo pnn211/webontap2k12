@@ -12,6 +12,7 @@ import {
   Flag,
   Globe,
   HelpCircle,
+  ImagePlus,
   Lightbulb,
   Lock,
   MessageCircle,
@@ -161,15 +162,18 @@ export default function CongDongPage() {
   const [composerOpen, setComposerOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [images, setImages] = useState<string[]>([]);
   const [tag, setTag] = useState<CommunityPost["tag"]>("Hỏi bài");
   const [anonymous, setAnonymous] = useState(false);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState("");
+  const [zoomImage, setZoomImage] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [expandedComments, setExpandedComments] = useState<Record<string, boolean>>({});
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const commentRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const sortRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const saved = getCommunityPosts() as ExtendedPost[];
@@ -205,11 +209,65 @@ export default function CongDongPage() {
     saveCommunityPosts(next);
   }
 
-  function openComposer(opts?: { tag?: CommunityPost["tag"]; anonymous?: boolean }) {
+  function openComposer(opts?: { tag?: CommunityPost["tag"]; anonymous?: boolean; pickImage?: boolean }) {
     setFormError("");
     if (opts?.tag) setTag(opts.tag);
     if (typeof opts?.anonymous === "boolean") setAnonymous(opts.anonymous);
     setComposerOpen(true);
+    if (opts?.pickImage) {
+      window.setTimeout(() => fileInputRef.current?.click(), 80);
+    }
+  }
+
+  async function compressImageFile(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Không đọc được ảnh"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Ảnh không hợp lệ"));
+        img.onload = () => {
+          const maxDim = 1200;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            resolve(String(reader.result));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleSelectImages(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
+    const remaining = Math.max(0, 4 - images.length);
+    if (remaining === 0) {
+      setFormError("Mỗi bài viết chỉ đính kèm tối đa 4 hình ảnh.");
+      return;
+    }
+    const picked = files.slice(0, remaining);
+    try {
+      const encoded = await Promise.all(picked.map((f) => compressImageFile(f)));
+      setImages((prev) => [...prev, ...encoded].slice(0, 4));
+      setFormError("");
+    } catch {
+      setFormError("Không thể xử lý hình ảnh vừa chọn. Vui lòng chọn file ảnh hợp lệ.");
+    }
   }
 
   function createPost(e: React.FormEvent) {
@@ -219,8 +277,8 @@ export default function CongDongPage() {
       setFormError("Vui lòng đăng nhập để đăng bài.");
       return;
     }
-    if (!body.trim()) {
-      setFormError("Vui lòng nhập nội dung bài viết.");
+    if (!body.trim() && images.length === 0) {
+      setFormError("Vui lòng nhập nội dung hoặc đính kèm hình ảnh.");
       return;
     }
     if (containsProfanity(title) || containsProfanity(body)) {
@@ -236,6 +294,7 @@ export default function CongDongPage() {
       anonymous,
       title: title.trim(),
       body: body.trim(),
+      images: images.length > 0 ? images : undefined,
       tag,
       likesCount: 0,
       status: isAdmin ? "approved" : "pending",
@@ -247,6 +306,7 @@ export default function CongDongPage() {
     updatePosts([...pinned, newPost, ...others]);
     setTitle("");
     setBody("");
+    setImages([]);
     setAnonymous(false);
     setComposerOpen(false);
     setActiveTab("all");
@@ -600,7 +660,15 @@ export default function CongDongPage() {
             </div>
 
             {user && (
-              <div className="mt-3 grid grid-cols-3 gap-1 border-t border-[var(--line)] pt-2.5">
+              <div className="mt-3 grid grid-cols-4 gap-1 border-t border-[var(--line)] pt-2.5">
+                <button
+                  type="button"
+                  onClick={() => openComposer({ anonymous: false, tag: "Hỏi bài", pickImage: true })}
+                  className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold text-[var(--muted)] transition hover:bg-[var(--bg)] hover:text-emerald-700 dark:hover:text-emerald-300"
+                >
+                  <ImagePlus className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <span className="truncate">Ảnh/Đề</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => openComposer({ anonymous: true, tag: "Hỏi bài" })}
@@ -615,7 +683,7 @@ export default function CongDongPage() {
                   className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold text-[var(--muted)] transition hover:bg-[var(--bg)] hover:text-blue-700 dark:hover:text-blue-300"
                 >
                   <HelpCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <span className="truncate">Hỏi bài khó</span>
+                  <span className="truncate">Hỏi bài</span>
                 </button>
                 <button
                   type="button"
@@ -623,7 +691,7 @@ export default function CongDongPage() {
                   className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold text-[var(--muted)] transition hover:bg-[var(--bg)] hover:text-amber-700 dark:hover:text-amber-300"
                 >
                   <Lightbulb className="h-4 w-4 text-amber-500" />
-                  <span className="truncate">Chia sẻ mẹo</span>
+                  <span className="truncate">Mẹo hay</span>
                 </button>
               </div>
             )}
@@ -873,13 +941,40 @@ export default function CongDongPage() {
                           {post.title}
                         </h2>
                       )}
-                      <p
-                        className={`whitespace-pre-line leading-relaxed text-[var(--ink)]/90 ${
-                          isShortBody ? "text-lg font-medium sm:text-xl" : "text-sm"
-                        }`}
-                      >
-                        {post.body}
-                      </p>
+                      {post.body && (
+                        <p
+                          className={`whitespace-pre-line leading-relaxed text-[var(--ink)]/90 ${
+                            isShortBody ? "text-lg font-medium sm:text-xl" : "text-sm"
+                          }`}
+                        >
+                          {post.body}
+                        </p>
+                      )}
+                      {post.images && post.images.length > 0 && (
+                        <div
+                          className={`mt-2.5 grid gap-2 ${
+                            post.images.length === 1 ? "grid-cols-1" : "grid-cols-2"
+                          }`}
+                        >
+                          {post.images.map((src, idx) => (
+                            <button
+                              key={`${post.id}-img-${idx}`}
+                              type="button"
+                              onClick={() => setZoomImage(src)}
+                              className="group relative cursor-zoom-in overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg)]"
+                            >
+                              <img
+                                src={src}
+                                alt={`Ảnh đính kèm ${idx + 1}`}
+                                className={`w-full object-cover transition duration-200 group-hover:scale-[1.01] ${
+                                  post.images!.length === 1 ? "max-h-96 object-contain" : "h-44 sm:h-52"
+                                }`}
+                                loading="lazy"
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {/* Counts Summary Row */}
@@ -1215,6 +1310,59 @@ export default function CongDongPage() {
                 className="w-full resize-none rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3.5 text-sm leading-relaxed outline-none focus:border-red-400"
               />
 
+              {/* Image Upload Picker & Previews */}
+              <div className="space-y-2.5">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleSelectImages}
+                  className="hidden"
+                />
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)]/60 px-3.5 py-2.5">
+                  <span className="text-xs font-semibold text-[var(--muted)]">
+                    Đính kèm ảnh đề bài / ghi chú ({images.length}/4)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={images.length >= 4}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ImagePlus className="h-3.5 w-3.5" />
+                    Thêm ảnh
+                  </button>
+                </div>
+
+                {images.length > 0 && (
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {images.map((src, idx) => (
+                      <div
+                        key={`preview-${idx}`}
+                        className="relative overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--bg)]"
+                      >
+                        <img
+                          src={src}
+                          alt={`Ảnh xem trước ${idx + 1}`}
+                          className="h-24 w-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setImages((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label="Xóa ảnh"
+                          className="absolute right-1.5 top-1.5 grid h-6 w-6 cursor-pointer place-items-center rounded-full bg-black/70 text-white hover:bg-black"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {formError && (
                 <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:bg-red-950/50 dark:text-red-300">
                   {formError}
@@ -1223,13 +1371,38 @@ export default function CongDongPage() {
 
               <button
                 type="submit"
-                disabled={!body.trim()}
+                disabled={!body.trim() && images.length === 0}
                 className="h-11 w-full cursor-pointer rounded-xl bg-red-800 text-sm font-extrabold text-white transition hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Đăng bài
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {zoomImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setZoomImage(null)}
+        >
+          <div
+            className="relative max-h-[90vh] max-w-4xl overflow-auto rounded-2xl bg-white p-2.5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={zoomImage}
+              alt="Phóng to ảnh bài viết"
+              className="max-h-[82vh] w-auto max-w-full rounded-xl object-contain"
+            />
+            <button
+              type="button"
+              onClick={() => setZoomImage(null)}
+              className="mt-2 w-full cursor-pointer rounded-xl bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-700"
+            >
+              Đóng ảnh
+            </button>
+          </div>
         </div>
       )}
     </div>
