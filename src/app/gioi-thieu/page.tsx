@@ -31,7 +31,7 @@ export default function GioiThieuPage() {
           <ShieldCheck className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
           <h2 className="mt-3 text-base font-extrabold">Nguồn đề &amp; bản quyền</h2>
           <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
-            Câu hỏi được biên tập, cấu trúc lại theo dạng bài chuẩn tuyển sinh TP.HCM (<strong>không đăng tải nguyên file PDF gốc</strong>). Nếu có nội dung cần điều chỉnh hoặc ghi nhận nguồn, vui lòng liên hệ email bên dưới.
+            Câu hỏi được biên tập, cấu trúc lại theo dạng bài chuẩn tuyển sinh TP.HCM. Nếu có nội dung cần điều chỉnh hoặc ghi nhận nguồn, vui lòng liên hệ email bên dưới.
           </p>
         </div>
       </div>
