@@ -15,9 +15,19 @@ import {
   XCircle,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { REAL_ENGLISH_EXAMS, type RealEnglishExam } from "@/data/engRealExams";
+import { REAL_ENGLISH_EXAMS } from "@/data/engRealExams";
+import { MATH_REFERENCE_SETS } from "@/data/mathExams";
 import { PROGRESS_SYNC_EVENT, getAttempts } from "@/lib/storage";
 import type { ExamAttempt } from "@/types";
+
+interface ConfirmExamTarget {
+  id: string;
+  label: string;
+  subtitle: string;
+  durationMinutes: number;
+  questionCount: number;
+  subject: "anh" | "toan";
+}
 
 function formatClock(sec: number) {
   const m = Math.floor(sec / 60);
@@ -42,7 +52,7 @@ export default function DeThucChienPage() {
   const [view, setView] = useState<"anh" | "toan" | "done">("anh");
   const [doneFilter, setDoneFilter] = useState<"all" | "pass" | "low">("all");
   const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
-  const [confirmExam, setConfirmExam] = useState<RealEnglishExam | null>(null);
+  const [confirmExam, setConfirmExam] = useState<ConfirmExamTarget | null>(null);
 
   useEffect(() => {
     const load = () => setAttempts(getAttempts());
@@ -61,9 +71,24 @@ export default function DeThucChienPage() {
   );
 
   const realExamIds = useMemo(
-    () => new Set(REAL_ENGLISH_EXAMS.map((e) => e.id)),
+    () =>
+      new Set([
+        ...REAL_ENGLISH_EXAMS.map((e) => e.id),
+        ...MATH_REFERENCE_SETS.map((s) => s.id),
+      ]),
     []
   );
+
+  const mathByCum = useMemo(() => {
+    const map = new Map<number, typeof MATH_REFERENCE_SETS>();
+    for (const s of MATH_REFERENCE_SETS) {
+      const c = s.cum || 0;
+      const arr = map.get(c) || [];
+      arr.push(s);
+      map.set(c, arr);
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
+  }, []);
 
   const realAttempts = useMemo(
     () => attempts.filter((a) => realExamIds.has(a.examId)),
@@ -98,7 +123,9 @@ export default function DeThucChienPage() {
               Đề thực chiến vào 10
             </h1>
             <p className="mt-1 text-xs text-[var(--muted)] sm:text-sm">
-              Tiếng Anh · Tuyển sinh 10 TP.HCM · <strong>40 câu · 90 phút</strong> · Thang điểm 10
+              {view === "toan"
+                ? "Toán · Tuyển sinh 10 TP.HCM · 7 bài tự luận · 120 phút · Thang điểm 10"
+                : "Tiếng Anh · Tuyển sinh 10 TP.HCM · 40 câu · 90 phút · Thang điểm 10"}
             </p>
           </div>
 
@@ -166,7 +193,7 @@ export default function DeThucChienPage() {
                   : "bg-[var(--pill-bg)] text-[var(--muted)]"
               }`}
             >
-              Sắp có
+              {MATH_REFERENCE_SETS.length}
             </span>
           </button>
         </div>
@@ -232,7 +259,16 @@ export default function DeThucChienPage() {
                       )}
                       <button
                         type="button"
-                        onClick={() => setConfirmExam(exam)}
+                        onClick={() =>
+                          setConfirmExam({
+                            id: exam.id,
+                            label: exam.yearLabel,
+                            subtitle: "Tiếng Anh · Tuyển sinh 10 TP.HCM",
+                            durationMinutes: exam.durationMinutes,
+                            questionCount: exam.questions.length,
+                            subject: "anh",
+                          })
+                        }
                         className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-red-800 px-4 text-xs font-extrabold text-white transition hover:bg-red-900 active:scale-[0.98]"
                       >
                         Làm bài <ArrowRight className="h-3.5 w-3.5" />
@@ -290,7 +326,16 @@ export default function DeThucChienPage() {
                     <div className="flex flex-col gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setConfirmExam(exam)}
+                        onClick={() =>
+                          setConfirmExam({
+                            id: exam.id,
+                            label: exam.yearLabel,
+                            subtitle: "Tiếng Anh · Tuyển sinh 10 TP.HCM",
+                            durationMinutes: exam.durationMinutes,
+                            questionCount: exam.questions.length,
+                            subject: "anh",
+                          })
+                        }
                         className="inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 rounded-xl bg-red-800 px-2.5 text-xs font-extrabold text-white transition hover:bg-red-900 active:scale-[0.98]"
                       >
                         Làm bài
@@ -314,27 +359,84 @@ export default function DeThucChienPage() {
 
       {/* ==================== TOÁN ==================== */}
       {view === "toan" && (
-        <div
-          key="math-real"
-          className="animate-panel-switch rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)] px-6 py-12 text-center shadow-xs"
-        >
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[var(--pill-bg)] text-[var(--muted)]">
-            <Calculator className="h-6 w-6" />
-          </span>
-          <h2 className="mt-4 text-lg font-black text-[var(--ink)]">
-            Đang biên soạn — sẽ sớm ra mắt
-          </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-            Các bộ đề thực chiến môn <strong>Toán</strong> đang được chuẩn bị. Hiện có{" "}
-            <strong>{REAL_ENGLISH_EXAMS.length} đề Tiếng Anh</strong> sẵn sàng làm bài.
-          </p>
-          <button
-            type="button"
-            onClick={() => setView("anh")}
-            className="mt-5 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-red-800 px-4 text-xs font-extrabold text-white transition hover:bg-red-900"
-          >
-            Xem đề Tiếng Anh
-          </button>
+        <div key="math-real" className="animate-panel-switch space-y-5">
+          {mathByCum.map(([cum, sets]) => (
+            <section key={cum} className="space-y-2.5">
+              <div className="flex items-baseline justify-between">
+                <h2 className="flex items-center gap-2 text-sm font-black text-[var(--ink)] sm:text-base">
+                  <Calculator className="h-4 w-4 text-red-800 dark:text-amber-300" />
+                  Cụm {cum} — Sở GD&amp;ĐT TP.HCM (Tham khảo 2026–2027)
+                </h2>
+                <span className="text-xs font-semibold text-[var(--muted)]">
+                  {sets.length} đề · 120 phút
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
+                {sets.map((s) => {
+                  const latest = getLatestAttempt(s.id);
+                  return (
+                    <article
+                      key={s.id}
+                      className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-xs transition hover:border-[var(--muted)]/50"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-red-800/10 px-2.5 py-0.5 text-[11px] font-extrabold text-red-800 dark:bg-red-900/40 dark:text-red-300">
+                            {s.label}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--muted)]">
+                            <Clock className="h-3 w-3" /> 120p
+                          </span>
+                        </div>
+                        <h3 className="mt-2.5 text-sm font-extrabold text-[var(--ink)]">
+                          Đề tham khảo số {s.deSo || ""}
+                        </h3>
+                        <div className="mt-1.5">
+                          {latest ? (
+                            <span className="inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                              Đã làm · {formatClock(latest.durationSeconds)}
+                            </span>
+                          ) : (
+                            <span className="inline-block rounded-full bg-[var(--pill-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                              Chưa làm
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmExam({
+                              id: s.id,
+                              label: s.title,
+                              subtitle: "Toán · Tuyển sinh 10 TP.HCM (7 bài tự luận)",
+                              durationMinutes: 120,
+                              questionCount: s.questionIds.length,
+                              subject: "toan",
+                            })
+                          }
+                          className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-800 px-3 text-xs font-extrabold text-white transition hover:bg-red-900 active:scale-[0.98]"
+                        >
+                          Làm bài <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                        {latest && (
+                          <Link
+                            href={`/de-thuc-chien/${s.id}?review=${encodeURIComponent(latest.id)}`}
+                            className="inline-flex h-8 w-full items-center justify-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-2 text-[11px] font-bold text-[var(--ink)] transition hover:border-[var(--muted)]"
+                          >
+                            <Eye className="h-3 w-3" /> Xem lại
+                          </Link>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </div>
       )}
 
@@ -489,18 +591,21 @@ export default function DeThucChienPage() {
             </span>
 
             <h2 id="confirm-exam-title" className="mt-3 text-lg font-black text-[var(--ink)]">
-              Bắt đầu {confirmExam.yearLabel}?
+              Bắt đầu {confirmExam.label}?
             </h2>
 
             <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
-              Tiếng Anh · Tuyển sinh 10 TP.HCM ·{" "}
-              <strong>{confirmExam.questions.length} câu · {confirmExam.durationMinutes} phút</strong> · Thang điểm 10.
+              {confirmExam.subtitle} ·{" "}
+              <strong>
+                {confirmExam.questionCount} {confirmExam.subject === "toan" ? "bài" : "câu"} · {confirmExam.durationMinutes} phút
+              </strong>{" "}
+              · Thang điểm 10.
             </p>
 
             <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-xs leading-relaxed text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
               <p>
-                <strong>Thoát giữa chừng sẽ hủy bài đang làm.</strong> Không có chế độ luyện tập và không dùng AI trong khi làm bài.
+                <strong>Bắt buộc toàn màn hình.</strong> Thoát toàn màn hình lần 1, 2 sẽ bị cảnh báo; <strong>lần 3 sẽ xóa toàn bộ bài đang làm và báo vi phạm</strong>.
               </p>
             </div>
 
@@ -517,6 +622,11 @@ export default function DeThucChienPage() {
                 onClick={() => {
                   const target = `/de-thuc-chien/${confirmExam.id}`;
                   setConfirmExam(null);
+                  try {
+                    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+                      void document.documentElement.requestFullscreen().catch(() => {});
+                    }
+                  } catch {}
                   router.push(target);
                 }}
                 className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-red-800 text-xs font-extrabold text-white transition hover:bg-red-900 active:scale-[0.98]"

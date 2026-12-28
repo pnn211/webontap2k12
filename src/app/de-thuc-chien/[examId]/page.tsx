@@ -9,6 +9,7 @@ import {
   Clock,
   Flag,
   History,
+  Maximize2,
   RotateCcw,
   ShieldAlert,
   XCircle,
@@ -19,6 +20,11 @@ import {
   isRealAnswerCorrect,
   type RealExamQuestion,
 } from "@/data/engRealExams";
+import {
+  MATH_REFERENCE_QUESTIONS,
+  MATH_REFERENCE_SETS,
+} from "@/data/mathExams";
+import { MATH_STRUCTURE } from "@/types";
 import { SignCard } from "@/components/SignCard";
 import { DictionaryCard } from "@/components/DictionaryCard";
 import { HighlightablePassage } from "@/components/HighlightablePassage";
@@ -54,8 +60,24 @@ function RealExamRoomInner() {
   const searchParams = useSearchParams();
   const reviewId = searchParams.get("review");
   const exam = REAL_ENGLISH_EXAMS.find((e) => e.id === examId);
+  const mathSet = !exam
+    ? MATH_REFERENCE_SETS.find((s) => s.id === examId)
+    : undefined;
+  const mathQuestions = useMemo(
+    () =>
+      mathSet
+        ? mathSet.questionIds
+            .map((id) => MATH_REFERENCE_QUESTIONS.find((q) => q.id === id))
+            .filter((q): q is NonNullable<typeof q> => Boolean(q))
+        : [],
+    [mathSet]
+  );
 
-  const totalSec = (exam?.durationMinutes || 90) * 60;
+  const totalSec = exam
+    ? exam.durationMinutes * 60
+    : mathSet
+    ? 120 * 60
+    : 90 * 60;
   const [secondsLeft, setSecondsLeft] = useState(totalSec);
   const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
   const [textAnswers, setTextAnswers] = useState<Record<string, string>>({});
@@ -63,16 +85,94 @@ function RealExamRoomInner() {
   const [submitted, setSubmitted] = useState(false);
   const [reviewAttempt, setReviewAttempt] = useState<ExamAttempt | null>(null);
   const [exitOpen, setExitOpen] = useState(false);
+  const [zoomImg, setZoomImg] = useState<string | null>(null);
   const submittedRef = useRef(false);
+
+  // Fullscreen anti-cheat state
+  const [fsSupported, setFsSupported] = useState(false);
+  const [hasEnteredFs, setHasEnteredFs] = useState(false);
+  const [fsViolations, setFsViolations] = useState(0);
+  const [fsWarningOpen, setFsWarningOpen] = useState(false);
+  const [violated, setViolated] = useState(false);
+  const hasEnteredFsRef = useRef(false);
+  const violatedRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const supported = Boolean(
+      document.fullscreenEnabled && document.documentElement.requestFullscreen
+    );
+    setFsSupported(supported);
+    if (document.fullscreenElement) {
+      hasEnteredFsRef.current = true;
+      setHasEnteredFs(true);
+    }
+  }, []);
+
+  const enterFullscreen = useCallback(async () => {
+    if (typeof document === "undefined") return;
+    try {
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      }
+      hasEnteredFsRef.current = true;
+      setHasEnteredFs(true);
+      setFsWarningOpen(false);
+    } catch {
+      // Browser blocked or unsupported; allow continuing if API fails
+    }
+  }, []);
+
+  const leaveFullscreenSafely = useCallback(() => {
+    if (typeof document === "undefined") return;
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        void document.exitFullscreen().catch(() => {});
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if ((!exam && !mathSet) || reviewId || !fsSupported) return;
+    const onFsChange = () => {
+      const active = Boolean(document.fullscreenElement);
+      if (active) {
+        hasEnteredFsRef.current = true;
+        setHasEnteredFs(true);
+        setFsWarningOpen(false);
+        return;
+      }
+      if (hasEnteredFsRef.current && !submittedRef.current && !violatedRef.current) {
+        setFsViolations((prev) => {
+          const next = prev + 1;
+          if (next >= 3) {
+            violatedRef.current = true;
+            setViolated(true);
+            setFsWarningOpen(false);
+            setMcqAnswers({});
+            setTextAnswers({});
+            setFlagged({});
+            setSecondsLeft(totalSec);
+          } else {
+            setFsWarningOpen(true);
+          }
+          return next;
+        });
+      }
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, [exam, mathSet, reviewId, fsSupported, totalSec]);
 
   // Load saved attempt when opening ?review=<attemptId>
   useEffect(() => {
-    if (!exam || !reviewId) {
+    const activeId = exam?.id || mathSet?.id;
+    if (!activeId || !reviewId) {
       setReviewAttempt(null);
       return;
     }
     const found = getAttempts().find(
-      (a) => a.id === reviewId && a.examId === exam.id
+      (a) => a.id === reviewId && a.examId === activeId
     );
     if (!found) return;
     setReviewAttempt(found);
@@ -114,37 +214,60 @@ function RealExamRoomInner() {
   );
 
   const handleSubmit = useCallback(() => {
-    if (!exam || submittedRef.current) return;
-    submittedRef.current = true;
+    if (submittedRef.current || violatedRef.current) return;
+    if (exam) {
+      submittedRef.current = true;
+      const correct = exam.questions.filter((q) =>
+        isRealAnswerCorrect(q, mcqAnswers, textAnswers)
+      ).length;
+      const wrongIds = exam.questions
+        .filter((q) => !isRealAnswerCorrect(q, mcqAnswers, textAnswers))
+        .map((q) => q.id);
+      const score = Number(((correct / exam.questions.length) * 10).toFixed(2));
 
-    const correct = exam.questions.filter((q) =>
-      isRealAnswerCorrect(q, mcqAnswers, textAnswers)
-    ).length;
-    const wrongIds = exam.questions
-      .filter((q) => !isRealAnswerCorrect(q, mcqAnswers, textAnswers))
-      .map((q) => q.id);
-    const score = Number(((correct / exam.questions.length) * 10).toFixed(2));
-
-    saveAttempt({
-      id: `real-${exam.id}-${Date.now()}`,
-      examId: exam.id,
-      examTitle: exam.title,
-      subject: "anh",
-      score,
-      correctCount: correct,
-      totalCount: exam.questions.length,
-      wrongQuestionIds: wrongIds,
-      durationSeconds: Math.max(0, totalSec - secondsLeft),
-      createdAt: new Date().toISOString(),
-      mcqAnswers,
-      textAnswers,
-    });
-    setSubmitted(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [exam, mcqAnswers, textAnswers, secondsLeft, totalSec]);
+      saveAttempt({
+        id: `real-${exam.id}-${Date.now()}`,
+        examId: exam.id,
+        examTitle: exam.title,
+        subject: "anh",
+        score,
+        correctCount: correct,
+        totalCount: exam.questions.length,
+        wrongQuestionIds: wrongIds,
+        durationSeconds: Math.max(0, totalSec - secondsLeft),
+        createdAt: new Date().toISOString(),
+        mcqAnswers,
+        textAnswers,
+      });
+      setSubmitted(true);
+      leaveFullscreenSafely();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (mathSet) {
+      submittedRef.current = true;
+      saveAttempt({
+        id: `real-${mathSet.id}-${Date.now()}`,
+        examId: mathSet.id,
+        examTitle: mathSet.title,
+        subject: "toan",
+        score: 0,
+        correctCount: 0,
+        totalCount: mathQuestions.length,
+        wrongQuestionIds: [],
+        durationSeconds: Math.max(0, totalSec - secondsLeft),
+        createdAt: new Date().toISOString(),
+        textAnswers,
+      });
+      setSubmitted(true);
+      leaveFullscreenSafely();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [exam, mathSet, mathQuestions.length, mcqAnswers, textAnswers, secondsLeft, totalSec, leaveFullscreenSafely]);
 
   useEffect(() => {
-    if (!exam || submitted) return;
+    if ((!exam && !mathSet) || submitted || violated) return;
+    if (fsSupported && !reviewId && !hasEnteredFs) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -156,12 +279,14 @@ function RealExamRoomInner() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [exam, submitted, handleSubmit]);
+  }, [exam, mathSet, submitted, violated, fsSupported, reviewId, hasEnteredFs, handleSubmit]);
 
   // Warn before reloading/closing tab during active exam (progress is NOT saved)
   useEffect(() => {
-    if (!exam || submitted) return;
-    const answeredCount = exam.questions.filter(isAnswered).length;
+    if ((!exam && !mathSet) || submitted || violated) return;
+    const answeredCount = exam
+      ? exam.questions.filter(isAnswered).length
+      : mathQuestions.filter((q) => Boolean(textAnswers[q.id]?.trim())).length;
     if (answeredCount === 0) return;
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
@@ -169,18 +294,23 @@ function RealExamRoomInner() {
     };
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [exam, submitted, isAnswered]);
+  }, [exam, mathSet, mathQuestions, submitted, violated, isAnswered, textAnswers]);
 
   const resetExam = () => {
     submittedRef.current = false;
+    violatedRef.current = false;
+    setViolated(false);
+    setFsViolations(0);
+    setFsWarningOpen(false);
     setReviewAttempt(null);
     setMcqAnswers({});
     setTextAnswers({});
     setFlagged({});
     setSecondsLeft(totalSec);
     setSubmitted(false);
-    if (reviewId && exam) {
-      router.replace(`/de-thuc-chien/${exam.id}`);
+    const activeId = exam?.id || mathSet?.id;
+    if (reviewId && activeId) {
+      router.replace(`/de-thuc-chien/${activeId}`);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -195,7 +325,7 @@ function RealExamRoomInner() {
     return map;
   }, [exam]);
 
-  if (!exam) {
+  if (!exam && !mathSet) {
     return (
       <div className="mx-auto max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center shadow-sm">
         <h1 className="text-xl font-black text-[var(--ink)]">
@@ -213,6 +343,343 @@ function RealExamRoomInner() {
       </div>
     );
   }
+
+  if (violated) {
+    return (
+      <div className="mx-auto max-w-lg rounded-3xl border-2 border-rose-400 bg-rose-50/90 p-8 text-center shadow-lg dark:border-rose-700 dark:bg-rose-950/60">
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-rose-600 text-white shadow-md">
+          <ShieldAlert className="h-7 w-7" />
+        </span>
+        <h1 className="mt-4 text-xl font-black uppercase tracking-wide text-rose-800 dark:text-rose-200">
+          Báo vi phạm quy chế thi
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-rose-900/90 dark:text-rose-200/90">
+          Bạn đã thoát khỏi chế độ toàn màn hình <strong>3 lần</strong>. Toàn bộ tiến trình và bài làm đang thực hiện đã bị <strong>xóa và hủy kết quả</strong>.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              leaveFullscreenSafely();
+              router.push("/de-thuc-chien");
+            }}
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-rose-700 px-5 text-xs font-extrabold text-white hover:bg-rose-800"
+          >
+            <ArrowLeft className="h-4 w-4" /> Về danh sách Đề thực chiến
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              resetExam();
+              void enterFullscreen();
+            }}
+            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-rose-300 bg-white px-4 text-xs font-bold text-rose-800 hover:bg-rose-50 dark:border-rose-700 dark:bg-transparent dark:text-rose-200"
+          >
+            <RotateCcw className="h-3.5 w-3.5" /> Làm lại từ đầu
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const fullscreenOverlays = (
+    <>
+      {fsSupported && !reviewId && !submitted && !hasEnteredFs && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 text-center shadow-2xl">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-red-800 text-amber-300">
+              <Maximize2 className="h-6 w-6" />
+            </span>
+            <h2 className="mt-4 text-lg font-black text-[var(--ink)]">
+              Chế độ Toàn màn hình bắt buộc
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
+              Phòng thi thực chiến yêu cầu bật toàn màn hình trong suốt quá trình làm bài. Thoát ra lần 1, 2 sẽ bị cảnh cáo; <strong>lần 3 sẽ xóa toàn bộ tiến trình đang làm và báo vi phạm</strong>.
+            </p>
+            <div className="mt-5 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => void enterFullscreen()}
+                className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-800 text-sm font-extrabold text-white hover:bg-red-900"
+              >
+                <Maximize2 className="h-4 w-4" /> Vào toàn màn hình &amp; làm bài
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/de-thuc-chien")}
+                className="inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-xl border border-[var(--line)] text-xs font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+              >
+                Quay lại
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {fsWarningOpen && !submitted && !violated && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border-2 border-amber-400 bg-[var(--surface)] p-6 text-center shadow-2xl">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+              <AlertTriangle className="h-6 w-6" />
+            </span>
+            <h2 className="mt-3 text-lg font-black text-amber-800 dark:text-amber-300">
+              Cảnh báo vi phạm lần {fsViolations}/3
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--ink)]/90">
+              {fsViolations === 1
+                ? "Bạn vừa thoát khỏi chế độ toàn màn hình. Vui lòng quay lại toàn màn hình ngay để tiếp tục làm bài."
+                : "Cảnh báo lần 2! Nếu bạn thoát chế độ toàn màn hình thêm 1 lần nữa, toàn bộ bài đang làm sẽ bị XÓA và báo vi phạm."}
+            </p>
+            <button
+              type="button"
+              onClick={() => void enterFullscreen()}
+              className="mt-5 inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-800 text-sm font-extrabold text-white hover:bg-red-900"
+            >
+              <Maximize2 className="h-4 w-4" /> Quay lại toàn màn hình
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  if (mathSet) {
+    const mathAnsweredCount = mathQuestions.filter((q) =>
+      Boolean(textAnswers[q.id]?.trim())
+    ).length;
+    const isLowTime = secondsLeft <= 300 && !submitted;
+    const usedSeconds = reviewAttempt
+      ? reviewAttempt.durationSeconds
+      : Math.max(0, totalSec - secondsLeft);
+
+    return (
+      <div className="mx-auto max-w-5xl space-y-4 sm:space-y-5">
+        {fullscreenOverlays}
+
+        <div className="sticky top-2 z-30 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 px-3.5 py-2.5 shadow-sm backdrop-blur-sm sm:px-5 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (!submitted && mathAnsweredCount > 0) setExitOpen(true);
+                else {
+                  leaveFullscreenSafely();
+                  router.push("/de-thuc-chien");
+                }
+              }}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-[var(--muted)] hover:bg-[var(--pill-bg)] hover:text-[var(--ink)]"
+            >
+              <ArrowLeft className="h-4 w-4" /> Thoát
+            </button>
+            <div className="hidden h-5 w-px bg-[var(--line)] sm:block" />
+            <div className="min-w-0">
+              <p className="truncate text-xs font-black sm:text-sm">{mathSet.title}</p>
+              <p className="text-[11px] font-semibold text-[var(--muted)]">
+                Thực chiến Toán · {mathQuestions.length} bài tự luận · Không AI
+                {fsSupported && !submitted && fsViolations > 0 && (
+                  <span className="ml-2 text-amber-700 dark:text-amber-300">
+                    · Cảnh báo: {fsViolations}/3
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black tabular-nums sm:px-3.5 sm:text-sm ${
+                isLowTime
+                  ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                  : "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300"
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              {formatClock(secondsLeft)}
+            </span>
+            {!submitted && (
+              <button
+                type="button"
+                onClick={handleSubmit}
+                className="h-9 cursor-pointer rounded-full bg-red-800 px-4 text-xs font-extrabold text-white transition hover:bg-red-900 active:scale-95 sm:px-5"
+              >
+                Nộp bài
+              </button>
+            )}
+          </div>
+        </div>
+
+        {submitted && (
+          <div className="animate-card-rise rounded-2xl border-2 border-emerald-400 bg-emerald-50/70 p-5 text-center shadow-sm dark:border-emerald-700 dark:bg-emerald-950/30">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              {reviewAttempt ? "Xem lại bài thực chiến Toán" : "Đã hoàn thành bài thực chiến Toán"}
+            </p>
+            <p className="mt-1.5 text-sm font-bold text-[var(--ink)]">
+              Thời gian làm bài: {formatClock(usedSeconds)} · Đáp án chi tiết từng bài đã được mở ở bên dưới để bạn tự đối chiếu.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={resetExam}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-red-800 px-4 py-2 text-xs font-bold text-white hover:bg-red-900"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Làm lại đề này
+              </button>
+              <Link
+                href="/de-thuc-chien"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-xs font-bold text-[var(--ink)]"
+              >
+                Về Đề thực chiến
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <div className="space-y-4">
+          {mathQuestions.map((q) => {
+            const struct = MATH_STRUCTURE.find((s) => s.id === q.category);
+            return (
+              <article
+                key={q.id}
+                className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xs"
+              >
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-red-800 px-3 py-0.5 text-xs font-bold text-white">
+                    {struct?.label || "Toán"} {struct ? `(${struct.points})` : ""}
+                  </span>
+                </div>
+
+                <div className="rounded-xl border border-[var(--line)] bg-[var(--pill-bg)] p-4">
+                  <MathText
+                    content={q.prompt}
+                    className="text-[15px] font-medium text-[var(--ink)]"
+                  />
+                  {q.promptImages && q.promptImages.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      {q.promptImages.map((src, idx) => (
+                        <button
+                          key={src + idx}
+                          type="button"
+                          onClick={() => setZoomImg(src)}
+                          className="group cursor-zoom-in overflow-hidden rounded-xl border border-[var(--line)] bg-white p-1.5 shadow-xs"
+                        >
+                          <img
+                            src={src}
+                            alt={`Hình minh họa ${q.id}`}
+                            className="max-h-72 w-auto max-w-full rounded-lg object-contain"
+                            loading="lazy"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {!submitted && (
+                  <textarea
+                    value={textAnswers[q.id] || ""}
+                    onChange={(e) =>
+                      setTextAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
+                    }
+                    rows={3}
+                    placeholder="Nháp hoặc ghi chú bài làm của bạn tại đây (không bắt buộc)..."
+                    className="mt-3 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3 text-sm outline-none focus:border-red-400"
+                  />
+                )}
+
+                {submitted && (
+                  <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4 text-sm">
+                    <p className="mb-2 text-xs font-extrabold uppercase tracking-wider text-red-800 dark:text-amber-300">
+                      Lời giải chi tiết
+                    </p>
+                    {q.solutionImage && (
+                      <button
+                        type="button"
+                        onClick={() => setZoomImg(q.solutionImage!)}
+                        className="mb-3 block cursor-zoom-in rounded-lg border border-[var(--line)] bg-white p-1"
+                      >
+                        <img
+                          src={q.solutionImage}
+                          alt="Hình lời giải"
+                          className="max-h-80 max-w-full rounded object-contain"
+                        />
+                      </button>
+                    )}
+                    <MathText content={q.solution} />
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+
+        {zoomImg && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            onClick={() => setZoomImg(null)}
+          >
+            <div
+              className="relative max-h-[90vh] max-w-4xl overflow-auto rounded-2xl bg-white p-3 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <img
+                src={zoomImg}
+                alt="Phóng to hình"
+                className="max-h-[82vh] w-auto max-w-full object-contain"
+              />
+              <button
+                type="button"
+                onClick={() => setZoomImg(null)}
+                className="mt-2 w-full cursor-pointer rounded-xl bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-700"
+              >
+                Đóng ảnh
+              </button>
+            </div>
+          </div>
+        )}
+
+        {exitOpen && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
+            onClick={() => setExitOpen(false)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="animate-chat-pop w-full max-w-sm rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-2xl"
+            >
+              <div className="flex items-center gap-2.5 text-rose-700 dark:text-rose-300">
+                <AlertTriangle className="h-5 w-5 shrink-0" />
+                <h3 className="text-base font-black">Thoát phòng thi thực chiến?</h3>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
+                Nếu thoát lúc này, toàn bộ bài đang làm sẽ <strong>bị mất và không được lưu</strong>.
+              </p>
+              <div className="mt-4 flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => setExitOpen(false)}
+                  className="h-10 w-full cursor-pointer rounded-xl bg-red-800 text-xs font-extrabold text-white hover:bg-red-900"
+                >
+                  Ở lại làm bài tiếp
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    leaveFullscreenSafely();
+                    router.push("/de-thuc-chien");
+                  }}
+                  className="h-10 w-full cursor-pointer rounded-xl border border-rose-300 text-xs font-bold text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300"
+                >
+                  Thoát và hủy bài làm
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (!exam) return null;
 
   const answeredCount = exam.questions.filter(isAnswered).length;
   const correctCount =
@@ -237,6 +704,7 @@ function RealExamRoomInner() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 sm:space-y-5">
+      {fullscreenOverlays}
       {/* Sticky Top Exam Bar */}
       <div className="sticky top-2 z-30 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/95 px-3.5 py-2.5 shadow-sm backdrop-blur-sm sm:px-5 sm:py-3">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -702,7 +1170,10 @@ function RealExamRoomInner() {
               </button>
               <button
                 type="button"
-                onClick={() => router.push("/de-thuc-chien")}
+                onClick={() => {
+                  leaveFullscreenSafely();
+                  router.push("/de-thuc-chien");
+                }}
                 className="h-10 w-full cursor-pointer rounded-xl border border-rose-300 text-xs font-bold text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/40"
               >
                 Thoát và hủy bài làm
