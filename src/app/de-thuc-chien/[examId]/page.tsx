@@ -461,7 +461,7 @@ function RealExamRoomInner() {
             <button
               type="button"
               onClick={() => {
-                if (!submitted && mathAnsweredCount > 0) setExitOpen(true);
+                if (!submitted) setExitOpen(true);
                 else {
                   leaveFullscreenSafely();
                   router.push("/de-thuc-chien");
@@ -573,18 +573,6 @@ function RealExamRoomInner() {
                     </div>
                   )}
                 </div>
-
-                {!submitted && (
-                  <textarea
-                    value={textAnswers[q.id] || ""}
-                    onChange={(e) =>
-                      setTextAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))
-                    }
-                    rows={3}
-                    placeholder="Nháp hoặc ghi chú bài làm của bạn tại đây (không bắt buộc)..."
-                    className="mt-3 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3 text-sm outline-none focus:border-red-400"
-                  />
-                )}
 
                 {submitted && (
                   <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4 text-sm">
