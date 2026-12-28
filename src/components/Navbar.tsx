@@ -44,6 +44,7 @@ const TABS = [
 
 const MOBILE_BOTTOM_TABS = [
   { href: "/", label: "Trang chủ", icon: Home, match: ["/"] },
+  { href: "/toan", label: "Toán", icon: Calculator, match: ["/toan"] },
   {
     href: "/tieng-anh",
     label: "Tiếng Anh",
@@ -193,7 +194,7 @@ export function Navbar() {
   const mobileActiveIndex = (() => {
     const idx = MOBILE_BOTTOM_TABS.findIndex(({ match }) => isActive(match));
     if (idx >= 0) return idx;
-    if (mobileOpen || isActive(["/toan", "/tien-do", "/quan-tri", "/login", "/gioi-thieu"])) {
+    if (mobileOpen || isActive(["/tien-do", "/quan-tri", "/login", "/gioi-thieu"])) {
       return MOBILE_BOTTOM_TABS.length;
     }
     return -1;
@@ -567,7 +568,7 @@ export function Navbar() {
                 mobileItemRefs.current[idx] = node;
               }}
               href={href}
-              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[10px] font-bold transition-colors duration-200 active:scale-95 ${
+              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9.5px] font-bold transition-colors duration-200 active:scale-95 sm:text-[10px] ${
                 active
                   ? "text-red-800 dark:text-[#f0cf82]"
                   : "text-[var(--muted)] hover:text-[var(--ink)]"
