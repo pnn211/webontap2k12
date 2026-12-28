@@ -18,12 +18,25 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
+  const [nextPath, setNextPath] = useState("/");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "signup") {
+      setMode("signup");
+    }
+    const n = params.get("next");
+    if (n && n.startsWith("/") && !n.startsWith("//")) {
+      setNextPath(n);
+    }
+  }, []);
 
   useEffect(() => {
     if (!loading && user) {
-      router.replace("/");
+      router.replace(nextPath);
     }
-  }, [loading, user, router]);
+  }, [loading, user, router, nextPath]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -59,7 +72,7 @@ export default function LoginPage() {
       setError(res.error);
       return;
     }
-    router.replace("/");
+    router.replace(nextPath);
     router.refresh();
   }
 
@@ -80,7 +93,7 @@ export default function LoginPage() {
           <p className="mt-1 text-sm text-[var(--muted)]">
             {mode === "forgot"
               ? "Nhập Email đã đăng ký để nhận link đặt lại mật khẩu."
-              : "Lưu trữ hồ sơ cá nhân, tiến độ Flashcard và lịch sử điểm thi."}
+              : "Bắt buộc đăng ký hoặc đăng nhập tài khoản để vào học, làm đề và lưu tiến độ."}
           </p>
         </div>
 
