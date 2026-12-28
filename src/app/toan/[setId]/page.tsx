@@ -13,24 +13,30 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MATH_SETS, SAMPLE_QUESTIONS } from "@/data/sampleData";
+import { MATH_REFERENCE_QUESTIONS, MATH_REFERENCE_SETS } from "@/data/mathExams";
 import { MATH_STRUCTURE } from "@/types";
 import { MathText } from "@/components/MathText";
 import { getBookmarks, toggleBookmark } from "@/lib/storage";
 
 export default function ToanSetPage() {
   const { setId } = useParams<{ setId: string }>();
-  const currentSet = MATH_SETS.find((s) => s.id === setId) || MATH_SETS[0];
+  const allSets = [...MATH_REFERENCE_SETS, ...MATH_SETS];
+  const currentSet = allSets.find((s) => s.id === setId) || allSets[0];
 
   const [search, setSearch] = useState("");
   const [openSolutions, setOpenSolutions] = useState<Record<string, boolean>>({});
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
   const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const [zoomImg, setZoomImg] = useState<string | null>(null);
 
   useEffect(() => {
     setBookmarks(getBookmarks());
   }, []);
 
-  const mathQuestions = SAMPLE_QUESTIONS.filter((q) => q.subject === "toan");
+  const mathQuestions = [
+    ...MATH_REFERENCE_QUESTIONS,
+    ...SAMPLE_QUESTIONS.filter((q) => q.subject === "toan"),
+  ];
   const baseList = currentSet
     ? currentSet.questionIds
         .map((id) => mathQuestions.find((q) => q.id === id))
@@ -135,6 +141,29 @@ export default function ToanSetPage() {
 
               <div className="rounded-xl bg-[var(--bg)] p-4">
                 <MathText content={q.prompt} className="text-[15px]" />
+                {q.promptImages && q.promptImages.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {q.promptImages.map((src, idx) => (
+                      <button
+                        key={src + idx}
+                        type="button"
+                        onClick={() => setZoomImg(src)}
+                        className="group relative cursor-zoom-in overflow-hidden rounded-xl border border-[var(--line)] bg-white p-1.5 shadow-sm transition hover:border-red-400"
+                        title="Bấm để phóng to hình gốc"
+                      >
+                        <img
+                          src={src}
+                          alt={`Hình minh họa ${q.id} (${idx + 1})`}
+                          className="max-h-72 w-auto max-w-full rounded-lg object-contain"
+                          loading="lazy"
+                        />
+                        <span className="mt-1 block text-center text-[11px] font-semibold text-slate-500 group-hover:text-red-700">
+                          Bấm để phóng to
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -193,11 +222,17 @@ export default function ToanSetPage() {
                     Lời giải chi tiết
                   </p>
                   {q.solutionImage && (
-                    <img
-                      src={q.solutionImage}
-                      alt="Ảnh lời giải cắt từ đề"
-                      className="mb-3 max-w-full rounded-lg border border-[var(--line)] bg-white p-1"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => setZoomImg(q.solutionImage!)}
+                      className="mb-3 block cursor-zoom-in rounded-lg border border-[var(--line)] bg-white p-1"
+                    >
+                      <img
+                        src={q.solutionImage}
+                        alt="Ảnh lời giải cắt từ đề"
+                        className="max-h-80 max-w-full rounded object-contain"
+                      />
+                    </button>
                   )}
                   {q.solution && <MathText content={q.solution} />}
                 </div>
@@ -212,6 +247,31 @@ export default function ToanSetPage() {
           </div>
         )}
       </div>
+
+      {zoomImg && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setZoomImg(null)}
+        >
+          <div
+            className="relative max-h-[90vh] max-w-4xl overflow-auto rounded-2xl bg-white p-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <img
+              src={zoomImg}
+              alt="Phóng to hình đề thi"
+              className="max-h-[82vh] w-auto max-w-full object-contain"
+            />
+            <button
+              type="button"
+              onClick={() => setZoomImg(null)}
+              className="mt-2 w-full cursor-pointer rounded-xl bg-slate-900 py-2 text-xs font-bold text-white hover:bg-slate-700"
+            >
+              Đóng ảnh
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -43,6 +43,7 @@ export interface QuestionItem {
   qtype: "mcq" | "essay" | "input";
   points?: number;
   prompt: string;
+  promptImages?: string[];
   options?: string[];
   correctIndex?: number;
   answer?: string;
@@ -84,6 +85,8 @@ export interface MathExamSet {
   title: string;
   description: string;
   questionIds: string[];
+  cum?: number;
+  deSo?: number;
 }
 
 export interface ExamSet {
