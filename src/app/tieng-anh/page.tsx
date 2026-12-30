@@ -4,7 +4,9 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookA,
+  BookOpen,
   BookOpenText,
+  Clock,
   Eye,
   FilePenLine,
   Headphones,
@@ -13,10 +15,12 @@ import {
   PenLine,
   Signpost,
   SpellCheck2,
+  Timer,
   Type,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SAMPLE_DECKS, SAMPLE_QUESTIONS } from "@/data/sampleData";
+import { PRACTICE_ENGLISH_EXAMS, isRealAnswerCorrect } from "@/data/engRealExams";
 import { PRONUNCIATION_TESTS } from "@/data/engPronunciation";
 import { STRESS_TESTS } from "@/data/engStress";
 import { MCQ_TESTS } from "@/data/engMcq";
@@ -34,6 +38,7 @@ import {
   getEnglishProgress,
   getMasteredCards,
 } from "@/lib/storage";
+import type { ExamAttempt } from "@/types";
 
 const SKILL_META: Record<
   EnglishCategory,
@@ -97,22 +102,41 @@ const SKILL_META: Record<
 };
 
 export default function TiengAnhPage() {
-  const [tab, setTab] = useState<"flashcard" | "chuyen-de">("flashcard");
+  const [tab, setTab] = useState<"flashcard" | "chuyen-de" | "luyen-de">("flashcard");
   const [mastered, setMastered] = useState<string[]>([]);
   const [progress, setProgress] = useState<Record<string, number>>({});
   const [attemptIds, setAttemptIds] = useState<string[]>([]);
+  const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
+  const [examPracticeMap, setExamPracticeMap] = useState<
+    Record<
+      string,
+      {
+        mcq?: Record<string, number>;
+        text?: Record<string, string>;
+        checked?: Record<string, boolean>;
+      }
+    >
+  >({});
   const [previewDeck, setPreviewDeck] = useState<FlashcardDeck | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requested = params.get("tab");
-    if (requested === "chuyen-de" || requested === "flashcard") {
+    if (requested === "chuyen-de" || requested === "flashcard" || requested === "luyen-de") {
       setTab(requested);
     }
     const load = () => {
       setMastered(getMasteredCards());
       setProgress(getEnglishProgress());
-      setAttemptIds(getAttempts().map((a) => a.examId));
+      const allAttempts = getAttempts();
+      setAttempts(allAttempts);
+      setAttemptIds(allAttempts.map((a) => a.examId));
+      try {
+        const raw = window.localStorage.getItem("v10_eng_exam_practice_v1");
+        setExamPracticeMap(raw ? JSON.parse(raw) : {});
+      } catch {
+        setExamPracticeMap({});
+      }
     };
     load();
     window.addEventListener(PROGRESS_SYNC_EVENT, load);
@@ -134,8 +158,8 @@ export default function TiengAnhPage() {
           Chọn phần muốn ôn luyện bên dưới.
         </p>
 
-        {/* 2 Compact Side-by-Side Feature Selector Cards */}
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5">
+        {/* 3 Compact Side-by-Side Feature Selector Cards */}
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3.5">
           <button
             type="button"
             onClick={() => setTab("flashcard")}
@@ -221,6 +245,49 @@ export default function TiengAnhPage() {
               {ENGLISH_SKILLS.length} phần
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setTab("luyen-de")}
+            className={`group flex cursor-pointer flex-col justify-between gap-2 rounded-2xl border-2 p-3 text-left transition-all duration-300 ease-out active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4 ${
+              tab === "luyen-de"
+                ? "border-indigo-700 bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-md"
+                : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-sm"
+            }`}
+          >
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <span
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${
+                  tab === "luyen-de"
+                    ? "bg-white/20 text-white"
+                    : "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                }`}
+              >
+                <Timer className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black leading-tight sm:text-base">
+                  Luyện đề
+                </p>
+                <p
+                  className={`mt-0.5 hidden truncate text-xs sm:block ${
+                    tab === "luyen-de" ? "text-white/85" : "text-[var(--muted)]"
+                  }`}
+                >
+                  Đề tổng hợp 40 câu
+                </p>
+              </div>
+            </div>
+            <span
+              className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+                tab === "luyen-de"
+                  ? "bg-white/25 text-white"
+                  : "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+              }`}
+            >
+              {PRACTICE_ENGLISH_EXAMS.length} đề
+            </span>
+          </button>
         </div>
       </div>
 
@@ -290,7 +357,7 @@ export default function TiengAnhPage() {
             );
           })}
         </div>
-      ) : (
+      ) : tab === "chuyen-de" ? (
         <div key="chuyen-de" className="animate-panel-switch grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
           {ENGLISH_SKILLS.map((sk, idx) => {
             const tests =
@@ -396,6 +463,106 @@ export default function TiengAnhPage() {
               </Link>
             );
           })}
+        </div>
+      ) : (
+        <div key="luyen-de" className="animate-panel-switch space-y-4">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-xs sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-black text-[var(--ink)] sm:text-lg">
+                  Bộ {PRACTICE_ENGLISH_EXAMS.length} đề luyện tập tổng hợp Tiếng Anh
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
+                  Câu hỏi đã được xáo trộn theo từng Part (giữ nguyên thứ tự Reading &amp; Cloze). Chọn <strong>Luyện tập</strong> (xem đáp án từng câu, có AI) hoặc <strong>Thực chiến 90p</strong>.
+                </p>
+              </div>
+              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-extrabold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                40 câu / đề · 7 phần
+              </span>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
+            {PRACTICE_ENGLISH_EXAMS.map((exam, idx) => {
+              const saved = examPracticeMap[exam.id];
+              const mcqMap = saved?.mcq || {};
+              const textMap = saved?.text || {};
+              const checkedMap = saved?.checked || {};
+              const checkedCount = exam.questions.filter((q) => Boolean(checkedMap[q.id])).length;
+              const correctCount = exam.questions.filter(
+                (q) => checkedMap[q.id] && isRealAnswerCorrect(q, mcqMap, textMap)
+              ).length;
+              const pct = Math.round((checkedCount / exam.questions.length) * 100);
+              const bestAttempt = attempts
+                .filter((a) => a.examId === exam.id)
+                .reduce<ExamAttempt | null>(
+                  (best, cur) => (!best || cur.score > best.score ? cur : best),
+                  null
+                );
+
+              return (
+                <article
+                  key={exam.id}
+                  style={{ animationDelay: `${idx * 40}ms` }}
+                  className="animate-card-rise flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-extrabold text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300">
+                        {exam.yearLabel}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--muted)]">
+                        <Clock className="h-3.5 w-3.5" /> {exam.durationMinutes}p · {exam.questions.length} câu
+                      </span>
+                    </div>
+
+                    <h3 className="mt-2.5 text-base font-black text-[var(--ink)]">
+                      {exam.title}
+                    </h3>
+
+                    <div className="mt-3 rounded-xl bg-[var(--bg)] p-2.5">
+                      <div className="mb-1 flex items-center justify-between text-[11px] font-bold">
+                        <span>Luyện tập</span>
+                        <span className="text-emerald-700 dark:text-emerald-400">
+                          {correctCount}/{exam.questions.length} đúng ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--pill-bg)]">
+                        <div
+                          className="h-full rounded-full bg-emerald-500 transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-between text-[11px] text-[var(--muted)]">
+                        <span>Đã kiểm tra: {checkedCount}/{exam.questions.length}</span>
+                        <span>
+                          Thực chiến:{" "}
+                          <strong className="text-[var(--ink)]">
+                            {bestAttempt ? `${bestAttempt.score}/10` : "Chưa thi"}
+                          </strong>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-3.5 flex flex-col gap-2">
+                    <Link
+                      href={`/de-thuc-chien/${exam.id}?mode=practice`}
+                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-emerald-600 bg-emerald-50/70 text-xs font-extrabold text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" /> Luyện tập (Có AI)
+                    </Link>
+                    <Link
+                      href={`/de-thuc-chien/${exam.id}`}
+                      className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-red-800 text-xs font-extrabold text-white transition hover:bg-red-900"
+                    >
+                      <Timer className="h-3.5 w-3.5" /> Thực chiến ({exam.durationMinutes} phút)
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
       )}
 

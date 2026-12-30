@@ -12,6 +12,7 @@ import {
   Maximize2,
   RotateCcw,
   ShieldAlert,
+  Sparkles,
   XCircle,
 } from "lucide-react";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -29,7 +30,7 @@ import { SignCard } from "@/components/SignCard";
 import { DictionaryCard } from "@/components/DictionaryCard";
 import { HighlightablePassage } from "@/components/HighlightablePassage";
 import { MathText } from "@/components/MathText";
-import { getAttempts, saveAttempt, updateAttemptScore } from "@/lib/storage";
+import { PROGRESS_SYNC_EVENT, getAttempts, saveAttempt, updateAttemptScore } from "@/lib/storage";
 import type { ExamAttempt } from "@/types";
 
 function renderUnderlined(text: string) {
@@ -60,6 +61,7 @@ function RealExamRoomInner() {
   const searchParams = useSearchParams();
   const reviewId = searchParams.get("review");
   const exam = REAL_ENGLISH_EXAMS.find((e) => e.id === examId);
+  const isPractice = searchParams.get("mode") === "practice" && Boolean(exam) && !reviewId;
   const mathSet = !exam
     ? MATH_REFERENCE_SETS.find((s) => s.id === examId)
     : undefined;
@@ -82,6 +84,7 @@ function RealExamRoomInner() {
   const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
   const [textAnswers, setTextAnswers] = useState<Record<string, string>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
+  const [practiceChecked, setPracticeChecked] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
   const [reviewAttempt, setReviewAttempt] = useState<ExamAttempt | null>(null);
   const [exitOpen, setExitOpen] = useState(false);
@@ -136,7 +139,7 @@ function RealExamRoomInner() {
   }, []);
 
   useEffect(() => {
-    if ((!exam && !mathSet) || reviewId || !fsSupported) return;
+    if ((!exam && !mathSet) || reviewId || isPractice || !fsSupported) return;
     const onFsChange = () => {
       const active = Boolean(document.fullscreenElement);
       if (active) {
@@ -165,7 +168,66 @@ function RealExamRoomInner() {
     };
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
-  }, [exam, mathSet, reviewId, fsSupported, totalSec]);
+  }, [exam, mathSet, reviewId, isPractice, fsSupported, totalSec]);
+
+  // Load saved practice progress for ?mode=practice
+  useEffect(() => {
+    if (!isPractice || !exam || typeof window === "undefined") return;
+    try {
+      const raw = window.localStorage.getItem("v10_eng_exam_practice_v1");
+      if (!raw) return;
+      const all = JSON.parse(raw) as Record<
+        string,
+        {
+          mcq?: Record<string, number>;
+          text?: Record<string, string>;
+          checked?: Record<string, boolean>;
+        }
+      >;
+      const saved = all[exam.id];
+      if (saved) {
+        setMcqAnswers(saved.mcq || {});
+        setTextAnswers(saved.text || {});
+        setPracticeChecked(saved.checked || {});
+      }
+    } catch {}
+  }, [isPractice, exam]);
+
+  const persistPractice = useCallback(
+    (
+      nextMcq: Record<string, number>,
+      nextText: Record<string, string>,
+      nextChecked: Record<string, boolean>
+    ) => {
+      if (!isPractice || !exam || typeof window === "undefined") return;
+      try {
+        const raw = window.localStorage.getItem("v10_eng_exam_practice_v1");
+        const all = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+        all[exam.id] = { mcq: nextMcq, text: nextText, checked: nextChecked };
+        window.localStorage.setItem("v10_eng_exam_practice_v1", JSON.stringify(all));
+        window.dispatchEvent(new Event(PROGRESS_SYNC_EVENT));
+      } catch {}
+    },
+    [isPractice, exam]
+  );
+
+  const askAiForQuestion = useCallback(
+    (q: RealExamQuestion) => {
+      const sec = exam?.sections.find((s) => s.part === q.part);
+      const optsText = q.options
+        ? "\n" +
+          q.options
+            .map((o, idx) => `${String.fromCharCode(65 + idx)}. ${o.replace(/\*\*/g, "")}`)
+            .join("\n")
+        : "";
+      const passageSnippet = sec?.passage
+        ? `\nĐoạn văn tham khảo (${sec.title}):\n${sec.passage.slice(0, 600)}...`
+        : "";
+      const prompt = `Giải thích chi tiết giúp mình câu ${q.num} (${sec?.title || q.part}) trong ${exam?.title || "đề Tiếng Anh"}:\n${q.prompt}${q.baseWord ? ` (${q.baseWord})` : ""}${q.rewritePrefix ? `\nViết lại bắt đầu bằng: ${q.rewritePrefix}` : ""}${optsText}${passageSnippet}`;
+      window.dispatchEvent(new CustomEvent("ask-ai", { detail: { prompt } }));
+    },
+    [exam]
+  );
 
   // Load saved attempt when opening ?review=<attemptId>
   useEffect(() => {
@@ -276,7 +338,7 @@ function RealExamRoomInner() {
   }, [exam, mathSet, mathQuestions.length, mcqAnswers, textAnswers, secondsLeft, totalSec, leaveFullscreenSafely]);
 
   useEffect(() => {
-    if ((!exam && !mathSet) || submitted || violated) return;
+    if ((!exam && !mathSet) || submitted || violated || isPractice) return;
     if (fsSupported && !reviewId && !hasEnteredFs) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => {
@@ -289,11 +351,11 @@ function RealExamRoomInner() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [exam, mathSet, submitted, violated, fsSupported, reviewId, hasEnteredFs, handleSubmit]);
+  }, [exam, mathSet, submitted, violated, isPractice, fsSupported, reviewId, hasEnteredFs, handleSubmit]);
 
   // Warn before reloading/closing tab during active exam (progress is NOT saved)
   useEffect(() => {
-    if ((!exam && !mathSet) || submitted || violated) return;
+    if ((!exam && !mathSet) || submitted || violated || isPractice) return;
     const answeredCount = exam
       ? exam.questions.filter(isAnswered).length
       : mathQuestions.filter((q) => Boolean(textAnswers[q.id]?.trim())).length;
@@ -316,6 +378,8 @@ function RealExamRoomInner() {
     setMcqAnswers({});
     setTextAnswers({});
     setFlagged({});
+    setPracticeChecked({});
+    persistPractice({}, {}, {});
     setSecondsLeft(totalSec);
     setSubmitted(false);
     const activeId = exam?.id || mathSet?.id;
@@ -392,7 +456,7 @@ function RealExamRoomInner() {
     );
   }
 
-  const fullscreenOverlays = (
+  const fullscreenOverlays = isPractice ? null : (
     <>
       {fsSupported && !reviewId && !submitted && !hasEnteredFs && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
@@ -760,8 +824,13 @@ function RealExamRoomInner() {
           <button
             type="button"
             onClick={() => {
-              if (!submitted && answeredCount > 0) setExitOpen(true);
-              else router.push("/de-thuc-chien");
+              if (isPractice) {
+                router.push("/tieng-anh?tab=luyen-de");
+              } else if (!submitted && answeredCount > 0) {
+                setExitOpen(true);
+              } else {
+                router.push("/de-thuc-chien");
+              }
             }}
             className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-[var(--muted)] hover:bg-[var(--pill-bg)] hover:text-[var(--ink)]"
           >
@@ -771,30 +840,51 @@ function RealExamRoomInner() {
           <div className="min-w-0">
             <p className="truncate text-xs font-black sm:text-sm">{exam.title}</p>
             <p className="text-[11px] font-semibold text-[var(--muted)]">
-              Thực chiến · {answeredCount}/{exam.questions.length} câu · Không AI
+              {isPractice
+                ? `Luyện tập · Đã làm ${answeredCount}/${exam.questions.length} câu · Có đáp án & AI`
+                : `Thực chiến · ${answeredCount}/${exam.questions.length} câu · Không AI`}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black tabular-nums sm:px-3.5 sm:text-sm ${
-              isLowTime
-                ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
-                : "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300"
-            }`}
-          >
-            <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            {formatClock(secondsLeft)}
-          </span>
-          {!submitted && (
-            <button
-              type="button"
-              onClick={handleSubmit}
-              className="h-9 cursor-pointer rounded-full bg-red-800 px-4 text-xs font-extrabold text-white transition hover:bg-red-900 active:scale-95 sm:px-5"
-            >
-              Nộp bài
-            </button>
+          {isPractice ? (
+            <>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                {exam.questions.filter((q) => practiceChecked[q.id] && isQuestionCorrect(q)).length}/
+                {exam.questions.length} đúng
+              </span>
+              <button
+                type="button"
+                onClick={resetExam}
+                className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--bg)] px-3.5 text-xs font-bold text-[var(--ink)] transition hover:border-red-300"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Làm lại
+              </button>
+            </>
+          ) : (
+            <>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-black tabular-nums sm:px-3.5 sm:text-sm ${
+                  isLowTime
+                    ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                    : "bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-amber-300"
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                {formatClock(secondsLeft)}
+              </span>
+              {!submitted && (
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  className="h-9 cursor-pointer rounded-full bg-red-800 px-4 text-xs font-extrabold text-white transition hover:bg-red-900 active:scale-95 sm:px-5"
+                >
+                  Nộp bài
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -875,8 +965,9 @@ function RealExamRoomInner() {
         {exam.questions.map((q) => {
           const done = isAnswered(q);
           const ok = isQuestionCorrect(q);
+          const showResult = submitted || (isPractice && Boolean(practiceChecked[q.id]));
           let cls = "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)]";
-          if (submitted) {
+          if (showResult) {
             cls = ok
               ? "border-emerald-500 bg-emerald-500 text-white"
               : "border-rose-500 bg-rose-500 text-white";
@@ -935,6 +1026,7 @@ function RealExamRoomInner() {
                     const typed = textAnswers[q.id] || "";
                     const ok = isQuestionCorrect(q);
                     const isFlag = Boolean(flagged[q.id]);
+                    const isChecked = submitted || (isPractice && Boolean(practiceChecked[q.id]));
 
                     return (
                       <article
@@ -948,7 +1040,18 @@ function RealExamRoomInner() {
                           </span>
 
                           <div className="flex items-center gap-2">
-                            {submitted && (
+                            {isPractice && (
+                              <button
+                                type="button"
+                                onClick={() => askAiForQuestion(q)}
+                                title="Hỏi gia sư AI câu này"
+                                aria-label="Hỏi gia sư AI câu này"
+                                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-amber-300 bg-amber-50 text-amber-700 transition hover:bg-amber-100 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-300"
+                              >
+                                <Sparkles className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                            {isChecked && (
                               <span
                                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                                   ok
@@ -967,7 +1070,7 @@ function RealExamRoomInner() {
                                 )}
                               </span>
                             )}
-                            {!submitted && (
+                            {!isChecked && !isPractice && (
                               <button
                                 type="button"
                                 onClick={() =>
@@ -1017,10 +1120,10 @@ function RealExamRoomInner() {
                               const isCorrectOpt = q.correctIndex === oi;
                               let cls =
                                 "border-[var(--line)] bg-[var(--bg)] hover:border-blue-400";
-                              if (!submitted && chosen) {
+                              if (!isChecked && chosen) {
                                 cls =
                                   "border-blue-600 bg-blue-50 text-blue-900 dark:border-blue-400 dark:bg-blue-950/50 dark:text-blue-200";
-                              } else if (submitted) {
+                              } else if (isChecked) {
                                 if (isCorrectOpt) {
                                   cls =
                                     "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200";
@@ -1037,22 +1140,25 @@ function RealExamRoomInner() {
                                   key={oi}
                                   type="button"
                                   disabled={submitted}
-                                  onClick={() =>
-                                    setMcqAnswers((prev) => ({
-                                      ...prev,
-                                      [q.id]: oi,
-                                    }))
-                                  }
+                                  onClick={() => {
+                                    const nextMcq = { ...mcqAnswers, [q.id]: oi };
+                                    setMcqAnswers(nextMcq);
+                                    if (isPractice) {
+                                      const nextChecked = { ...practiceChecked, [q.id]: true };
+                                      setPracticeChecked(nextChecked);
+                                      persistPractice(nextMcq, textAnswers, nextChecked);
+                                    }
+                                  }}
                                   className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm transition disabled:cursor-default ${cls}`}
                                 >
                                   <span className="flex items-start gap-2">
                                     <span className="font-extrabold">{letter}.</span>
                                     <span>{renderUnderlined(opt)}</span>
                                   </span>
-                                  {submitted && isCorrectOpt && (
+                                  {isChecked && isCorrectOpt && (
                                     <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                                   )}
-                                  {submitted && chosen && !isCorrectOpt && (
+                                  {isChecked && chosen && !isCorrectOpt && (
                                     <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
                                   )}
                                 </button>
@@ -1071,12 +1177,26 @@ function RealExamRoomInner() {
                                 type="text"
                                 value={typed}
                                 disabled={submitted}
-                                onChange={(e) =>
-                                  setTextAnswers((prev) => ({
-                                    ...prev,
+                                onChange={(e) => {
+                                  const nextText = {
+                                    ...textAnswers,
                                     [q.id]: e.target.value,
-                                  }))
-                                }
+                                  };
+                                  setTextAnswers(nextText);
+                                  if (isPractice && practiceChecked[q.id]) {
+                                    const nextChecked = { ...practiceChecked, [q.id]: false };
+                                    setPracticeChecked(nextChecked);
+                                    persistPractice(mcqAnswers, nextText, nextChecked);
+                                  }
+                                }}
+                                onKeyDown={(e) => {
+                                  if (isPractice && e.key === "Enter") {
+                                    e.preventDefault();
+                                    const nextChecked = { ...practiceChecked, [q.id]: true };
+                                    setPracticeChecked(nextChecked);
+                                    persistPractice(mcqAnswers, textAnswers, nextChecked);
+                                  }
+                                }}
                                 placeholder={
                                   q.rewritePrefix
                                     ? "Viết tiếp phần còn lại..."
@@ -1089,7 +1209,7 @@ function RealExamRoomInner() {
                                 autoCorrect="off"
                                 spellCheck={false}
                                 className={`h-11 min-w-[200px] flex-1 rounded-xl border px-3.5 text-sm font-semibold outline-none transition disabled:cursor-default ${
-                                  submitted
+                                  isChecked
                                     ? ok
                                       ? "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"
                                       : "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200"
@@ -1098,8 +1218,21 @@ function RealExamRoomInner() {
                                     : "border-[var(--line)] bg-[var(--bg)] focus:border-blue-500"
                                 }`}
                               />
+                              {isPractice && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const nextChecked = { ...practiceChecked, [q.id]: true };
+                                    setPracticeChecked(nextChecked);
+                                    persistPractice(mcqAnswers, textAnswers, nextChecked);
+                                  }}
+                                  className="h-11 shrink-0 cursor-pointer rounded-xl bg-emerald-700 px-4 text-xs font-extrabold text-white transition hover:bg-emerald-800 active:scale-95"
+                                >
+                                  Kiểm tra
+                                </button>
+                              )}
                             </div>
-                            {submitted && !ok && (
+                            {isChecked && !ok && (
                               <p className="text-xs font-extrabold text-rose-700 dark:text-rose-300">
                                 Đáp án tham khảo: {q.answer}
                               </p>
@@ -1107,7 +1240,7 @@ function RealExamRoomInner() {
                           </div>
                         )}
 
-                        {submitted && (
+                        {isChecked && (
                           <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-xs leading-relaxed">
                             <strong>Giải thích: </strong>
                             <MathText content={q.solution} className="inline" />
@@ -1121,7 +1254,7 @@ function RealExamRoomInner() {
             );
           })}
 
-          {!submitted && (
+          {!submitted && !isPractice && (
             <div className="flex justify-center pb-6 pt-2">
               <button
                 type="button"
@@ -1150,9 +1283,10 @@ function RealExamRoomInner() {
               {exam.questions.map((q) => {
                 const done = isAnswered(q);
                 const ok = isQuestionCorrect(q);
+                const showResult = submitted || (isPractice && Boolean(practiceChecked[q.id]));
                 let cls =
                   "border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:border-blue-400";
-                if (submitted) {
+                if (showResult) {
                   cls = ok
                     ? "border-emerald-500 bg-emerald-500 text-white"
                     : "border-rose-500 bg-rose-500 text-white";
@@ -1176,10 +1310,14 @@ function RealExamRoomInner() {
 
             <div className="flex items-start gap-2 rounded-xl bg-amber-50 p-2.5 text-[11px] leading-snug text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
               <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>Không lưu nháp khi thoát phòng thi thực chiến.</span>
+              <span>
+                {isPractice
+                  ? "Chế độ luyện tập: tự động lưu tiến độ và được hỏi Gia sư AI."
+                  : "Không lưu nháp khi thoát phòng thi thực chiến."}
+              </span>
             </div>
 
-            {!submitted && (
+            {!submitted && !isPractice && (
               <button
                 type="button"
                 onClick={handleSubmit}

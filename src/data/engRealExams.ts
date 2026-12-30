@@ -481,12 +481,133 @@ const EXAM_2022: RealEnglishExam = {
   ],
 };
 
+function createSeededRng(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffleWithRng<T>(items: T[], rng: () => number): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/**
+ * Shuffles questions across the 10 practice exams while strictly preserving:
+ * - Each Part only swaps within the same Part (Part I sub-slots: 1-2 pron, 3-4 stress, 5-14 grammar/vocab).
+ * - Part III (Cloze) and Part IV (Reading) NEVER reorder questions within a passage;
+ *   each passage + its ordered questions move together as an indivisible block.
+ * - Part VI (Dictionary Entry) keeps each dictEntry paired with its 2 questions.
+ */
+function shufflePracticeExams(exams: RealEnglishExam[]): RealEnglishExam[] {
+  if (exams.length < 2) return exams;
+  const rng = createSeededRng(20261230);
+
+  const part1PronPool = shuffleWithRng(
+    exams.flatMap((e) => e.questions.filter((q) => q.part === "I").slice(0, 2)),
+    rng
+  );
+  const part1StressPool = shuffleWithRng(
+    exams.flatMap((e) => e.questions.filter((q) => q.part === "I").slice(2, 4)),
+    rng
+  );
+  const part1RestPool = shuffleWithRng(
+    exams.flatMap((e) => e.questions.filter((q) => q.part === "I").slice(4)),
+    rng
+  );
+  const part2Pool = shuffleWithRng(
+    exams.flatMap((e) => e.questions.filter((q) => q.part === "II")),
+    rng
+  );
+  const part3Blocks = shuffleWithRng(
+    exams.map((e) => ({
+      section: e.sections.find((s) => s.part === "III")!,
+      questions: e.questions.filter((q) => q.part === "III"),
+    })),
+    rng
+  );
+  const part4Blocks = shuffleWithRng(
+    exams.map((e) => ({
+      section: e.sections.find((s) => s.part === "IV")!,
+      questions: e.questions.filter((q) => q.part === "IV"),
+    })),
+    rng
+  );
+  const part5Pool = shuffleWithRng(
+    exams.flatMap((e) => e.questions.filter((q) => q.part === "V")),
+    rng
+  );
+  const part6Blocks = shuffleWithRng(
+    exams.map((e) => ({
+      section: e.sections.find((s) => s.part === "VI")!,
+      questions: e.questions.filter((q) => q.part === "VI"),
+    })),
+    rng
+  );
+  const part7Pool = shuffleWithRng(
+    exams.flatMap((e) => e.questions.filter((q) => q.part === "VII")),
+    rng
+  );
+
+  return exams.map((exam, idx) => {
+    const p1 = [
+      ...part1PronPool.slice(idx * 2, idx * 2 + 2),
+      ...part1StressPool.slice(idx * 2, idx * 2 + 2),
+      ...part1RestPool.slice(idx * 10, idx * 10 + 10),
+    ];
+    const p2 = part2Pool.slice(idx * 2, idx * 2 + 2);
+    const p3 = part3Blocks[idx];
+    const p4 = part4Blocks[idx];
+    const p5 = part5Pool.slice(idx * 6, idx * 6 + 6);
+    const p6 = part6Blocks[idx];
+    const p7 = part7Pool.slice(idx * 4, idx * 4 + 4);
+
+    const sections = exam.sections.map((sec) => {
+      if (sec.part === "III") return p3.section;
+      if (sec.part === "IV") return p4.section;
+      if (sec.part === "VI") return p6.section;
+      return sec;
+    });
+
+    const combined = [
+      ...p1,
+      ...p2,
+      ...p3.questions,
+      ...p4.questions,
+      ...p5,
+      ...p6.questions,
+      ...p7,
+    ].map((q, qIdx) => ({
+      ...q,
+      num: qIdx + 1,
+    }));
+
+    return {
+      ...exam,
+      sections,
+      questions: combined,
+    };
+  });
+}
+
+export const PRACTICE_ENGLISH_EXAMS: RealEnglishExam[] = shufflePracticeExams([
+  ...VE_DICH_1_TO_5,
+  ...VE_DICH_6_TO_10,
+]);
+
 export const REAL_ENGLISH_EXAMS: RealEnglishExam[] = [
   EXAM_2026,
   EXAM_2025,
   EXAM_2024,
   EXAM_2023,
   EXAM_2022,
-  ...VE_DICH_1_TO_5,
-  ...VE_DICH_6_TO_10,
+  ...PRACTICE_ENGLISH_EXAMS,
 ];
