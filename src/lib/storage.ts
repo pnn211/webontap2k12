@@ -83,6 +83,7 @@ export async function clearMyStudyData(userId?: string): Promise<{
       const [attRes, fcRes] = await Promise.all([
         sb.from("exam_attempts").delete().eq("user_id", userId),
         sb.from("flashcard_progress").delete().eq("user_id", userId),
+        sb.from("daily_study_logs").delete().eq("user_id", userId),
       ]);
       if (attRes.error || fcRes.error) {
         error = attRes.error?.message || fcRes.error?.message;
@@ -126,6 +127,7 @@ export async function clearAllAdminStudyData(
         const [attRes, fcRes] = await Promise.all([
           sb.from("exam_attempts").delete().in("user_id", targetIds),
           sb.from("flashcard_progress").delete().in("user_id", targetIds),
+          sb.from("daily_study_logs").delete().in("user_id", targetIds),
         ]);
         if (!attRes.error && !fcRes.error) {
           cloudCleared = true;
@@ -136,6 +138,7 @@ export async function clearAllAdminStudyData(
             const [ownAtt, ownFc] = await Promise.all([
               sb.from("exam_attempts").delete().eq("user_id", currentUserId),
               sb.from("flashcard_progress").delete().eq("user_id", currentUserId),
+              sb.from("daily_study_logs").delete().eq("user_id", currentUserId),
             ]);
             if (!ownAtt.error && !ownFc.error) {
               partialCurrentUserCleared = true;
@@ -264,6 +267,24 @@ export async function syncProgressFromCloud(userId: string): Promise<void> {
       ...getEnglishProgress(),
     };
     writeJSON(KEYS.engProgress, mergedEng);
+
+    // 4. Daily study logs (merge cloud + local by max seconds per dateKey)
+    const { data: logRows, error: logErr } = await sb
+      .from("daily_study_logs")
+      .select("date_key, active_seconds")
+      .eq("user_id", userId);
+    if (!logErr && Array.isArray(logRows)) {
+      const localLogs = getDailyStudyLog();
+      const mergedLogs: Record<string, number> = { ...localLogs };
+      for (const row of logRows) {
+        const k = String(row.date_key || "");
+        const sec = Number(row.active_seconds || 0);
+        if (k && sec > (mergedLogs[k] || 0)) {
+          mergedLogs[k] = sec;
+        }
+      }
+      writeJSON(KEYS.dailyStudyLog, mergedLogs);
+    }
 
     notifySynced();
   } catch {
@@ -523,12 +544,48 @@ export function getDailyStudyLog(): Record<string, number> {
   return readJSON<Record<string, number>>(KEYS.dailyStudyLog, {});
 }
 
-export function addDailyStudySeconds(seconds: number): Record<string, number> {
+async function syncDailyStudyToCloud(
+  dateKey: string,
+  totalSeconds: number,
+  addSeconds: number,
+  userId?: string
+): Promise<void> {
+  const sb = getSupabase();
+  const saved = getSavedUser();
+  const uid = userId || (saved?.mode === "supabase" ? saved.id : undefined);
+  if (!sb || !uid || uid.startsWith("local-")) return;
+  try {
+    const rpcRes = await sb.rpc("upsert_daily_study_seconds", {
+      p_date_key: dateKey,
+      p_add_seconds: addSeconds,
+    });
+    if (rpcRes.error) {
+      await sb.from("daily_study_logs").upsert(
+        {
+          user_id: uid,
+          date_key: dateKey,
+          active_seconds: totalSeconds,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id,date_key" }
+      );
+    }
+  } catch {
+    // Table/RPC may not be migrated yet; local log still works
+  }
+}
+
+export function addDailyStudySeconds(
+  seconds: number,
+  userId?: string
+): Record<string, number> {
   const add = Math.max(0, Math.round(seconds));
   if (!add) return getDailyStudyLog();
   const cur = getDailyStudyLog();
   const key = getLocalDateKey();
-  const next = { ...cur, [key]: (cur[key] || 0) + add };
+  const nextTotal = (cur[key] || 0) + add;
+  const next = { ...cur, [key]: nextTotal };
   writeJSON(KEYS.dailyStudyLog, next);
+  void syncDailyStudyToCloud(key, nextTotal, add, userId);
   return next;
 }

@@ -69,6 +69,7 @@ interface StudentRow {
   topicProgress: TopicProgress[];
   lastActiveAt: string | null;
   attempts: ExamAttempt[];
+  activeDailyMap: Record<string, number>;
 }
 
 type AdminTab = "posts" | "students";
@@ -234,6 +235,7 @@ export default function QuanTriPage() {
   const [dataSource, setDataSource] = useState<"supabase" | "local">("local");
   const [flashcardBlocked, setFlashcardBlocked] = useState(false);
   const [visitColumnsMissing, setVisitColumnsMissing] = useState(false);
+  const [dailyLogsTableMissing, setDailyLogsTableMissing] = useState(false);
   const [studentSearch, setStudentSearch] = useState("");
   const [studentSort, setStudentSort] = useState<StudentSort>("exams");
   const [expandedStudentId, setExpandedStudentId] = useState<string | null>(null);
@@ -262,6 +264,7 @@ export default function QuanTriPage() {
     setStudentsError("");
     setFlashcardBlocked(false);
     setVisitColumnsMissing(false);
+    setDailyLogsTableMissing(false);
 
     const sb = getSupabase();
     if (!sb) {
@@ -296,6 +299,7 @@ export default function QuanTriPage() {
         topicProgress: computeTopicProgress(localMasteredIds),
         lastActiveAt: localAttempts[0]?.createdAt || null,
         attempts: localAttempts,
+        activeDailyMap: getDailyStudyLog(),
       };
       setStudents([row]);
       setDataSource("local");
@@ -315,10 +319,15 @@ export default function QuanTriPage() {
           .select("id, email, full_name, class_name, role, created_at")) as typeof profilesRes;
       }
 
-      const [attemptsRes, fcRes] = await Promise.all([
+      const [attemptsRes, fcRes, dailyLogsRes] = await Promise.all([
         sb.from("exam_attempts").select("*").order("created_at", { ascending: false }),
         sb.from("flashcard_progress").select("user_id, card_id, status").eq("status", "mastered"),
+        sb.from("daily_study_logs").select("user_id, date_key, active_seconds, updated_at"),
       ]);
+
+      if (dailyLogsRes.error) {
+        setDailyLogsTableMissing(true);
+      }
 
       if (profilesRes.error) {
         setStudentsError(
@@ -368,6 +377,27 @@ export default function QuanTriPage() {
         }
       }
 
+      const dailyLogsMap = new Map<string, Record<string, number>>();
+      const dailyLatestMap = new Map<string, string>();
+      if (Array.isArray(dailyLogsRes.data)) {
+        for (const r of dailyLogsRes.data) {
+          const uid = String(r.user_id || "");
+          const dk = String(r.date_key || "");
+          const sec = Number(r.active_seconds || 0);
+          const upd = r.updated_at ? String(r.updated_at) : "";
+          if (!uid || !dk) continue;
+          const mapForUser = dailyLogsMap.get(uid) || {};
+          mapForUser[dk] = Math.max(mapForUser[dk] || 0, sec);
+          dailyLogsMap.set(uid, mapForUser);
+          if (upd) {
+            const prev = dailyLatestMap.get(uid);
+            if (!prev || new Date(upd).getTime() > new Date(prev).getTime()) {
+              dailyLatestMap.set(uid, upd);
+            }
+          }
+        }
+      }
+
       const profRows = Array.isArray(profilesRes.data) ? profilesRes.data : [];
       const mapped: StudentRow[] = profRows.map((p) => {
         const row = p as Record<string, unknown>;
@@ -375,14 +405,19 @@ export default function QuanTriPage() {
         const list = attemptMap.get(id) || [];
         const scores = list.map((a) => a.score);
         const masteredIds = fcMap.get(id) || [];
-        const totalDurationSeconds = list.reduce(
-          (sum, a) => sum + (a.durationSeconds || 0),
+        const userDailyMap = dailyLogsMap.get(id) || {};
+        const mergedDays = buildDailyStudyLogs(list, userDailyMap);
+        const totalDurationSeconds = mergedDays.reduce(
+          (sum, d) => sum + d.totalSeconds,
           0
         );
         const lastSeenAt = row.last_seen_at ? String(row.last_seen_at) : null;
         const createdAt = String(row.created_at || "");
         const lastAttemptAt = list[0]?.createdAt || null;
-        const candidates = [lastSeenAt, lastAttemptAt, createdAt].filter(Boolean) as string[];
+        const lastDailyAt = dailyLatestMap.get(id) || null;
+        const candidates = [lastSeenAt, lastAttemptAt, lastDailyAt, createdAt].filter(
+          Boolean
+        ) as string[];
         const latest = candidates.sort(
           (a, b) => new Date(b).getTime() - new Date(a).getTime()
         )[0] || null;
@@ -410,6 +445,7 @@ export default function QuanTriPage() {
           topicProgress: computeTopicProgress(masteredIds),
           lastActiveAt: latest,
           attempts: list,
+          activeDailyMap: userDailyMap,
         };
       });
 
@@ -508,6 +544,7 @@ export default function QuanTriPage() {
               masteredCount: 0,
               totalDurationSeconds: 0,
               dailyLogs: [],
+              activeDailyMap: {},
               topicProgress: s.topicProgress.map((t) => ({
                 ...t,
                 mastered: 0,
@@ -1032,6 +1069,17 @@ export default function QuanTriPage() {
             </div>
           )}
 
+          {dailyLogsTableMissing && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/80 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <p>
+                Chưa có bảng <code>daily_study_logs</code> trên Supabase. Hãy chạy đoạn SQL tạo bảng{" "}
+                <code>daily_study_logs</code> &amp; hàm <code>upsert_daily_study_seconds</code> trong{" "}
+                <code>supabase/schema.sql</code> để đồng bộ log thời gian học theo ngày của mọi học sinh.
+              </p>
+            </div>
+          )}
+
           <div className="flex flex-col gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
@@ -1156,8 +1204,12 @@ export default function QuanTriPage() {
                     </button>
 
                     {isExpanded && (() => {
-                      const activeDailyMap =
-                        user && st.id === user.id ? getDailyStudyLog() : undefined;
+                      const localDailyMap =
+                        user && st.id === user.id ? getDailyStudyLog() : {};
+                      const activeDailyMap: Record<string, number> = { ...st.activeDailyMap };
+                      for (const [k, v] of Object.entries(localDailyMap)) {
+                        if (v > (activeDailyMap[k] || 0)) activeDailyMap[k] = v;
+                      }
                       const dailyLogs = buildDailyStudyLogs(st.attempts, activeDailyMap);
                       const maxDaySec = Math.max(
                         1,

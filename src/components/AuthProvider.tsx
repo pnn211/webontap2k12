@@ -174,9 +174,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!user) return;
+    // Record initial presence for today as soon as signed-in user opens the app
+    if (typeof document !== "undefined" && document.visibilityState === "visible") {
+      addDailyStudySeconds(10, user.id);
+    }
     const timer = window.setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "visible") {
-        addDailyStudySeconds(30);
+        addDailyStudySeconds(30, user.id);
       }
     }, 30_000);
     return () => window.clearInterval(timer);

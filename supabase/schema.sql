@@ -183,6 +183,40 @@ begin
   where user_id in (select id from public.profiles where role = 'teacher');
   delete from public.flashcard_progress
   where user_id in (select id from public.profiles where role = 'teacher');
+  delete from public.daily_study_logs
+  where user_id in (select id from public.profiles where role = 'teacher');
+end;
+$$ language plpgsql security definer;
+
+-- Daily study time logs (synced every ~30s while studying on any page)
+create table if not exists daily_study_logs (
+  user_id uuid references profiles(id) on delete cascade not null,
+  date_key text not null,
+  active_seconds int default 0 not null,
+  updated_at timestamptz default now() not null,
+  primary key (user_id, date_key)
+);
+
+alter table daily_study_logs enable row level security;
+
+create policy "Own daily study logs" on daily_study_logs
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy "Teacher views all daily study logs" on daily_study_logs
+  for select using (is_teacher());
+create policy "Teacher deletes any daily study logs" on daily_study_logs
+  for delete using (is_teacher());
+
+create or replace function public.upsert_daily_study_seconds(p_date_key text, p_add_seconds int)
+returns void as $$
+begin
+  if auth.uid() is null or p_add_seconds <= 0 then
+    return;
+  end if;
+  insert into public.daily_study_logs (user_id, date_key, active_seconds, updated_at)
+  values (auth.uid(), p_date_key, p_add_seconds, now())
+  on conflict (user_id, date_key) do update
+    set active_seconds = public.daily_study_logs.active_seconds + excluded.active_seconds,
+        updated_at = now();
 end;
 $$ language plpgsql security definer;
 
