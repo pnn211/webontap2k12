@@ -28,8 +28,49 @@ export function shuffleSkillTestSets(
   sets: SkillTestSet[],
   seed: string
 ): SkillTestSet[] {
-  const pool = sets.flatMap((s) => s.questions);
   const rand = mulberry32(fnv1a(seed));
+  const isDictionary = sets[0]?.skill === "dictionary";
+
+  if (isDictionary) {
+    // Group dictionary questions by word so each word's pair of questions stays intact
+    const groupMap = new Map<string, typeof sets[number]["questions"]>();
+    for (const s of sets) {
+      for (const q of s.questions) {
+        const key = q.dictEntry?.word || q.id;
+        const arr = groupMap.get(key) || [];
+        arr.push(q);
+        groupMap.set(key, arr);
+      }
+    }
+    const groups = Array.from(groupMap.values());
+    for (let i = groups.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [groups[i], groups[j]] = [groups[j], groups[i]];
+    }
+
+    let groupOffset = 0;
+    return sets.map((s) => {
+      const targetQuestions = s.questions.length;
+      const chunk: typeof s.questions = [];
+      const words: string[] = [];
+      while (groupOffset < groups.length && chunk.length < targetQuestions) {
+        const grp = groups[groupOffset++];
+        chunk.push(...grp);
+        const w = grp[0]?.dictEntry?.word;
+        if (w) words.push(w);
+      }
+      const cleanTitle = s.title.replace(/\s*\([^)]*Câu[^)]*\)/gi, "").trim();
+      const cleanDesc = `${words.length} mục từ: ${words.join(", ")} (${chunk.length} câu điền cụm từ).`;
+      return {
+        ...s,
+        title: cleanTitle,
+        description: cleanDesc,
+        questions: chunk,
+      };
+    });
+  }
+
+  const pool = sets.flatMap((s) => s.questions);
 
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
@@ -43,15 +84,11 @@ export function shuffleSkillTestSets(
     offset += count;
 
     const cleanTitle = s.title.replace(/\s*\([^)]*Câu[^)]*\)/gi, "").trim();
-    const cleanDesc =
-      s.skill === "dictionary"
-        ? `${count} câu điền cụm từ từ điển được đảo trộn trong chuyên đề.`
-        : s.description;
 
     return {
       ...s,
       title: cleanTitle,
-      description: cleanDesc,
+      description: s.description,
       questions: chunk,
     };
   });
