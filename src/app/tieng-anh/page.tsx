@@ -163,13 +163,13 @@ export default function TiengAnhPage() {
           <button
             type="button"
             onClick={() => setTab("flashcard")}
-            className={`group flex cursor-pointer flex-col justify-between gap-2 rounded-2xl border-2 p-3 text-left transition-all duration-300 ease-out active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4 ${
+            className={`group flex cursor-pointer flex-col items-center justify-between gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-all duration-300 ease-out active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4 sm:text-left ${
               tab === "flashcard"
                 ? "border-emerald-600 bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md"
                 : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-sm"
             }`}
           >
-            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex min-w-0 flex-col items-center gap-1.5 sm:flex-row sm:gap-3">
               <span
                 className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${
                   tab === "flashcard"
@@ -180,7 +180,7 @@ export default function TiengAnhPage() {
                 <Layers className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-black leading-tight sm:text-base">
+                <p className="text-xs font-black leading-tight sm:truncate sm:text-base">
                   Ôn từ vựng
                 </p>
                 <p
@@ -193,7 +193,7 @@ export default function TiengAnhPage() {
               </div>
             </div>
             <span
-              className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+              className={`w-fit shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold sm:px-2.5 sm:text-[11px] ${
                 tab === "flashcard"
                   ? "bg-white/25 text-white"
                   : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
@@ -206,13 +206,13 @@ export default function TiengAnhPage() {
           <button
             type="button"
             onClick={() => setTab("chuyen-de")}
-            className={`group flex cursor-pointer flex-col justify-between gap-2 rounded-2xl border-2 p-3 text-left transition-all duration-300 ease-out active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4 ${
+            className={`group flex cursor-pointer flex-col items-center justify-between gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-all duration-300 ease-out active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4 sm:text-left ${
               tab === "chuyen-de"
                 ? "border-red-800 bg-gradient-to-br from-red-700 to-rose-800 text-white shadow-md"
                 : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:-translate-y-0.5 hover:border-red-400 hover:shadow-sm"
             }`}
           >
-            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex min-w-0 flex-col items-center gap-1.5 sm:flex-row sm:gap-3">
               <span
                 className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${
                   tab === "chuyen-de"
@@ -223,7 +223,7 @@ export default function TiengAnhPage() {
                 <ListChecks className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-black leading-tight sm:text-base">
+                <p className="text-xs font-black leading-tight sm:truncate sm:text-base">
                   Chuyên đề
                 </p>
                 <p
@@ -236,7 +236,7 @@ export default function TiengAnhPage() {
               </div>
             </div>
             <span
-              className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+              className={`w-fit shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold sm:px-2.5 sm:text-[11px] ${
                 tab === "chuyen-de"
                   ? "bg-white/25 text-white"
                   : "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
@@ -249,13 +249,13 @@ export default function TiengAnhPage() {
           <button
             type="button"
             onClick={() => setTab("luyen-de")}
-            className={`group flex cursor-pointer flex-col justify-between gap-2 rounded-2xl border-2 p-3 text-left transition-all duration-300 ease-out active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4 ${
+            className={`group flex cursor-pointer flex-col items-center justify-between gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-all duration-300 ease-out active:scale-[0.98] sm:flex-row sm:items-center sm:gap-3 sm:p-4 sm:text-left ${
               tab === "luyen-de"
                 ? "border-indigo-700 bg-gradient-to-br from-indigo-600 to-blue-700 text-white shadow-md"
                 : "border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-sm"
             }`}
           >
-            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex min-w-0 flex-col items-center gap-1.5 sm:flex-row sm:gap-3">
               <span
                 className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl sm:h-11 sm:w-11 ${
                   tab === "luyen-de"
@@ -266,7 +266,7 @@ export default function TiengAnhPage() {
                 <Timer className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-black leading-tight sm:text-base">
+                <p className="text-xs font-black leading-tight sm:truncate sm:text-base">
                   Luyện đề
                 </p>
                 <p
@@ -279,7 +279,7 @@ export default function TiengAnhPage() {
               </div>
             </div>
             <span
-              className={`w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
+              className={`w-fit shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold sm:px-2.5 sm:text-[11px] ${
                 tab === "luyen-de"
                   ? "bg-white/25 text-white"
                   : "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"

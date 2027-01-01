@@ -568,14 +568,14 @@ export function Navbar() {
                 mobileItemRefs.current[idx] = node;
               }}
               href={href}
-              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9.5px] font-bold transition-colors duration-200 active:scale-95 sm:text-[10px] ${
+              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9px] tracking-tighter font-bold transition-colors duration-200 active:scale-95 sm:text-[10px] ${
                 active
                   ? "text-red-800 dark:text-[#f0cf82]"
                   : "text-[var(--muted)] hover:text-[var(--ink)]"
               }`}
             >
               <Icon className={`h-4.5 w-4.5 transition-transform duration-200 ${active ? "scale-105" : ""}`} />
-              <span className="max-w-full truncate">{label}</span>
+              <span className="whitespace-nowrap">{label}</span>
             </Link>
           );
         })}
@@ -586,7 +586,7 @@ export function Navbar() {
             mobileItemRefs.current[MOBILE_BOTTOM_TABS.length] = node;
           }}
           onClick={() => setMobileOpen(true)}
-          className={`relative z-10 flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[10px] font-bold transition-colors duration-200 active:scale-95 ${
+          className={`relative z-10 flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9px] tracking-tighter font-bold transition-colors duration-200 active:scale-95 sm:text-[10px] ${
             mobileActiveIndex === MOBILE_BOTTOM_TABS.length
               ? "text-red-800 dark:text-[#f0cf82]"
               : "text-[var(--muted)] hover:text-[var(--ink)]"
@@ -594,7 +594,7 @@ export function Navbar() {
           aria-label="Mở tất cả mục"
         >
           <Menu className="h-4.5 w-4.5" />
-          <span className="max-w-full truncate">Tất cả</span>
+          <span className="whitespace-nowrap">Tất cả</span>
         </button>
       </nav>
 
