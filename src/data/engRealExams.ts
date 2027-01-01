@@ -70,10 +70,10 @@ export function isRealAnswerCorrect(
 
 const EXAM_2026: RealEnglishExam = {
   id: "anh-ts10-2026",
-  yearLabel: "2026",
-  title: "Đề thi Tuyển sinh 10 TP.HCM — Năm 2026",
+  yearLabel: "2026-2027",
+  title: "Đề thi Tuyển sinh 10 TP.HCM — Năm 2026-2027",
   subtitle: "Đề chính thức khoá ngày 01–02/06/2026 · Môn Tiếng Anh (40 câu)",
-  badge: "Đề chính thức 2026",
+  badge: "Đề chính thức 2026-2027",
   durationMinutes: 90,
   sections: [
     { part: "I", title: "Part I. Choose the best answer", points: "3.5 pts", instruction: "Questions 1–14: Choose A, B, C or D." },
