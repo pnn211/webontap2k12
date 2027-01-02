@@ -197,29 +197,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [userId]);
 
   async function loginWithEmail(email: string, password: string) {
-    const raw = email.trim().toLowerCase();
     const cleanEmail = normalizeLoginEmail(email);
     if (!cleanEmail || !password) return { error: "Vui lòng nhập đầy đủ Email/Tên đăng nhập và mật khẩu." };
 
     const sb = getSupabase();
     if (!sb) {
-      const displayName = raw.includes("@") ? raw.split("@")[0] : email.trim();
-      const localUser: UserProfile = {
-        id: `local-${cleanEmail}`,
-        email: cleanEmail,
-        fullName: displayName,
-        className: "2K12",
-        role:
-          cleanEmail.startsWith("admin") ||
-          cleanEmail.startsWith("gv") ||
-          cleanEmail === "ltkabc09@webontap2k12.app"
-            ? "teacher"
-            : "student",
-        mode: "local",
+      return {
+        error: "Hệ thống xác thực hiện chưa được kết nối. Vui lòng thử lại sau.",
       };
-      saveUser(localUser);
-      setUser(localUser);
-      return {};
     }
 
     const { data, error } = await sb.auth.signInWithPassword({
@@ -253,23 +238,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!cleanEmail || !password || !cleanName) {
       return { error: "Vui lòng nhập Họ tên, Email và mật khẩu." };
     }
-    if (password.length < 6) {
-      return { error: "Mật khẩu cần tối thiểu 6 ký tự." };
+    if (password.length < 8) {
+      return { error: "Mật khẩu cần tối thiểu 8 ký tự." };
     }
 
     const sb = getSupabase();
     if (!sb) {
-      const localUser: UserProfile = {
-        id: `local-${cleanEmail}`,
-        email: cleanEmail,
-        fullName: cleanName,
-        className: "2K12",
-        role: "student",
-        mode: "local",
+      return {
+        error: "Hệ thống xác thực hiện chưa được kết nối. Vui lòng thử lại sau.",
       };
-      saveUser(localUser);
-      setUser(localUser);
-      return {};
     }
 
     const { data, error } = await sb.auth.signUp({ email: cleanEmail, password });
@@ -301,7 +278,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { error: "Chế độ xem thử chưa kết nối Supabase nên không dùng được đăng nhập Google." };
     }
     const safeNext =
-      nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") && nextPath !== "/"
+      nextPath &&
+      nextPath.startsWith("/") &&
+      !nextPath.startsWith("//") &&
+      !nextPath.startsWith("/\\") &&
+      !nextPath.includes("://") &&
+      nextPath !== "/"
         ? `?next=${encodeURIComponent(nextPath)}`
         : "";
     const redirectTo =
@@ -331,8 +313,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function updatePassword(newPassword: string) {
-    if (!newPassword || newPassword.length < 6) {
-      return { error: "Mật khẩu mới cần tối thiểu 6 ký tự." };
+    if (!newPassword || newPassword.length < 8) {
+      return { error: "Mật khẩu mới cần tối thiểu 8 ký tự." };
     }
 
     const sb = getSupabase();

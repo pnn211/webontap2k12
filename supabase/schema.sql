@@ -208,8 +208,8 @@ create policy "Teacher deletes any attempts" on exam_attempts
 create or replace function public.clear_all_admin_study_data()
 returns void as $$
 begin
-  if not public.is_teacher() then
-    raise exception 'Permission denied';
+  if auth.uid() is null or not public.is_teacher() then
+    raise exception 'Permission denied' using errcode = '42501';
   end if;
   delete from public.exam_attempts
   where user_id in (select id from public.profiles where role = 'teacher');
@@ -219,6 +219,8 @@ begin
   where user_id in (select id from public.profiles where role = 'teacher');
 end;
 $$ language plpgsql security definer;
+
+revoke execute on function public.clear_all_admin_study_data() from anon;
 
 -- Daily study time logs (synced every ~30s while studying on any page)
 create table if not exists daily_study_logs (

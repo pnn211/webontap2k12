@@ -71,7 +71,13 @@ export default function LoginPage() {
       setMode("signup");
     }
     const n = params.get("next");
-    if (n && n.startsWith("/") && !n.startsWith("//")) {
+    if (
+      n &&
+      n.startsWith("/") &&
+      !n.startsWith("//") &&
+      !n.startsWith("/\\") &&
+      !n.includes("://")
+    ) {
       setNextPath(n);
     }
   }, []);
@@ -325,7 +331,7 @@ export default function LoginPage() {
                   autoComplete={mode === "login" ? "current-password" : "new-password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Tối thiểu 6 ký tự"
+                  placeholder="Tối thiểu 8 ký tự"
                   className="h-10 w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] pl-9 pr-10 text-sm outline-none focus:border-red-500"
                 />
                 <button

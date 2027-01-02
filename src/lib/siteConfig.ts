@@ -8,10 +8,10 @@ export const SITE_CONFIG = {
   description:
     "Cổng ôn thi tuyển sinh vào lớp 10 TP.HCM miễn phí cho học sinh 2K12: bài tập Toán kèm lời giải, Flashcard Tiếng Anh, chuyên đề Trắc nghiệm, Phát âm, Trọng âm, Biển báo và Gia sư AI.",
   siteUrl: "https://webontap2k12.vercel.app",
-  contactEmail: "",
+  contactEmail: "phannghia211022@gmail.com",
   authorName: "Ban quản trị 2K12",
   aiDailyLimit: 25,
-  adminEmails: ["ltkabc09@webontap2k12.app"],
+  adminEmails: ["phannghia211022@gmail.com"],
 } as const;
 
 export function isAdminUser(
