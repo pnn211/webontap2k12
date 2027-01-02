@@ -221,7 +221,10 @@ function effectiveStatus(post: CommunityPost): PostModerationStatus {
 
 export default function QuanTriPage() {
   const { user, loading: authLoading } = useAuth();
-  const isAdmin = isAdminUser(user);
+  const [serverAdminState, setServerAdminState] = useState<
+    "checking" | "verified" | "denied"
+  >("checking");
+  const isAdmin = isAdminUser(user) && serverAdminState === "verified";
 
   const [tab, setTab] = useState<AdminTab>("posts");
   const [posts, setPosts] = useState<CommunityPost[]>([]);
@@ -246,6 +249,49 @@ export default function QuanTriPage() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function verifyAdminServerSide() {
+      if (authLoading) return;
+      if (!user) {
+        if (!cancelled) setServerAdminState("denied");
+        return;
+      }
+      const sb = getSupabase();
+      if (!sb || user.mode === "local") {
+        if (!cancelled) {
+          setServerAdminState(isAdminUser(user) ? "verified" : "denied");
+        }
+        return;
+      }
+      setServerAdminState("checking");
+      try {
+        const { data: authData, error: authErr } = await sb.auth.getUser();
+        const authUser = authData.user;
+        if (authErr || !authUser) {
+          if (!cancelled) setServerAdminState("denied");
+          return;
+        }
+        const { data: prof } = await sb
+          .from("profiles")
+          .select("role, email")
+          .eq("id", authUser.id)
+          .maybeSingle();
+        const ok = isAdminUser({
+          email: prof?.email || authUser.email,
+          role: prof?.role === "teacher" ? "teacher" : "student",
+        });
+        if (!cancelled) setServerAdminState(ok ? "verified" : "denied");
+      } catch {
+        if (!cancelled) setServerAdminState("denied");
+      }
+    }
+    void verifyAdminServerSide();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user]);
 
   const flash = useCallback((msg: string) => {
     setToast(msg);
@@ -652,7 +698,7 @@ export default function QuanTriPage() {
     });
   }, [students, studentSearch, studentSort]);
 
-  if (authLoading) {
+  if (authLoading || serverAdminState === "checking") {
     return (
       <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-10 text-center text-sm text-[var(--muted)]">
         Đang kiểm tra quyền quản trị...

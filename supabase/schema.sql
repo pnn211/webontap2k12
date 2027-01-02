@@ -134,13 +134,45 @@ create or replace function record_my_visit() returns void as $$
   where id = auth.uid();
 $$ language sql security definer;
 
+-- Protect profiles.role and visit_count from client-side privilege escalation
+create or replace function public.protect_profile_role()
+returns trigger as $$
+begin
+  if current_user in ('postgres', 'supabase_admin') or auth.role() = 'service_role' then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    new.role := 'student';
+    new.visit_count := 0;
+  elsif tg_op = 'UPDATE' then
+    if new.role is distinct from old.role then
+      raise exception 'Permission denied: cannot modify role' using errcode = '42501';
+    end if;
+    if new.visit_count is distinct from old.visit_count then
+      new.visit_count := old.visit_count;
+    end if;
+  end if;
+  return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists trg_protect_profile_role on profiles;
+create trigger trg_protect_profile_role
+  before insert or update on profiles
+  for each row execute function public.protect_profile_role();
+
 -- Policies
 create policy "Users view own profile or teacher views all" on profiles
   for select using (id = auth.uid() or is_teacher());
 create policy "Users insert own profile" on profiles
-  for insert with check (id = auth.uid());
+  for insert with check (id = auth.uid() and role = 'student');
 create policy "Users update own profile" on profiles
-  for update using (id = auth.uid());
+  for update using (id = auth.uid())
+  with check (
+    id = auth.uid()
+    and role = (select p.role from profiles p where p.id = auth.uid())
+  );
 
 create policy "Anyone can read decks" on decks for select using (true);
 create policy "Teacher manages decks" on decks for all using (is_teacher());
