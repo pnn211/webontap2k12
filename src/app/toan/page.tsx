@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { DURATION, EASE, gsap, useGSAP } from "@/lib/gsap";
 import {
   ArrowLeft,
   BookOpen,
@@ -19,6 +20,30 @@ const ALL_CUMS = Array.from({ length: 16 }, (_, i) => i + 1);
 export default function ToanPage() {
   const [selectedCum, setSelectedCum] = useState<number | "all">("all");
   const [search, setSearch] = useState("");
+  const toanRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!toanRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".math-cum-card",
+          { autoAlpha: 0, y: 14 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: DURATION.base,
+            ease: EASE.enter,
+            stagger: 0.07,
+            clearProps: "transform",
+          }
+        );
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [selectedCum, search], scope: toanRef }
+  );
 
   const filteredSets = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -50,7 +75,7 @@ export default function ToanPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div ref={toanRef} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           href="/"
@@ -157,7 +182,7 @@ export default function ToanPage() {
           {groupedByCum.map(([cum, sets]) => (
             <section
               key={cum}
-              className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
+              className="math-cum-card rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
             >
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">

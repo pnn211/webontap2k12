@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bot, Lock, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
 import { MathText } from "./MathText";
 import { useAuth } from "./AuthProvider";
 import { getSupabase } from "@/lib/supabase";
@@ -33,6 +34,30 @@ export function FloatingChat() {
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!open || !popupRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          popupRef.current,
+          { scale: 0.92, y: 16, autoAlpha: 0, transformOrigin: "bottom right" },
+          {
+            scale: 1,
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.26,
+            ease: "back.out(1.2)",
+            clearProps: "transform",
+          }
+        );
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [open] }
+  );
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -127,7 +152,10 @@ export function FloatingChat() {
       </button>
 
       {open && (
-        <div className="animate-chat-pop fixed bottom-32 right-4 z-50 flex h-[min(500px,calc(100dvh-10rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-2xl md:bottom-20 md:h-[500px]">
+        <div
+          ref={popupRef}
+          className="fixed bottom-32 right-4 z-50 flex h-[min(500px,calc(100dvh-10rem))] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-2xl md:bottom-20 md:h-[500px]"
+        >
           <div className="flex items-center justify-between bg-gradient-to-r from-red-900 to-red-800 px-4 py-3 text-white">
             <div className="flex items-center gap-2">
               <Bot className="h-5 w-5 text-amber-300" />

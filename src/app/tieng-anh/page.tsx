@@ -18,7 +18,8 @@ import {
   Timer,
   Type,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { DURATION, EASE, gsap, useGSAP } from "@/lib/gsap";
 import { SAMPLE_DECKS, SAMPLE_QUESTIONS } from "@/data/sampleData";
 import { PRACTICE_ENGLISH_EXAMS, isRealAnswerCorrect } from "@/data/engRealExams";
 import { PRONUNCIATION_TESTS } from "@/data/engPronunciation";
@@ -118,6 +119,41 @@ export default function TiengAnhPage() {
     >
   >({});
   const [previewDeck, setPreviewDeck] = useState<FlashcardDeck | null>(null);
+  const engRootRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const root = engRootRef.current;
+      if (!root) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".eng-tab-card",
+          { autoAlpha: 0, y: 12 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: DURATION.base,
+            ease: EASE.enter,
+            stagger: { amount: 0.35, from: "start" },
+            clearProps: "transform",
+          }
+        );
+        gsap.fromTo(
+          ".eng-progress-fill",
+          { scaleX: 0, transformOrigin: "left center" },
+          {
+            scaleX: 1,
+            duration: 0.6,
+            ease: "power2.out",
+            delay: 0.08,
+          }
+        );
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [tab], scope: engRootRef }
+  );
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -146,7 +182,7 @@ export default function TiengAnhPage() {
   const allEng = SAMPLE_QUESTIONS.filter((q) => q.subject === "anh");
 
   return (
-    <div className="space-y-6">
+    <div ref={engRootRef} className="space-y-6">
       <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
         <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
           Tiếng Anh · Tuyển sinh vào 10 TP.HCM
@@ -300,8 +336,7 @@ export default function TiengAnhPage() {
             return (
               <article
                 key={deck.id}
-                style={{ animationDelay: `${idx * 45}ms` }}
-                className="animate-card-rise group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md"
+                className="eng-tab-card group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-shadow duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md"
               >
                 <Link
                   href={`/flashcards/${deck.id}`}
@@ -330,7 +365,7 @@ export default function TiengAnhPage() {
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[var(--pill-bg)]">
                       <div
-                        className="h-full rounded-full bg-emerald-500 transition-all"
+                        className="eng-progress-fill h-full origin-left rounded-full bg-emerald-500"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -410,8 +445,7 @@ export default function TiengAnhPage() {
               <Link
                 key={sk.id}
                 href={`/kiem-tra-anh/${sk.id}`}
-                style={{ animationDelay: `${idx * 60}ms` }}
-                className="animate-card-rise group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.985]"
+                className="eng-tab-card group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-sm transition-shadow duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.985]"
               >
                 <div className={`bg-gradient-to-br ${meta.color} p-3 text-white sm:p-4`}>
                   <div className="flex items-center justify-between gap-1.5">
@@ -503,8 +537,7 @@ export default function TiengAnhPage() {
               return (
                 <article
                   key={exam.id}
-                  style={{ animationDelay: `${idx * 40}ms` }}
-                  className="animate-card-rise flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="eng-tab-card flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">

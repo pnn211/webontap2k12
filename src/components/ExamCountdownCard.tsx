@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 // Target exam date: June 1, 2027 (08:00 GMT+7)
 const EXAM_TARGET_MS = new Date("2027-06-01T08:00:00+07:00").getTime();
@@ -63,6 +64,52 @@ function calcTimeLeft(): TimeLeft {
 export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
   const [left, setLeft] = useState<TimeLeft | null>(null);
   const [mode, setMode] = useState<"days" | "mwd">("days");
+  const [displayDays, setDisplayDays] = useState<number | null>(null);
+  const countedRef = useRef(false);
+  const slideRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!left || countedRef.current) return;
+      countedRef.current = true;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const obj = { val: 0 };
+        gsap.to(obj, {
+          val: left.days,
+          duration: 0.75,
+          ease: "power3.out",
+          snap: { val: 1 },
+          onUpdate: () => setDisplayDays(Math.round(obj.val)),
+          onComplete: () => setDisplayDays(left.days),
+        });
+      });
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        setDisplayDays(left.days);
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [Boolean(left)] }
+  );
+
+  useGSAP(
+    () => {
+      if (!slideRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.to(slideRef.current, {
+          xPercent: mode === "days" ? 0 : -50,
+          duration: 0.38,
+          ease: "power3.inOut",
+        });
+      });
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.set(slideRef.current, { xPercent: mode === "days" ? 0 : -50 });
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [mode] }
+  );
 
   useEffect(() => {
     setLeft(calcTimeLeft());
@@ -78,7 +125,7 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
     };
   }, []);
 
-  const daysStr = left ? String(left.days) : "—";
+  const daysStr = left ? String(displayDays ?? left.days) : "—";
   const hoursStr = left ? String(left.hours).padStart(2, "0") : "--";
   const minsStr = left ? String(left.minutes).padStart(2, "0") : "--";
   const secsStr = left ? String(left.seconds).padStart(2, "0") : "--";
@@ -115,11 +162,8 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
           >
             <div className="w-full overflow-hidden">
               <div
+                ref={slideRef}
                 className="flex w-[200%] items-center will-change-transform"
-                style={{
-                  transform: mode === "days" ? "translate3d(0, 0, 0)" : "translate3d(-50%, 0, 0)",
-                  transition: "transform 750ms cubic-bezier(0.22, 1, 0.36, 1)",
-                }}
               >
                 <div className="flex w-1/2 shrink-0 flex-col items-center justify-center px-2">
                   <span className="block text-2xl font-black leading-none tabular-nums text-blue-800 dark:text-sky-300">
@@ -203,11 +247,8 @@ export function ExamCountdownCard({ compact = false }: { compact?: boolean }) {
         >
           <div className="w-full overflow-hidden">
             <div
+              ref={slideRef}
               className="flex w-[200%] items-center will-change-transform"
-              style={{
-                transform: mode === "days" ? "translate3d(0, 0, 0)" : "translate3d(-50%, 0, 0)",
-                transition: "transform 750ms cubic-bezier(0.22, 1, 0.36, 1)",
-              }}
             >
               {/* Slide 1: Total Days */}
               <div className="w-1/2 shrink-0 px-4 text-center">

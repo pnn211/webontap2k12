@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, GraduationCap, Lock, Mail, User } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { DURATION, EASE, gsap, useGSAP } from "@/lib/gsap";
 import { useAuth } from "@/components/AuthProvider";
 
 export default function LoginPage() {
@@ -19,6 +20,49 @@ export default function LoginPage() {
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
   const [nextPath, setNextPath] = useState("/");
+  const cardRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+
+  useGSAP(
+    () => {
+      if (!cardRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          cardRef.current,
+          { autoAlpha: 0, y: 14 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.35,
+            ease: EASE.enter,
+            clearProps: "transform",
+          }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: cardRef }
+  );
+
+  useGSAP(
+    () => {
+      if (!pillRef.current || mode === "forgot") return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.to(pillRef.current, {
+          xPercent: mode === "login" ? 0 : 100,
+          duration: 0.25,
+          ease: EASE.move,
+        });
+      });
+      mm.add("(prefers-reduced-motion: reduce)", () => {
+        gsap.set(pillRef.current, { xPercent: mode === "login" ? 0 : 100 });
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [mode] }
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -89,7 +133,10 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md py-10">
-      <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-7 shadow-sm">
+      <div
+        ref={cardRef}
+        className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-7 shadow-sm"
+      >
         <div className="mb-6 text-center">
           <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-red-800 text-amber-300">
             <GraduationCap className="h-6 w-6" />
@@ -119,7 +166,12 @@ export default function LoginPage() {
         )}
 
         {mode !== "forgot" ? (
-          <div className="mb-5 grid grid-cols-2 rounded-full bg-[var(--pill-bg)] p-1">
+          <div className="relative mb-5 grid grid-cols-2 rounded-full bg-[var(--pill-bg)] p-1">
+            <span
+              ref={pillRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-[var(--surface)] shadow-sm"
+            />
             <button
               type="button"
               onClick={() => {
@@ -127,9 +179,9 @@ export default function LoginPage() {
                 setError("");
                 setSuccess("");
               }}
-              className={`cursor-pointer rounded-full py-2 text-sm font-bold transition ${
+              className={`relative z-10 cursor-pointer rounded-full py-2 text-sm font-bold transition-colors ${
                 mode === "login"
-                  ? "bg-[var(--surface)] text-red-800 shadow-sm dark:text-amber-300"
+                  ? "text-red-800 dark:text-amber-300"
                   : "text-[var(--muted)]"
               }`}
             >
@@ -142,9 +194,9 @@ export default function LoginPage() {
                 setError("");
                 setSuccess("");
               }}
-              className={`cursor-pointer rounded-full py-2 text-sm font-bold transition ${
+              className={`relative z-10 cursor-pointer rounded-full py-2 text-sm font-bold transition-colors ${
                 mode === "signup"
-                  ? "bg-[var(--surface)] text-red-800 shadow-sm dark:text-amber-300"
+                  ? "text-red-800 dark:text-amber-300"
                   : "text-[var(--muted)]"
               }`}
             >

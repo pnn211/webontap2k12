@@ -18,7 +18,8 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DURATION, EASE, gsap, useGSAP } from "@/lib/gsap";
 import { useAuth } from "@/components/AuthProvider";
 import { ExamCountdownCard } from "@/components/ExamCountdownCard";
 import { MATH_SETS, SAMPLE_DECKS, SAMPLE_QUESTIONS } from "@/data/sampleData";
@@ -42,6 +43,117 @@ export default function HomePage() {
   const [masteredCount, setMasteredCount] = useState(0);
   const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const homeRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const root = homeRef.current;
+      if (!root) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: EASE.enter } });
+        tl.fromTo(
+          ".hero-badge",
+          { autoAlpha: 0, y: -8 },
+          { autoAlpha: 1, y: 0, duration: DURATION.fast, clearProps: "transform" }
+        )
+          .fromTo(
+            ".hero-title",
+            { autoAlpha: 0, y: 20 },
+            { autoAlpha: 1, y: 0, duration: DURATION.base, clearProps: "transform" },
+            "-=0.12"
+          )
+          .fromTo(
+            ".hero-meta",
+            { autoAlpha: 0, y: 12 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: DURATION.base,
+              stagger: 0.06,
+              clearProps: "transform",
+            },
+            "-=0.25"
+          )
+          .fromTo(
+            ".hero-book",
+            { autoAlpha: 0, y: 24, scale: 0.95 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              duration: DURATION.base,
+              stagger: 0.06,
+              ease: EASE.pop,
+              clearProps: "transform",
+            },
+            "-=0.3"
+          );
+
+        gsap.fromTo(
+          ".subject-card-gsap",
+          { autoAlpha: 0, y: 22 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: DURATION.base,
+            stagger: 0.08,
+            ease: EASE.enter,
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: ".subjects-grid-gsap",
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".schedule-card-gsap",
+          { autoAlpha: 0, y: 18 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: DURATION.base,
+            ease: EASE.enter,
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: ".schedule-card-gsap",
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+      });
+
+      mm.add("(hover: hover) and (pointer: fine)", () => {
+        const books = root.querySelectorAll<HTMLElement>(".hero-book");
+        const cleanups: Array<() => void> = [];
+        books.forEach((book) => {
+          const yTo = gsap.quickTo(book, "y", { duration: 0.25, ease: "power2.out" });
+          const sTo = gsap.quickTo(book, "scale", { duration: 0.25, ease: "power2.out" });
+          const onEnter = () => {
+            yTo(-8);
+            sTo(1.04);
+          };
+          const onLeave = () => {
+            yTo(0);
+            sTo(1);
+          };
+          book.addEventListener("mouseenter", onEnter);
+          book.addEventListener("mouseleave", onLeave);
+          cleanups.push(() => {
+            book.removeEventListener("mouseenter", onEnter);
+            book.removeEventListener("mouseleave", onLeave);
+          });
+        });
+        return () => cleanups.forEach((fn) => fn());
+      });
+
+      return () => mm.revert();
+    },
+    { scope: homeRef }
+  );
 
   useEffect(() => {
     const load = () => {
@@ -224,7 +336,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div ref={homeRef} className="space-y-8">
       {/* ==================== MOBILE APP HOME (< 768px) — SYNCED WITH DESKTOP ==================== */}
       <div className="space-y-4 md:hidden">
         {/* Mobile Hero Banner with Real Grade 9 Textbook Shelves */}
@@ -481,17 +593,17 @@ export default function HomePage() {
             <div className="relative z-10 grid w-full grid-cols-1 items-center gap-6 px-8 py-9 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.18fr)] lg:gap-6 xl:px-12 xl:py-11">
               {/* Left Typography & CTAs */}
               <div className="flex flex-col justify-center">
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-blue-700 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white shadow-xs">
+                <span className="hero-badge inline-flex w-fit items-center gap-1.5 rounded-full bg-blue-700 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white shadow-xs">
                   <Sparkles className="h-3.5 w-3.5 text-amber-300" />
                   Hành trình chinh phục
                 </span>
 
-                <h1 className="mt-3 text-3xl font-black uppercase leading-[1.1] tracking-tight text-blue-950 dark:text-sky-100 xl:text-[44px]">
+                <h1 className="hero-title mt-3 text-3xl font-black uppercase leading-[1.1] tracking-tight text-blue-950 dark:text-sky-100 xl:text-[44px]">
                   Tuyển sinh vào 10{" "}
                   <span className="text-red-800 dark:text-amber-300">TP.HCM</span>
                 </h1>
 
-                <div className="mt-3.5 inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-xl border-2 border-blue-600/20 bg-white/95 px-3.5 py-1.5 text-[11px] font-black tracking-wide shadow-xs dark:border-sky-400/30 dark:bg-[#141316]/90 lg:text-xs">
+                <div className="hero-meta mt-3.5 inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-xl border-2 border-blue-600/20 bg-white/95 px-3.5 py-1.5 text-[11px] font-black tracking-wide shadow-xs dark:border-sky-400/30 dark:bg-[#141316]/90 lg:text-xs">
                   <span className="text-emerald-700 dark:text-emerald-300">TOÁN 9</span>
                   <span className="text-[var(--muted)]">·</span>
                   <span className="text-blue-700 dark:text-sky-300">NGỮ VĂN 9</span>
@@ -499,7 +611,7 @@ export default function HomePage() {
                   <span className="text-red-700 dark:text-rose-300">TIẾNG ANH 9</span>
                 </div>
 
-                <p className="mt-3.5 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300 xl:text-[15px]">
+                <p className="hero-meta mt-3.5 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-300 xl:text-[15px]">
                   Cổng ôn thi phi lợi nhuận dành cho <strong>{SITE_CONFIG.cohort}</strong>: Flashcard{" "}
                   {totalCards} từ vựng, {totalEngTests} đề chuyên đề và{" "}
                   {REAL_ENGLISH_EXAMS.length} đề thực chiến bấm giờ 90 phút.{" "}
@@ -508,7 +620,7 @@ export default function HomePage() {
                   </span>
                 </p>
 
-                <div className="mt-6 flex flex-wrap items-center gap-2.5">
+                <div className="hero-meta mt-6 flex flex-wrap items-center gap-2.5">
                   <Link
                     href="/de-thuc-chien"
                     className="inline-flex h-10 items-center gap-2 rounded-full bg-red-800 px-5 text-xs font-extrabold text-white shadow-sm transition hover:bg-red-900 active:scale-95 sm:text-sm"
@@ -554,7 +666,7 @@ export default function HomePage() {
                       <Link
                         key={b.src}
                         href={b.href}
-                        className="group relative block w-[116px] overflow-hidden rounded-[7px] bg-white shadow-[0_12px_24px_rgba(15,23,42,0.22),5px_0_0_#e2e8f0,6px_0_0_#cbd5e1] ring-1 ring-black/10 transition duration-300 ease-out hover:-translate-y-2 hover:scale-[1.03] xl:w-[132px]"
+                        className="hero-book group relative block w-[116px] overflow-hidden rounded-[7px] bg-white shadow-[0_12px_24px_rgba(15,23,42,0.22),5px_0_0_#e2e8f0,6px_0_0_#cbd5e1] ring-1 ring-black/10 xl:w-[132px]"
                         style={{ aspectRatio: "3 / 4.15" }}
                       >
                         <img
@@ -581,7 +693,7 @@ export default function HomePage() {
                       <Link
                         key={b.src}
                         href={b.href}
-                        className={`group relative block overflow-hidden rounded-[7px] bg-white shadow-[0_12px_24px_rgba(15,23,42,0.22),5px_0_0_#e2e8f0,6px_0_0_#cbd5e1] ring-1 ring-black/10 transition duration-300 ease-out hover:-translate-y-2 hover:scale-[1.03] ${b.cls}`}
+                        className={`hero-book group relative block overflow-hidden rounded-[7px] bg-white shadow-[0_12px_24px_rgba(15,23,42,0.22),5px_0_0_#e2e8f0,6px_0_0_#cbd5e1] ring-1 ring-black/10 ${b.cls}`}
                         style={{ aspectRatio: "3 / 4.15" }}
                       >
                         <img
@@ -636,7 +748,7 @@ export default function HomePage() {
           </div>
 
           {/* 3 Official Exam Subjects */}
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="subjects-grid-gsap grid gap-4 md:grid-cols-3">
             {[
               {
                 subject: "Ngữ văn",
@@ -670,7 +782,7 @@ export default function HomePage() {
               return (
                 <div
                   key={item.subject}
-                  className={`rounded-2xl border p-5 shadow-xs ${item.accent}`}
+                  className={`subject-card-gsap rounded-2xl border p-5 shadow-xs ${item.accent}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 text-base font-black text-[var(--ink)]">
@@ -700,7 +812,7 @@ export default function HomePage() {
           </div>
 
           {/* Expected Schedule Timeline */}
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xs">
+          <div className="schedule-card-gsap rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-xs">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
                 <CalendarDays className="h-4 w-4 text-red-800 dark:text-amber-300" />

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { Award, Bookmark, Layers, TrendingUp } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { DURATION, EASE, gsap, useGSAP } from "@/lib/gsap";
 import { useAuth } from "@/components/AuthProvider";
 import { SAMPLE_DECKS, SAMPLE_QUESTIONS } from "@/data/sampleData";
 import {
@@ -19,6 +20,30 @@ export default function TienDoPage() {
   const [attempts, setAttempts] = useState<ExamAttempt[]>([]);
   const [mastered, setMastered] = useState<string[]>([]);
   const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (!rootRef.current) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".tien-do-stat",
+          { autoAlpha: 0, y: 14 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: DURATION.base,
+            ease: EASE.enter,
+            stagger: 0.06,
+            clearProps: "transform",
+          }
+        );
+      });
+      return () => mm.revert();
+    },
+    { scope: rootRef }
+  );
 
   useEffect(() => {
     const load = () => {
@@ -40,7 +65,7 @@ export default function TienDoPage() {
   const savedQuestions = SAMPLE_QUESTIONS.filter((q) => bookmarks.includes(q.id));
 
   return (
-    <div className="space-y-6">
+    <div ref={rootRef} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-sm">
         <div>
           <h1 className="text-2xl font-black sm:text-3xl">Tiến độ học tập &amp; Điểm số</h1>
@@ -81,7 +106,7 @@ export default function TienDoPage() {
         ].map((st) => (
           <div
             key={st.label}
-            className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
+            className="tien-do-stat rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm"
           >
             <st.icon className={`h-5 w-5 ${st.color}`} />
             <p className={`mt-3 text-3xl font-black ${st.color}`}>{st.value}</p>
