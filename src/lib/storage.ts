@@ -559,7 +559,10 @@ async function syncDailyStudyToCloud(
       p_date_key: dateKey,
       p_add_seconds: addSeconds,
     });
-    if (rpcRes.error) {
+    if (
+      rpcRes.error &&
+      (rpcRes.error.code === "PGRST202" || /does not exist|not find the function/i.test(rpcRes.error.message))
+    ) {
       await sb.from("daily_study_logs").upsert(
         {
           user_id: uid,

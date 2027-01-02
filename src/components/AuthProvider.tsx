@@ -172,19 +172,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const userId = user?.id;
   useEffect(() => {
-    if (!user) return;
-    // Record initial presence for today as soon as signed-in user opens the app
+    if (!userId) return;
+    // Record initial presence once per session per day (avoids double-counting on profile re-renders)
     if (typeof document !== "undefined" && document.visibilityState === "visible") {
-      addDailyStudySeconds(10, user.id);
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const pingKey = `v10_daily_ping_${userId}_${todayKey}`;
+      try {
+        if (window.sessionStorage.getItem(pingKey) !== "1") {
+          window.sessionStorage.setItem(pingKey, "1");
+          addDailyStudySeconds(10, userId);
+        }
+      } catch {
+        // ignore storage errors
+      }
     }
     const timer = window.setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "visible") {
-        addDailyStudySeconds(30, user.id);
+        addDailyStudySeconds(30, userId);
       }
     }, 30_000);
     return () => window.clearInterval(timer);
-  }, [user]);
+  }, [userId]);
 
   async function loginWithEmail(email: string, password: string) {
     const raw = email.trim().toLowerCase();

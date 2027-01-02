@@ -354,22 +354,75 @@ export default function QuanTriPage() {
     }
 
     try {
-      let profilesRes = await sb
-        .from("profiles")
-        .select("id, email, full_name, class_name, role, created_at, visit_count, last_seen_at");
+      const PAGE_SIZE = 1000;
+      async function fetchAll<T>(
+        makeQuery: (from: number, to: number) => PromiseLike<{
+          data: T[] | null;
+          error: { message: string } | null;
+        }>
+      ): Promise<{ data: T[]; error: { message: string } | null }> {
+        const all: T[] = [];
+        let from = 0;
+        while (from < 50_000) {
+          const res = await makeQuery(from, from + PAGE_SIZE - 1);
+          if (res.error) return { data: all, error: res.error };
+          const batch = Array.isArray(res.data) ? res.data : [];
+          all.push(...batch);
+          if (batch.length < PAGE_SIZE) break;
+          from += PAGE_SIZE;
+        }
+        return { data: all, error: null };
+      }
+
+      let profilesRes = await fetchAll<Record<string, unknown>>((from, to) =>
+        sb
+          .from("profiles")
+          .select("id, email, full_name, class_name, role, created_at, visit_count, last_seen_at")
+          .range(from, to)
+      );
 
       if (profilesRes.error && /visit_count|last_seen_at/i.test(profilesRes.error.message)) {
         setVisitColumnsMissing(true);
-        profilesRes = (await sb
-          .from("profiles")
-          .select("id, email, full_name, class_name, role, created_at")) as typeof profilesRes;
+        profilesRes = await fetchAll<Record<string, unknown>>((from, to) =>
+          sb
+            .from("profiles")
+            .select("id, email, full_name, class_name, role, created_at")
+            .range(from, to)
+        );
       }
 
-      const [attemptsRes, fcRes, dailyLogsRes] = await Promise.all([
-        sb.from("exam_attempts").select("*").order("created_at", { ascending: false }),
-        sb.from("flashcard_progress").select("user_id, card_id, status").eq("status", "mastered"),
-        sb.from("daily_study_logs").select("user_id, date_key, active_seconds, updated_at"),
+      const [attemptsRes, fcRes, initialDailyLogsRes] = await Promise.all([
+        fetchAll<Record<string, unknown>>((from, to) =>
+          sb
+            .from("exam_attempts")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .range(from, to)
+        ),
+        fetchAll<Record<string, unknown>>((from, to) =>
+          sb
+            .from("flashcard_progress")
+            .select("user_id, card_id, status")
+            .eq("status", "mastered")
+            .range(from, to)
+        ),
+        fetchAll<Record<string, unknown>>((from, to) =>
+          sb
+            .from("daily_study_logs")
+            .select("user_id, date_key, active_seconds, updated_at")
+            .range(from, to)
+        ),
       ]);
+
+      let dailyLogsRes = initialDailyLogsRes;
+      if (dailyLogsRes.error && /updated_at/i.test(dailyLogsRes.error.message)) {
+        dailyLogsRes = await fetchAll<Record<string, unknown>>((from, to) =>
+          sb
+            .from("daily_study_logs")
+            .select("user_id, date_key, active_seconds")
+            .range(from, to)
+        );
+      }
 
       if (dailyLogsRes.error) {
         setDailyLogsTableMissing(true);
@@ -461,7 +514,7 @@ export default function QuanTriPage() {
         const createdAt = String(row.created_at || "");
         const lastAttemptAt = list[0]?.createdAt || null;
         const lastDailyAt = dailyLatestMap.get(id) || null;
-        const candidates = [lastSeenAt, lastAttemptAt, lastDailyAt, createdAt].filter(
+        const candidates = [lastSeenAt, lastAttemptAt, lastDailyAt].filter(
           Boolean
         ) as string[];
         const latest = candidates.sort(
@@ -480,7 +533,10 @@ export default function QuanTriPage() {
           englishCount: list.filter((a) => a.subject === "anh").length,
           mathCount: list.filter((a) => a.subject === "toan").length,
           realExamCount: list.filter(
-            (a) => a.examId.startsWith("anh-ts10-") || a.examId.startsWith("anh-vd-")
+            (a) =>
+              a.examId.startsWith("anh-ts10-") ||
+              a.examId.startsWith("anh-vd-") ||
+              a.examId.startsWith("cum")
           ).length,
           totalDurationSeconds,
           avgScore: scores.length
@@ -1212,7 +1268,7 @@ export default function QuanTriPage() {
                           </div>
                           <p className="truncate text-xs text-[var(--muted)]">
                             {st.email || "—"} · Truy cập gần nhất:{" "}
-                            {formatDateTime(st.lastSeenAt || st.lastActiveAt)}
+                            {formatDateTime(st.lastActiveAt || st.lastSeenAt)}
                           </p>
                         </div>
                       </div>
@@ -1267,7 +1323,7 @@ export default function QuanTriPage() {
                       return (
                       <div className="space-y-4 border-t border-[var(--line)] bg-[var(--bg)]/60 p-4 sm:p-5">
                         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-[var(--muted)]">
-                          <span>Tổng TG làm đề: <strong className="text-indigo-700 dark:text-indigo-300">{formatDurationVi(st.totalDurationSeconds)}</strong></span>
+                          <span>Tổng TG học: <strong className="text-indigo-700 dark:text-indigo-300">{formatDurationVi(st.totalDurationSeconds)}</strong></span>
                           <span>·</span>
                           <span>Tiếng Anh: <strong className="text-[var(--ink)]">{st.englishCount}</strong></span>
                           <span>·</span>
