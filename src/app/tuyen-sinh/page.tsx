@@ -1640,12 +1640,8 @@ export default function TuyenSinhPage() {
         </div>
       )}
 
-      {/* 3 Tab Cards — single clean column on mobile when closed, hidden on mobile when sticky switcher is active */}
-      <div
-        className={`w-full min-w-0 gap-3 md:grid md:grid-cols-3 md:gap-5 ${
-          activeTab ? "hidden" : "grid grid-cols-1"
-        }`}
-      >
+      {/* 3 Tab Cards — single clean column on mobile when closed, hidden on mobile when sticky switcher is active (panel stays visible!) */}
+      <div className="grid w-full min-w-0 grid-cols-1 gap-3 md:grid-cols-3 md:gap-5">
         {TABS.map(({ id, title, desc, badge, icon: Icon, color }, index) => {
           const isOpen = activeTab === id;
           const orderCls =
@@ -1658,7 +1654,9 @@ export default function TuyenSinhPage() {
                 type="button"
                 onClick={() => toggleTab(id)}
                 aria-expanded={isOpen}
-                className={`group flex h-full w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left shadow-sm transition duration-200 active:scale-[0.98] ${orderCls} ${
+                className={`group h-full w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border bg-[var(--surface)] text-left shadow-sm transition duration-200 active:scale-[0.98] ${
+                  activeTab ? "hidden md:flex" : "flex"
+                } ${orderCls} ${
                   isOpen
                     ? "border-red-500 ring-2 ring-red-200 dark:border-amber-400 dark:ring-amber-900/50"
                     : "border-[var(--line)] hover:-translate-y-0.5 hover:shadow-md"
