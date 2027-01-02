@@ -17,7 +17,10 @@ interface ChatMsg {
 export function FloatingChat() {
   const pathname = usePathname();
   const { user } = useAuth();
-  const isExamSection = pathname.startsWith("/de-thuc-chien");
+  const isHiddenRoute =
+    pathname.startsWith("/de-thuc-chien") ||
+    pathname === "/login" ||
+    pathname.startsWith("/flashcards");
   const [open, setOpen] = useState(false);
   const [locked, setLocked] = useState(false);
   const [input, setInput] = useState("");
@@ -105,14 +108,14 @@ export function FloatingChat() {
     }
   }
 
-  if (locked || isExamSection) return null;
+  if (locked || isHiddenRoute) return null;
 
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-20 right-4 z-40 grid h-12 w-12 cursor-pointer place-items-center rounded-full bg-red-800 text-amber-300 shadow-lg ring-2 ring-white/80 transition hover:scale-105 hover:bg-red-900 active:scale-95 dark:ring-[#1b1a1f] md:bottom-5 md:right-5 md:z-50 md:h-[52px] md:w-[52px]"
+        className="fixed bottom-[76px] right-3 z-40 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-red-800 text-amber-300 shadow-lg ring-2 ring-white/80 transition hover:scale-105 hover:bg-red-900 active:scale-95 dark:ring-[#1b1a1f] md:bottom-5 md:right-5 md:z-50 md:h-12 md:w-12"
         aria-label={open ? "Đóng Gia sư AI" : "Hỏi Gia sư AI"}
         title={open ? "Đóng Gia sư AI" : "Hỏi Gia sư AI"}
       >

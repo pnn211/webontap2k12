@@ -1640,8 +1640,12 @@ export default function TuyenSinhPage() {
         </div>
       )}
 
-      {/* 3 Tab Cards — horizontal row on both mobile and desktop */}
-      <div className="grid w-full min-w-0 grid-cols-3 gap-2 sm:gap-3 md:gap-5">
+      {/* 3 Tab Cards — single clean column on mobile when closed, hidden on mobile when sticky switcher is active */}
+      <div
+        className={`w-full min-w-0 gap-3 md:grid md:grid-cols-3 md:gap-5 ${
+          activeTab ? "hidden" : "grid grid-cols-1"
+        }`}
+      >
         {TABS.map(({ id, title, desc, badge, icon: Icon, color }, index) => {
           const isOpen = activeTab === id;
           const orderCls =

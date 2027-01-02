@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { ADMIN_PATH } from "@/lib/siteConfig";
 import {
-  Bell,
   BookOpen,
   BookOpenCheck,
   Calculator,
@@ -53,8 +52,6 @@ const MOBILE_BOTTOM_TABS = [
     match: ["/tieng-anh", "/flashcards", "/kiem-tra-anh"],
   },
   { href: "/de-thuc-chien", label: "Luyện thi", icon: Timer, match: ["/de-thuc-chien"] },
-  { href: "/tuyen-sinh", label: "Tuyển sinh", icon: School, match: ["/tuyen-sinh"] },
-  { href: "/cong-dong", label: "Cộng đồng", icon: MessageSquare, match: ["/cong-dong"] },
 ];
 
 function SlidingSidebarNav({
@@ -195,7 +192,10 @@ export function Navbar() {
   const mobileActiveIndex = (() => {
     const idx = MOBILE_BOTTOM_TABS.findIndex(({ match }) => isActive(match));
     if (idx >= 0) return idx;
-    if (mobileOpen || isActive(["/tien-do", ADMIN_PATH, "/login", "/gioi-thieu"])) {
+    if (
+      mobileOpen ||
+      isActive(["/tuyen-sinh", "/cong-dong", "/tien-do", ADMIN_PATH, "/login", "/gioi-thieu"])
+    ) {
       return MOBILE_BOTTOM_TABS.length;
     }
     return -1;
@@ -298,16 +298,6 @@ export function Navbar() {
               </>
             )}
           </button>
-
-          <Link
-            href="/cong-dong"
-            onClick={onNavigate}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[var(--line)] bg-[var(--pill-bg)] text-[var(--ink)] transition hover:border-red-300"
-            title="Cộng đồng & Thông báo"
-            aria-label="Cộng đồng"
-          >
-            <Bell className="h-4 w-4" />
-          </Link>
         </div>
 
         {user ? (
@@ -414,8 +404,8 @@ export function Navbar() {
 
   return (
     <>
-      {/* Fixed Left Vertical Sidebar (Always visible by default on desktop, collapsible via ☰) */}
-      <aside className="app-sidebar-desktop fixed inset-y-0 left-0 z-40 hidden w-[232px] border-r border-[var(--line)] bg-[var(--surface)] transition-transform duration-200 ease-out md:flex md:flex-col">
+      {/* Sticky Left Vertical Sidebar (Always visible by default on desktop, collapsible via ☰) */}
+      <aside className="app-sidebar-desktop hidden border-r border-[var(--line)] bg-[var(--surface)] md:sticky md:top-0 md:z-30 md:flex md:h-screen md:shrink-0 md:flex-col">
         {sidebarContent()}
       </aside>
 
@@ -531,14 +521,14 @@ export function Navbar() {
                 </div>
               )}
             </div>
-          ) : (
+          ) : pathname !== "/login" ? (
             <Link
               href="/login"
               className="rounded-full bg-red-800 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition active:scale-95"
             >
               Đăng nhập
             </Link>
-          )}
+          ) : null}
         </div>
       </header>
 
@@ -569,7 +559,7 @@ export function Navbar() {
                 mobileItemRefs.current[idx] = node;
               }}
               href={href}
-              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9px] tracking-tighter font-bold transition-colors duration-200 active:scale-95 sm:text-[10px] ${
+              className={`relative z-10 flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[10px] font-bold transition-colors duration-200 active:scale-95 ${
                 active
                   ? "text-red-800 dark:text-[#f0cf82]"
                   : "text-[var(--muted)] hover:text-[var(--ink)]"
@@ -587,15 +577,15 @@ export function Navbar() {
             mobileItemRefs.current[MOBILE_BOTTOM_TABS.length] = node;
           }}
           onClick={() => setMobileOpen(true)}
-          className={`relative z-10 flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-0.5 py-1.5 text-[9px] tracking-tighter font-bold transition-colors duration-200 active:scale-95 sm:text-[10px] ${
+          className={`relative z-10 flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[10px] font-bold transition-colors duration-200 active:scale-95 ${
             mobileActiveIndex === MOBILE_BOTTOM_TABS.length
               ? "text-red-800 dark:text-[#f0cf82]"
               : "text-[var(--muted)] hover:text-[var(--ink)]"
           }`}
-          aria-label="Mở tất cả mục"
+          aria-label="Mở thêm mục"
         >
           <Menu className="h-4.5 w-4.5" />
-          <span className="whitespace-nowrap">Tất cả</span>
+          <span className="whitespace-nowrap">Thêm</span>
         </button>
       </nav>
 

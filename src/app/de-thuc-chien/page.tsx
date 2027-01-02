@@ -243,7 +243,7 @@ export default function DeThucChienPage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
+                      <p className="mt-0.5 line-clamp-2 text-xs text-[var(--muted)] sm:truncate">
                         {exam.subtitle}
                       </p>
                     </div>
@@ -613,7 +613,10 @@ export default function DeThucChienPage() {
             <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-xs leading-relaxed text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
               <p>
-                <strong>Bắt buộc toàn màn hình.</strong> Thoát toàn màn hình lần 1, 2 sẽ bị cảnh báo; <strong>lần 3 sẽ xóa toàn bộ bài đang làm và báo vi phạm</strong>.
+                <strong>Bắt buộc toàn màn hình.</strong> Thoát toàn màn hình lần 1, 2 sẽ bị cảnh báo; <strong>lần 3 sẽ xóa toàn bộ bài đang làm và báo vi phạm</strong>.{" "}
+                <span className="block pt-1 text-[11px] opacity-85 sm:inline sm:pt-0">
+                  (Trên điện thoại, hạn chế chuyển ứng dụng hoặc kéo thanh thông báo khi đang làm bài.)
+                </span>
               </p>
             </div>
 

@@ -116,11 +116,11 @@ export default function ToanPage() {
           />
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           <button
             type="button"
             onClick={() => setSelectedCum("all")}
-            className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+            className={`shrink-0 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition ${
               selectedCum === "all"
                 ? "bg-red-800 text-white shadow-sm"
                 : "bg-[var(--pill-bg)] text-[var(--muted)] hover:text-[var(--ink)]"
@@ -136,7 +136,7 @@ export default function ToanPage() {
                 key={c}
                 type="button"
                 onClick={() => setSelectedCum(c)}
-                className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                className={`shrink-0 cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                   active
                     ? "bg-red-800 text-white shadow-sm"
                     : isReady

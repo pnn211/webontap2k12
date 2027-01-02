@@ -104,6 +104,8 @@ export default function LoginPage() {
           <p className="mt-1 text-sm text-[var(--muted)]">
             {mode === "forgot"
               ? "Nhập Email đã đăng ký để nhận link đặt lại mật khẩu."
+              : nextPath !== "/"
+              ? "Bạn cần đăng nhập hoặc đăng ký tài khoản để truy cập mục này."
               : "Bắt buộc đăng ký hoặc đăng nhập tài khoản để vào học, làm đề và lưu tiến độ."}
           </p>
         </div>
@@ -312,7 +314,7 @@ export default function LoginPage() {
                   href="/quyen-rieng-tu"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-red-800 underline dark:text-amber-300"
+                  className="whitespace-nowrap font-bold text-red-800 underline dark:text-amber-300"
                 >
                   Chính sách quyền riêng tư
                 </Link>
@@ -321,7 +323,7 @@ export default function LoginPage() {
                   href="/dieu-khoan"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-red-800 underline dark:text-amber-300"
+                  className="whitespace-nowrap font-bold text-red-800 underline dark:text-amber-300"
                 >
                   Điều khoản sử dụng
                 </Link>{" "}

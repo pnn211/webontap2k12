@@ -48,31 +48,33 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             <TopProgressBar />
-            <Navbar />
-            <div className="app-shell-main flex min-h-screen flex-col">
-              <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-20 pt-5 sm:px-6">
-                <AuthGate>
-                  <PageTransition>{children}</PageTransition>
-                </AuthGate>
-              </main>
-              <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-4 pb-36 pt-6 text-center text-xs text-[var(--muted)] md:py-6 md:pl-6 md:pr-52">
-                <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-3 sm:flex-row sm:justify-between">
-                  <p>
-                    {SITE_CONFIG.title} · Toán &amp; Tiếng Anh.
-                  </p>
-                  <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-semibold">
-                    <Link href="/gioi-thieu" className="hover:text-[var(--ink)] hover:underline">
-                      Giới thiệu
-                    </Link>
-                    <Link href="/quyen-rieng-tu" className="hover:text-[var(--ink)] hover:underline">
-                      Quyền riêng tư
-                    </Link>
-                    <Link href="/dieu-khoan" className="hover:text-[var(--ink)] hover:underline">
-                      Điều khoản
-                    </Link>
+            <div className="min-h-screen md:flex">
+              <Navbar />
+              <div className="app-shell-main flex min-h-screen min-w-0 flex-1 flex-col">
+                <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-24 pt-5 sm:px-6 md:pb-8">
+                  <AuthGate>
+                    <PageTransition>{children}</PageTransition>
+                  </AuthGate>
+                </main>
+                <footer className="border-t border-[var(--line)] bg-[var(--surface)] px-4 pb-28 pt-6 text-center text-xs text-[var(--muted)] md:py-6 md:pl-6 md:pr-24">
+                  <div className="mx-auto flex max-w-[1280px] flex-col items-center gap-3 sm:flex-row sm:justify-between">
+                    <p>
+                      {SITE_CONFIG.title} · Toán &amp; Tiếng Anh.
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-semibold">
+                      <Link href="/gioi-thieu" className="hover:text-[var(--ink)] hover:underline">
+                        Giới thiệu
+                      </Link>
+                      <Link href="/quyen-rieng-tu" className="hover:text-[var(--ink)] hover:underline">
+                        Quyền riêng tư
+                      </Link>
+                      <Link href="/dieu-khoan" className="hover:text-[var(--ink)] hover:underline">
+                        Điều khoản
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              </footer>
+                </footer>
+              </div>
             </div>
             <FloatingChat />
           </AuthProvider>

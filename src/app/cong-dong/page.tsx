@@ -132,7 +132,7 @@ const PINNED_DEFAULTS: ExtendedPost[] = [
     id: "pin-guide",
     authorName: `Ban quản trị ${SITE_CONFIG.cohort}`,
     title: `Hướng dẫn tận dụng web ôn thi tuyển sinh vào 10`,
-    body: "• Tiếng Anh: học Flashcard 5 bộ từ vựng (kèm trắc nghiệm ôn tập ngắt quãng), sau đó luyện 7 chuyên đề (41 đề: Trắc nghiệm, Phát âm, Trọng âm, Biển báo, Reading, Đục lỗ, Word Form).\n• Toán & Đề thực chiến: đang biên soạn và sẽ sớm ra mắt.\n• Tuyển sinh: xem lịch thi dự kiến, điểm chuẩn & tỉ lệ chọi 2026 (tham khảo) và so sánh 3 nguyện vọng.",
+    body: "• Tiếng Anh: học Flashcard 11 bộ từ vựng (gồm Topic 1–5 và SGK Unit 1–6 kèm trắc nghiệm), sau đó luyện 9 chuyên đề và 10 đề luyện tập tổng hợp.\n• Toán & Luyện thi: đã có 12 đề tham khảo Toán (Cụm 1–4) kèm lời giải chi tiết và 5 đề Tiếng Anh chính thức các năm (90 phút).\n• Tuyển sinh: cập nhật Công văn 14084/SGDĐT-QLCL, điểm chuẩn & tỉ lệ chọi 2026 (tham khảo) của 110+ trường THPT.",
     tag: "Mẹo ôn thi",
     likesCount: 0,
     pinned: true,
@@ -492,7 +492,7 @@ export default function CongDongPage() {
                 Community
               </span>
             </p>
-            <p className="mt-1.5 max-w-md text-xs font-medium text-white/90 sm:text-sm">
+            <p className="mt-1.5 max-w-md text-balance text-xs font-medium text-white/90 sm:text-sm">
               Hỏi bài khó · Chia sẻ mẹo ôn thi · Cùng nhau vào lớp 10 mơ ước
             </p>
           </div>
@@ -766,7 +766,7 @@ export default function CongDongPage() {
           {userPostsCount === 0 && activeTab === "all" && !searchQuery && (
             <div className="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)] p-5 text-center shadow-xs">
               <p className="text-sm font-extrabold text-[var(--ink)]">
-                Chưa có bài đăng nào từ học sinh
+                Chưa có bài đăng mới từ học sinh
               </p>
               <p className="mt-1 text-xs text-[var(--muted)]">
                 Hãy là người đầu tiên đặt câu hỏi hoặc chia sẻ mẹo học cho cả cộng đồng nhé!
@@ -1204,7 +1204,7 @@ export default function CongDongPage() {
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-red-50 text-red-800 dark:bg-red-950/60 dark:text-red-300">
                   <Calculator className="h-4 w-4" />
                 </span>
-                <span>Toán (đang biên soạn)</span>
+                <span>Toán (12 đề tham khảo)</span>
               </Link>
             </div>
           </div>

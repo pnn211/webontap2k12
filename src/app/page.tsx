@@ -249,7 +249,7 @@ export default function HomePage() {
               <span className="text-red-800 dark:text-amber-300">TP.HCM</span>
             </h1>
 
-            <div className="mt-2.5 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-xl border-2 border-blue-600/20 bg-white/95 px-3 py-1 text-[11px] font-black tracking-wide shadow-xs dark:border-sky-400/30 dark:bg-[#141316]/90">
+            <div className="mt-2.5 inline-flex max-w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-blue-600/20 bg-white/95 px-2.5 py-1 text-[10px] font-black tracking-wide shadow-xs dark:border-sky-400/30 dark:bg-[#141316]/90">
               <span className="text-emerald-700 dark:text-emerald-300">TOÁN 9</span>
               <span className="text-[var(--muted)]">·</span>
               <span className="text-blue-700 dark:text-sky-300">NGỮ VĂN 9</span>
@@ -339,8 +339,8 @@ export default function HomePage() {
         <div className="flex items-start gap-2 rounded-2xl border border-amber-300 bg-amber-50/90 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
           <p>
-            <strong>Lưu ý:</strong> Thông tin kỳ thi và lịch thi dự kiến 2027–2028{" "}
-            <strong>chỉ mang tính chất tham khảo</strong>, chưa có xác nhận chính thức từ Sở GD&amp;ĐT TP.HCM.
+            <strong>Lưu ý:</strong> Theo Công văn 14084/SGDĐT-QLCL (28/12/2026), môn thi thứ 3 là{" "}
+            <strong>Tiếng Anh</strong>; lịch thi 01–02/06/2027 là lịch dự kiến để tham khảo.
           </p>
         </div>
 
@@ -491,7 +491,7 @@ export default function HomePage() {
                   <span className="text-red-800 dark:text-amber-300">TP.HCM</span>
                 </h1>
 
-                <div className="mt-3.5 inline-flex w-fit flex-wrap items-center gap-2 rounded-xl border-2 border-blue-600/20 bg-white/95 px-4 py-1.5 text-xs font-black tracking-wide shadow-xs dark:border-sky-400/30 dark:bg-[#141316]/90 sm:text-sm">
+                <div className="mt-3.5 inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-xl border-2 border-blue-600/20 bg-white/95 px-3.5 py-1.5 text-[11px] font-black tracking-wide shadow-xs dark:border-sky-400/30 dark:bg-[#141316]/90 lg:text-xs">
                   <span className="text-emerald-700 dark:text-emerald-300">TOÁN 9</span>
                   <span className="text-[var(--muted)]">·</span>
                   <span className="text-blue-700 dark:text-sky-300">NGỮ VĂN 9</span>
@@ -613,8 +613,8 @@ export default function HomePage() {
           <div className="flex items-center gap-2.5 rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-700/70 dark:bg-amber-950/40 dark:text-amber-200">
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
             <p>
-              <strong>Lưu ý:</strong> Thông tin kỳ thi và lịch thi dự kiến năm học 2027–2028{" "}
-              <strong>chỉ mang tính chất tham khảo</strong>, chưa có xác nhận chính thức từ Sở GD&amp;ĐT TP.HCM.
+              <strong>Lưu ý:</strong> Theo Công văn 14084/SGDĐT-QLCL (28/12/2026), môn thi thứ 3 năm 2027–2028 là{" "}
+              <strong>Tiếng Anh</strong>; lịch thi 01–02/06/2027 hiện là lịch dự kiến để học sinh tham khảo.
             </p>
           </div>
 

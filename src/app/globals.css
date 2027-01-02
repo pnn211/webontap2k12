@@ -40,17 +40,16 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Desktop collapsible left sidebar */
+/* Desktop collapsible left sidebar (in-flow sticky flex column, never overlaps main) */
 @media (min-width: 768px) {
-  .app-shell-main {
-    padding-left: 232px;
-    transition: padding-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  html.sidebar-collapsed .app-shell-main {
-    padding-left: 0;
+  .app-sidebar-desktop {
+    width: 232px;
+    transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
   html.sidebar-collapsed .app-sidebar-desktop {
-    transform: translateX(-100%);
+    width: 0;
+    overflow: hidden;
+    border-right-width: 0;
   }
 }
 

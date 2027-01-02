@@ -72,7 +72,7 @@ export default function TienDoPage() {
       )}
 
       {/* Stat Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {[
           { label: "Tổng bài đã làm", value: attempts.length, icon: TrendingUp, color: "text-red-800 dark:text-amber-300" },
           { label: "Điểm TB Toán", value: avg(mathAtt), icon: Award, color: "text-red-700 dark:text-red-300" },
@@ -104,7 +104,7 @@ export default function TienDoPage() {
             </Link>{" "}
             hoặc{" "}
             <Link href="/de-thuc-chien" className="font-bold text-red-800 underline dark:text-amber-300">
-              Đề thực chiến 60p
+              Luyện thi 90 phút
             </Link>
             !
           </div>

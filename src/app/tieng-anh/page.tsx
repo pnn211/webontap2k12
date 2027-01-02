@@ -292,7 +292,7 @@ export default function TiengAnhPage() {
       </div>
 
       {tab === "flashcard" ? (
-        <div key="flashcard" className="animate-panel-switch grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
+        <div key="flashcard" className="animate-panel-switch grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3">
           {SAMPLE_DECKS.map((deck, idx) => {
             const done = deck.cards.filter((c) => mastered.includes(c.id)).length;
             const pct = deck.cards.length ? Math.round((done / deck.cards.length) * 100) : 0;
@@ -358,7 +358,7 @@ export default function TiengAnhPage() {
           })}
         </div>
       ) : tab === "chuyen-de" ? (
-        <div key="chuyen-de" className="animate-panel-switch grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
+        <div key="chuyen-de" className="animate-panel-switch grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3">
           {ENGLISH_SKILLS.map((sk, idx) => {
             const tests =
               sk.id === "multiple_choice"
@@ -482,7 +482,7 @@ export default function TiengAnhPage() {
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
             {PRACTICE_ENGLISH_EXAMS.map((exam, idx) => {
               const saved = examPracticeMap[exam.id];
               const mcqMap = saved?.mcq || {};

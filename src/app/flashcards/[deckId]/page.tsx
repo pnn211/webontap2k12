@@ -671,7 +671,8 @@ export default function FlashcardDeckPage() {
           }`}
         >
           <Layers className="h-4 w-4 shrink-0" />
-          <span className="truncate">Thẻ lật 3D</span>
+          <span className="sm:hidden">Thẻ 3D</span>
+          <span className="hidden truncate sm:inline">Thẻ lật 3D</span>
         </button>
         <button
           type="button"
@@ -696,7 +697,8 @@ export default function FlashcardDeckPage() {
           className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-2 text-xs font-extrabold text-white shadow-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow active:scale-[0.98] sm:gap-2 sm:text-sm"
         >
           <Eye className="h-4 w-4 shrink-0" />
-          <span className="truncate">Xem bộ từ ({deck.cards.length})</span>
+          <span className="sm:hidden">Bộ từ ({deck.cards.length})</span>
+          <span className="hidden truncate sm:inline">Xem bộ từ ({deck.cards.length})</span>
         </button>
       </div>
 
@@ -904,7 +906,7 @@ export default function FlashcardDeckPage() {
       ) : (
         <>
           {/* Main 3D Flip Card */}
-          <div className="perspective h-[330px] w-full sm:h-[360px]">
+          <div className="perspective h-[265px] w-full sm:h-[360px]">
             <div
               onClick={() => setFlipped((f) => !f)}
               className={`flip-inner cursor-pointer ${flipped ? "flipped" : ""}`}
@@ -934,7 +936,8 @@ export default function FlashcardDeckPage() {
                 </div>
 
                 <p className="text-xs font-medium text-white/80">
-                  👆 Nhấn Space hoặc click để lật
+                  <span className="sm:hidden">👆 Chạm vào thẻ để lật</span>
+                  <span className="hidden sm:inline">👆 Nhấn Space hoặc click để lật</span>
                 </p>
               </div>
 
@@ -959,7 +962,8 @@ export default function FlashcardDeckPage() {
                 </div>
 
                 <p className="text-xs font-medium text-white/80">
-                  👆 Nhấn Space hoặc click để quay lại mặt trước
+                  <span className="sm:hidden">👆 Chạm để quay lại mặt trước</span>
+                  <span className="hidden sm:inline">👆 Nhấn Space hoặc click để quay lại mặt trước</span>
                 </p>
               </div>
             </div>
@@ -979,7 +983,7 @@ export default function FlashcardDeckPage() {
                   setGuess(e.target.value);
                   if (checkResult !== "idle") setCheckResult("idle");
                 }}
-                placeholder="Gõ 1 nghĩa bất kỳ (không cần dấu)..."
+                placeholder="Nhập nghĩa tiếng Việt (không dấu)..."
                 className={`h-11 flex-1 rounded-full border bg-[var(--surface)] px-5 text-sm outline-none transition ${
                   checkResult === "correct"
                     ? "border-emerald-500 ring-2 ring-emerald-200 dark:ring-emerald-900"
