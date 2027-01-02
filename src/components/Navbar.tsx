@@ -405,7 +405,7 @@ export function Navbar() {
   return (
     <>
       {/* Sticky Left Vertical Sidebar (Always visible by default on desktop, collapsible via ☰) */}
-      <aside className="app-sidebar-desktop hidden border-r border-[var(--line)] bg-[var(--surface)] md:sticky md:top-0 md:z-30 md:flex md:h-screen md:shrink-0 md:flex-col">
+      <aside className="app-sidebar-desktop hidden border-r border-[var(--line)] bg-[var(--surface)] md:sticky md:top-0 md:z-30 md:flex md:h-dvh md:self-start md:shrink-0 md:flex-col">
         {sidebarContent()}
       </aside>
 

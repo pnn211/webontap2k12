@@ -44,7 +44,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen overflow-x-hidden antialiased">
+      <body className="min-h-screen overflow-x-clip antialiased">
         <ThemeProvider>
           <AuthProvider>
             <TopProgressBar />
