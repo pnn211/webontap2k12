@@ -1,3 +1,5 @@
+export const ADMIN_PATH = "/qt~9xK7_mP2.vR8-qL4~zN6_wA3.tY5-hB9";
+
 export const SITE_CONFIG = {
   cohort: "2K12",
   shortName: "2K12 TPHCM",

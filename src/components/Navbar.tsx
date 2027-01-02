@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
+import { ADMIN_PATH } from "@/lib/siteConfig";
 import {
   Bell,
   BookOpen,
@@ -194,7 +195,7 @@ export function Navbar() {
   const mobileActiveIndex = (() => {
     const idx = MOBILE_BOTTOM_TABS.findIndex(({ match }) => isActive(match));
     if (idx >= 0) return idx;
-    if (mobileOpen || isActive(["/tien-do", "/quan-tri", "/login", "/gioi-thieu"])) {
+    if (mobileOpen || isActive(["/tien-do", ADMIN_PATH, "/login", "/gioi-thieu"])) {
       return MOBILE_BOTTOM_TABS.length;
     }
     return -1;
@@ -354,7 +355,7 @@ export function Navbar() {
                 </Link>
                 {isAdminUser(user) && (
                   <Link
-                    href="/quan-tri"
+                    href={ADMIN_PATH}
                     onClick={() => {
                       setMenuOpen(false);
                       onNavigate?.();
@@ -496,7 +497,7 @@ export function Navbar() {
                   </Link>
                   {isAdminUser(user) && (
                     <Link
-                      href="/quan-tri"
+                      href={ADMIN_PATH}
                       onClick={() => setMobileAccountOpen(false)}
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-50 dark:text-amber-300 dark:hover:bg-red-950/40"
                     >

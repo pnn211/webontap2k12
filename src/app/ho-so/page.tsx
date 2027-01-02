@@ -18,7 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { SAMPLE_DECKS } from "@/data/sampleData";
 import { REAL_ENGLISH_EXAMS } from "@/data/engRealExams";
-import { SITE_CONFIG, isAdminUser } from "@/lib/siteConfig";
+import { ADMIN_PATH, SITE_CONFIG, isAdminUser } from "@/lib/siteConfig";
 import {
   PROGRESS_SYNC_EVENT,
   getAttempts,
@@ -334,7 +334,7 @@ export default function HoSoPage() {
         </Link>
         {isAdmin ? (
           <Link
-            href="/quan-tri"
+            href={ADMIN_PATH}
             className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50/70 px-4 py-3.5 text-sm font-bold text-red-800 shadow-xs transition hover:bg-red-50 dark:border-red-900/60 dark:bg-red-950/35 dark:text-amber-300"
           >
             <ShieldCheck className="h-4 w-4" />

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ADMIN_PATH } from "@/lib/siteConfig";
 import {
   ArrowDownUp,
   BookOpenCheck,
@@ -466,7 +467,7 @@ export default function CongDongPage() {
               : "Tất cả bài viết cộng đồng đã được duyệt."}
           </p>
           <Link
-            href="/quan-tri"
+            href={ADMIN_PATH}
             className="inline-flex h-8 items-center gap-1.5 rounded-full bg-red-800 px-3.5 text-xs font-bold text-white transition hover:bg-red-900"
           >
             Mở trang Quản trị →
