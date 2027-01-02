@@ -34,22 +34,28 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100vw;
   scroll-behavior: smooth;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Desktop collapsible left sidebar (in-flow sticky flex column, never overlaps main) */
+/* Desktop collapsible left sidebar (fixed panel + in-flow spacer: never scrolls away, never overlaps main) */
 @media (min-width: 768px) {
   .app-sidebar-desktop {
+    width: 232px;
+    transform: translateX(0);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .app-sidebar-spacer {
     width: 232px;
     transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
   html.sidebar-collapsed .app-sidebar-desktop {
+    transform: translateX(-100%);
+  }
+  html.sidebar-collapsed .app-sidebar-spacer {
     width: 0;
-    overflow: hidden;
-    border-right-width: 0;
   }
 }
 

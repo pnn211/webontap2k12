@@ -620,17 +620,17 @@ export default function HomePage() {
                   </span>
                 </p>
 
-                <div className="hero-meta mt-6 flex flex-wrap items-center gap-2.5">
+                <div className="hero-meta mt-6 flex flex-wrap items-center gap-2 lg:flex-nowrap">
                   <Link
                     href="/de-thuc-chien"
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-red-800 px-5 text-xs font-extrabold text-white shadow-sm transition hover:bg-red-900 active:scale-95 sm:text-sm"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-red-800 px-4 text-xs font-extrabold text-white shadow-sm transition hover:bg-red-900 active:scale-95 xl:px-5 xl:text-sm"
                   >
                     <Timer className="h-4 w-4 text-amber-300" />
                     Đề thực chiến ({REAL_ENGLISH_EXAMS.length})
                   </Link>
                   <Link
                     href="/tieng-anh"
-                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-blue-200 bg-white/95 px-4 text-xs font-bold text-blue-900 shadow-xs transition hover:border-blue-400 hover:bg-blue-50 active:scale-95 dark:border-sky-800 dark:bg-[#232227] dark:text-sky-200 sm:text-sm"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-blue-200 bg-white/95 px-3.5 text-xs font-bold text-blue-900 shadow-xs transition hover:border-blue-400 hover:bg-blue-50 active:scale-95 dark:border-sky-800 dark:bg-[#232227] dark:text-sky-200 xl:px-4 xl:text-sm"
                   >
                     <BookOpenCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                     Ôn Tiếng Anh
@@ -646,7 +646,7 @@ export default function HomePage() {
                         })
                       )
                     }
-                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-white/90 px-4 text-xs font-bold text-[var(--ink)] transition hover:border-amber-400 hover:bg-amber-50 active:scale-95 dark:bg-[#232227] sm:text-sm"
+                    className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--line)] bg-white/90 px-3.5 text-xs font-bold text-[var(--ink)] transition hover:border-amber-400 hover:bg-amber-50 active:scale-95 dark:bg-[#232227] xl:px-4 xl:text-sm"
                   >
                     <Sparkles className="h-4 w-4 text-amber-500" />
                     Hỏi AI

@@ -404,8 +404,11 @@ export function Navbar() {
 
   return (
     <>
-      {/* Sticky Left Vertical Sidebar (Always visible by default on desktop, collapsible via ☰) */}
-      <aside className="app-sidebar-desktop hidden border-r border-[var(--line)] bg-[var(--surface)] md:sticky md:top-0 md:z-30 md:flex md:h-dvh md:self-start md:shrink-0 md:flex-col">
+      {/* In-flow spacer matching fixed desktop sidebar width (never overlaps main) */}
+      <div aria-hidden="true" className="app-sidebar-spacer hidden shrink-0 md:block" />
+
+      {/* Fixed Left Vertical Sidebar (Always locked to viewport on desktop, collapsible via ☰) */}
+      <aside className="app-sidebar-desktop fixed inset-y-0 left-0 z-30 hidden border-r border-[var(--line)] bg-[var(--surface)] md:flex md:flex-col">
         {sidebarContent()}
       </aside>
 
