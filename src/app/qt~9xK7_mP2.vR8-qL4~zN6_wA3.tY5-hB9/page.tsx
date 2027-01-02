@@ -1231,6 +1231,15 @@ export default function QuanTriPage() {
             </div>
           ) : (
             <div className="space-y-3">
+              <div className="hidden text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] lg:grid lg:grid-cols-[minmax(0,1fr)_96px_96px_112px_108px_92px_24px] lg:items-center lg:gap-3 lg:px-5 lg:pb-0.5">
+                <span>Học sinh</span>
+                <span className="text-center">Lượt</span>
+                <span className="text-center">TG học</span>
+                <span className="text-center">Bài đã làm</span>
+                <span className="text-center">Điểm TB</span>
+                <span className="text-center">Từ vựng</span>
+                <span aria-hidden="true" />
+              </div>
               {filteredStudents.map((st) => {
                 const isExpanded = expandedStudentId === st.id;
                 const lowAvg = st.avgScore !== null && st.avgScore < 5;
@@ -1242,7 +1251,7 @@ export default function QuanTriPage() {
                     <button
                       type="button"
                       onClick={() => setExpandedStudentId(isExpanded ? null : st.id)}
-                      className="flex w-full cursor-pointer flex-col gap-3 p-4 text-left transition hover:bg-[var(--bg)]/60 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                      className="flex w-full cursor-pointer flex-col gap-3 p-4 text-left transition hover:bg-[var(--bg)]/60 sm:p-5 lg:grid lg:grid-cols-[minmax(0,1fr)_96px_96px_112px_108px_92px_24px] lg:items-center lg:gap-3"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <span
@@ -1273,18 +1282,18 @@ export default function QuanTriPage() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 px-2.5 py-1 text-cyan-700 dark:bg-cyan-950/60 dark:text-cyan-300">
-                          <Eye className="h-3 w-3" /> {st.visitCount} lượt
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-bold lg:contents">
+                        <span className="inline-flex items-center justify-center gap-1 rounded-full bg-cyan-50 px-2.5 py-1 text-xs font-bold text-cyan-700 tabular-nums lg:w-full lg:whitespace-nowrap dark:bg-cyan-950/60 dark:text-cyan-300">
+                          <Eye className="h-3 w-3 shrink-0" /> {st.visitCount} lượt
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-                          <Clock className="h-3 w-3" /> {formatDurationVi(st.totalDurationSeconds)}
+                        <span className="inline-flex items-center justify-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 tabular-nums lg:w-full lg:whitespace-nowrap dark:bg-indigo-950/60 dark:text-indigo-300">
+                          <Clock className="h-3 w-3 shrink-0" /> {formatDurationVi(st.totalDurationSeconds)}
                         </span>
-                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                        <span className="inline-flex items-center justify-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 tabular-nums lg:w-full lg:whitespace-nowrap dark:bg-blue-950/60 dark:text-blue-300">
                           {st.examCount} bài đã làm
                         </span>
                         <span
-                          className={`rounded-full px-2.5 py-1 tabular-nums ${
+                          className={`inline-flex items-center justify-center rounded-full px-2.5 py-1 text-xs font-bold tabular-nums lg:w-full lg:whitespace-nowrap ${
                             st.avgScore === null
                               ? "bg-[var(--pill-bg)] text-[var(--muted)]"
                               : lowAvg
@@ -1294,13 +1303,13 @@ export default function QuanTriPage() {
                         >
                           TB: {st.avgScore !== null ? `${st.avgScore}/10` : "—"}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                          <Layers className="h-3 w-3" /> {st.masteredCards} từ
+                        <span className="inline-flex items-center justify-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-800 tabular-nums lg:w-full lg:whitespace-nowrap dark:bg-amber-950/60 dark:text-amber-300">
+                          <Layers className="h-3 w-3 shrink-0" /> {st.masteredCards} từ
                         </span>
                         {isExpanded ? (
-                          <ChevronUp className="h-4 w-4 text-[var(--muted)]" />
+                          <ChevronUp className="h-4 w-4 text-[var(--muted)] lg:justify-self-center" />
                         ) : (
-                          <ChevronDown className="h-4 w-4 text-[var(--muted)]" />
+                          <ChevronDown className="h-4 w-4 text-[var(--muted)] lg:justify-self-center" />
                         )}
                       </div>
                     </button>
